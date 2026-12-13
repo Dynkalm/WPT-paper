@@ -1,2 +1,13 @@
 # WPT-paper
-10/4/2026 for the wpt paper
+
+Research baseline for the wireless power transfer paper and its TCOM revision. This import records the supplied development archive and its accompanying scripts, measured-channel workbook, results, figures, and manuscript drafts.
+
+| Start here | Contents |
+| --- | --- |
+| [Experiment map](docs/experiments.md) | MATLAB and Python entry points, solver locations, configurations, inputs, outputs, and known rerun gaps |
+| [Baseline](baseline/) | Browsable copy of the archive contents with their original filenames and relative paths |
+| [Provenance](provenance/README.md) | Original ZIP, SHA-256 checksum, and a manifest mapping each ZIP member to its repository path |
+| [Revision workspace](revision/README.md) | Where to start the physical parameter audit and keep later experiments |
+| [AGENTS.md](AGENTS.md) | Instructions for working from the baseline in Codex |
+
+The original scripts use working-directory-relative inputs and outputs. Make a disposable copy of `baseline/` for any rerun so the archived outputs remain available for comparison. The import was verified against the ZIP byte for byte. It did not rerun the numerical experiments.

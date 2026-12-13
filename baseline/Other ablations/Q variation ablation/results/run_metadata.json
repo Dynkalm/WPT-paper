@@ -1,0 +1,31 @@
+{
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "platform": "Linux-6.18.44-x86_64-with-glibc2.39",
+  "alpha": 368.2834309284425,
+  "period_s": 1.6e-06,
+  "frequencies_Hz": [
+    910625000.0,
+    911250000.0,
+    911875000.0,
+    912500000.0,
+    913125000.0,
+    913750000.0,
+    914375000.0,
+    915000000.0,
+    915625000.0,
+    916250000.0,
+    916875000.0,
+    917500000.0,
+    918125000.0,
+    918750000.0,
+    919375000.0,
+    920000000.0
+  ],
+  "quadrature": "equal-weight periodic rectangle rule",
+  "time_convention": "t=(q+shift)*T/Q; tau=(t+T/2)%T-T/2",
+  "solver": "MRT-initialized SCP direction map, maximum 40 iterations; step norm <1e-13",
+  "scope": "independent spot checks; not manuscript channel ensemble or basin-count reruns",
+  "script_sha256": "ffd596e22ff364aee6de344f20256308b3144d7fbebd8a79ff2ba7f0ad7806d5"
+}
