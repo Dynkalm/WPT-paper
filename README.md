@@ -4,6 +4,8 @@ Research baseline for the wireless power transfer paper and its TCOM revision. T
 
 | Start here | Contents |
 | --- | --- |
+| [TCOM reviewer checklist](https://github.com/Dynkalm/WPT-paper/issues/2) | Live priorities, completed fixes and outstanding evidence for each reviewer and editor request |
+| [Research pipeline and revision priorities](revision/research-review.md) | How the drafts evolved, what the archived endpoints support and which claims need further testing |
 | [Experiment map](docs/experiments.md) | MATLAB and Python entry points, solver locations, configurations, inputs, outputs, and known rerun gaps |
 | [Baseline](baseline/) | Browsable copy of the archive contents with their original filenames and relative paths |
 | [Provenance](provenance/README.md) | Original ZIP, SHA-256 checksum, and a manifest mapping each ZIP member to its repository path |
