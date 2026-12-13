@@ -1,0 +1,62 @@
+% Replacement for Proposition 1 and its proof/interpretation in the development PDF.
+% Requires amsmath and amssymb; add gustafson1968angle to the bibliography.
+% This is an insertion patch, not an edited complete manuscript.
+
+The following specialization of the classical positive-operator angle
+bound~\cite{gustafson1968angle} converts correction-factor variation into
+an MRT-proximity guarantee.
+
+\medskip
+\noindent\textbf{Proposition 1 (directional bound).}
+Let $\mathcal A$ be a nonempty set of tones with
+$\|\mathbf h_{\mathcal A}\|_2>0$, and suppose
+$0<m\leq\phi_n\leq M$ for every $n\in\mathcal A$.
+Writing $R=M/m$ and restricting both vectors to $\mathcal A$, define
+\[
+\gamma_{\phi,\mathcal A}
+=\frac{\mathbf h_{\mathcal A}^{\mathsf T}
+(\mathbf h_{\mathcal A}\odot\boldsymbol\phi_{\mathcal A})}
+{\|\mathbf h_{\mathcal A}\|_2
+\|\mathbf h_{\mathcal A}\odot\boldsymbol\phi_{\mathcal A}\|_2}.
+\]
+Then
+\begin{equation}
+\gamma_{\phi,\mathcal A}\geq
+\frac{2\sqrt{mM}}{m+M}
+=\frac{2\sqrt R}{1+R}.
+\tag{37}\label{eq:phi_directional_bound}
+\end{equation}
+At an active-tone KKT point satisfying
+$\mathbf s_{\mathcal A}^{\star}
+=c\,\mathbf h_{\mathcal A}\odot\boldsymbol\phi_{\mathcal A}$
+with $c>0$, this is also a bound on its cosine with the
+channel-proportional allocation on $\mathcal A$.
+When all tones are active, the comparison is to full MRT.
+
+\medskip
+\noindent\textit{Proof.}
+Set $p_n=h_n^2/\sum_{k\in\mathcal A}h_k^2$ and
+$\mu=\sum_{n\in\mathcal A}p_n\phi_n$.
+Since $(\phi_n-m)(\phi_n-M)\leq0$,
+\[
+\sum_{n\in\mathcal A}p_n\phi_n^2\leq(m+M)\mu-mM.
+\]
+Consequently,
+\[
+\gamma_{\phi,\mathcal A}^{-2}
+=\frac{\sum_{n\in\mathcal A}p_n\phi_n^2}{\mu^2}
+\leq\frac{(m+M)\mu-mM}{\mu^2}
+\leq\frac{(m+M)^2}{4mM},
+\]
+where the last maximum occurs at $\mu=2mM/(m+M)$.
+This proves~\eqref{eq:phi_directional_bound}. The universal bound is
+sharp: for $m<M$, equality is attained when the corrections take only
+$m$ and $M$, with total channel-square weights $M/(m+M)$ and
+$m/(m+M)$, respectively. For $m=M$, the cosine is one.\hfill$\square$
+
+For illustration, the reported rounded ratio $R\approx1.0021$ gives
+$\gamma_{\phi,\mathcal A}\gtrsim0.99999945$, or an angle of at most
+approximately $0.0601^{\circ}$. This is a conditional guarantee on
+directional proximity. It does not establish existence, uniqueness,
+or attraction of stationary points. The application of the classical
+bound to the WPT correction factors is the result used here.

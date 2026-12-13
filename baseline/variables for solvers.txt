@@ -1,0 +1,22 @@
+
+%% =========================================================
+%% 0. SYSTEM PARAMETERS  (shared by all solvers)
+%% =========================================================
+N       = 16;
+B       = [910e6, 920e6];
+Delta_f = (B(2)-B(1)) / N;
+T       = 1 / Delta_f;
+f       = B(1)+Delta_f : Delta_f : B(2);
+omega   = 2*pi*f;
+
+P_T     = 1;                    % power constraint
+R_s     = 50;
+V_0     = 25.86e-3;             % thermal voltage [V]
+eta     = 1.05;
+c_exp   = sqrt(2*R_s)/(eta*V_0);   % exponent constant
+
+psi = zeros(1,N);  phi = -psi;
+
+Q        = 10000;
+time_vec = (1:Q)*(T/Q);
+cos_term = cos(omega'*time_vec + (psi+phi)');   % N x Q  (precomputed once)
