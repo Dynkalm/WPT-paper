@@ -5,3 +5,4 @@
 /report/*.toc
 __pycache__/
 *.asv
+checkpoint_*.mat

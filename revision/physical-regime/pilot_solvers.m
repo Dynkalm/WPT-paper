@@ -30,6 +30,7 @@ for ix = find(C.pilot)'
     t.lossF = -expm1(-t.gap); t.matched = t.stationary & abs(t.gap)<=cfg.gapTol*max(1,abs(best));
     assert(any(t.matched),'No validated endpoint matched the references for id %d',ix);
     blocks{j} = t;
+    save(fullfile(out,sprintf('checkpoint_%03d.mat',ix)),'t');
     fprintf('%d/%d id=%d %s %g  classes=%d pass=%d time=%.2fs\n', ...
         j,numel(blocks),ix,c.shape,c.level,numel(reps),nnz(t.stationary),sum(t.seconds));
 end
@@ -46,6 +47,7 @@ end
 
 function row = one(c,p,x,solver,phase,name,index,parent,cfg)
 [u,r] = solve_physical(x,p,solver,cfg);
+u = full(u(:));
 row = check_endpoint(u,p,cfg);
 row.id = c.id; row.run = index; row.phase = phase; row.solver = solver;
 row.start = name; row.parent = parent; row.u = u'; row.x = x';

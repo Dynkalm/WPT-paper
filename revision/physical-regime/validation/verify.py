@@ -117,7 +117,14 @@ def compare(table, metrics, scaled=()):
     errors = {}
     for key, estimate in metrics.items():
         expected = col(table, key)
-        delta = abs(estimate - expected)
+        # The origin has no direction and its RF power in dBm is -infinity.
+        # Compare those conventions explicitly, never silently skip a NaN.
+        mask = np.isfinite(expected)
+        check(np.isfinite(estimate) == mask, f'{key} finite mask changed')
+        check(np.isnan(estimate) == np.isnan(expected), f'{key} missing value mismatch')
+        check(np.isneginf(estimate) == np.isneginf(expected), f'{key} infinity mismatch')
+        delta = np.zeros_like(expected)
+        delta[mask] = abs(estimate[mask] - expected[mask])
         if key in scaled:
             delta /= np.maximum(1, abs(expected))
         worst = np.argmax(delta)
@@ -258,6 +265,7 @@ def test_sampled(table, b):
                 counts={key: int(sum(vals)) for key, vals in predictions.items()})
 
 
+@np.errstate(invalid='ignore', divide='ignore')
 def test_endpoints(cosines, table, cases, ids, b, theory):
     slot = {key: index for index, key in enumerate(ids)}
     index = np.array([slot[int(r['id'])] for r in table])
@@ -289,10 +297,12 @@ def test_endpoints(cosines, table, cases, ids, b, theory):
         low, high = np.where(above, low, v), np.where(above, v, high)
     exponent = (b * u).sum(axis=1)
     rf = V0**2 * second / 50
+    zero = norm == 0
+    check((rf == 0) == zero, 'Zero input energy mismatch')
     metrics = dict(L=L, pg=pg, kkt=kkt, feas=feas, exponent=exponent, peak_V=V0 * exponent,
                    rf_W=rf, rf_dBm=10 * np.log10(1e3 * rf), dc_V=v, dc_W=v**2 / 1600,
                    cosMRT=exponent / (S * norm), cosTone=u[np.arange(len(u)), b.argmax(axis=1)] / norm,
-                   concentration=u.max(axis=1)**2 / norm**2)
+                   concentration=(u**2).max(axis=1) / norm**2)
     errors = compare(table, metrics)
     accepted = (feas <= 1e-8) & (pg <= 1e-6)
     check(accepted == [flag(r['stationary']) for r in table], 'Stationarity classification changed')
@@ -301,6 +311,7 @@ def test_endpoints(cosines, table, cases, ids, b, theory):
     certified = np.array([flag(t['intervalPass']) for t in theory])[index]
     check(L[ok & certified] <= Lstar[ok & certified] + TOL, 'Global bound violated by solver')
     return dict(counts=dict(Counter(r['phase'] for r in table)), max_abs_error=errors,
+                origin=int(zero.sum()), infeasible=int((~ok).sum()),
                 stationary=int(accepted.sum()), certificate_challenges=int(np.sum(ok & certified)))
 
 
@@ -315,7 +326,7 @@ def main():
     if not args.self_test:
         files = [args.results / name for name in
                  ('cases.csv', 'theory.csv', 'endpoints.csv', 'historical.csv')]
-        report['sha256'] = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in files}
+        report['sha256_LF'] = {f.name: hashlib.sha256(f.read_bytes().replace(b'\r\n', b'\n')).hexdigest() for f in files}
         cases, theory, endpoints, history = map(rows, files)
         ids, b, report['design_max_abs_error'] = cases_and_design(cases)
         check([int(t['id']) for t in theory] == ids, 'Mismatched case identifiers')

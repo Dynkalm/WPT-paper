@@ -12,12 +12,14 @@ d.exponent = p.b'*u;
 d.dc_V = fzero(@(v) v/(cfg.eta*cfg.VT)+log1p(v/(cfg.Is*cfg.RL))-L,[0 cfg.eta*cfg.VT*L]);
 d.dc_W = d.dc_V^2/cfg.RL;
 d.cosMRT = (p.mrt'*u)/norm(u); d.cosTone = u(p.i)/norm(u);
-active = u>=cfg.support*max(u); d.active = nnz(active);
+active = u>0 & u>=cfg.support*max(u); d.active = nnz(active);
 d.concentration = max(u.^2)/sum(u.^2);
-d.phiCV = std(phi(active),1)/max(abs(mean(phi(active))),eps);
-d.phiRange = max(phi(active))-min(phi(active));
-d.phiRatio = NaN;
-if min(phi(active))>1e-12, d.phiRatio = max(phi(active))/min(phi(active)); end
+d.phiCV = NaN; d.phiRange = NaN; d.phiRatio = NaN;
+if any(active)
+    d.phiCV = std(phi(active),1)/max(abs(mean(phi(active))),eps);
+    d.phiRange = max(phi(active))-min(phi(active));
+    if min(phi(active))>1e-12, d.phiRatio = max(phi(active))/min(phi(active)); end
+end
 d.phiCos = p.mrt'*g/norm(g);
 d.activeMass = norm(p.mrt(active));
 end
