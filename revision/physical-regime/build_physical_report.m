@@ -38,6 +38,13 @@ for j = 1:height(B)
         B.(key)(j) = row.(key);
     end
     B.MRTlossF(j) = -expm1(H.Lmrt(H.id==id)-row.bestL);
+    L0 = H.Lmrt(H.id==id);
+    v0 = cfg.eta*cfg.VT;
+    v = fzero(@(z) z/v0+log1p(z/(cfg.Is*cfg.RL))-L0,[0 v0*L0]);
+    if j==1
+        B.MRTdc_W = zeros(height(B),1); B.MRTlossDC = B.MRTdc_W;
+    end
+    B.MRTdc_W(j) = v^2/cfg.RL; B.MRTlossDC(j) = 1-B.MRTdc_W(j)/row.dc_W;
     B.toneLossF(j) = -expm1(H.Ltone(H.id==id)-row.bestL);
     B.clusters(j) = max(q.class); B.tight(j) = max(q.tight); B.loose(j) = max(q.loose);
     B.stationary(j) = sum(q.stationary); B.matched(j) = sum(q.matched);
@@ -58,8 +65,8 @@ end
 fid = fopen(fullfile(art,'controlled.tex'),'w');
 for j = 1:numel(L)
     b = B(B.mode=="controlled" & B.level==L(j),:);
-    texrow(fid,[string(L(j)),compose("%.3f",A(j,1:2)),compose("%.1f",A(j,3)), ...
-        compose("%.2f",100*A(j,4)),compose("%.2f",median(b.rf_dBm)), ...
+    texrow(fid,[string(L(j)),compose("%.4f",A(j,1:2)),compose("%.1f",A(j,3)), ...
+        compose("%.2f",100*[A(j,4) median(b.MRTlossDC)]),compose("%.2f",median(b.rf_dBm)), ...
         compose("%.3f",max(b.peak_V)),string(sum(b.matched))])
 end
 fclose(fid);
@@ -139,7 +146,7 @@ for k = 1:2
         dest = 'directions.pdf';
     else
         panel(L,100*A(:,5:7),colors,'Stationary and matched','Primary returns (%)', ...
-            {'SCP','PGA','SQP'},[0 105])
+            {'SCP','PGA','SQP'},[70 100])
         panel(L,A(:,8:10),colors,'Strongest-tone and high-drive tests','Cases out of 59', ...
             {'Strict local','Interval','Eq. (32)'},[-1 max(A(:,8))+4])
         dest = 'evidence.pdf';
@@ -154,8 +161,12 @@ markers = {'-o','--s',':^'};
 for j = 1:size(Y,2)
     plot(L,Y(:,j),markers{j},'Color',colors(j,:),'LineWidth',2.2,'MarkerSize',7);
 end
-set(gca,'FontName','Arial','FontSize',14,'Box','off','YGrid','on','TickDir','out');
+ink = [.07 .20 .28];
+set(gca,'FontName','Arial','FontSize',14,'Box','off','YGrid','on','TickDir','out', ...
+    'Color','white','XColor',ink,'YColor',ink,'GridColor',ink,'GridAlpha',.15);
 xlim([-21 1]); ylim(limits); xticks(L);
-title(heading,'FontSize',15); ylabel(label); xlabel('RF ceiling (dBm)');
-if ~isempty(entries), legend(entries,'Location','best','Box','off','FontSize',12); end
+title(heading,'FontSize',15,'Color',ink); ylabel(label,'Color',ink); xlabel('RF ceiling (dBm)','Color',ink);
+if ~isempty(entries)
+    legend(entries,'Location','best','Box','off','FontSize',12,'TextColor',ink,'Color','white');
+end
 end

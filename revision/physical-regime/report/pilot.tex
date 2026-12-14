@@ -1,0 +1,126 @@
+\clearpage
+\section{Reconstructing a numerical reference}
+\lead{Why the envelope works in this regime}
+For $\tau_m=2\pi m/M$ let $z_m=\sum_n b_nu_ne^{i(k_n-k_1)\tau_m}$ and $r_m=|z_m|$. Averaging an independent carrier phase gives $I_0(r_m)$. The fast rule uses $M=2{,}048$ and
+\[
+ F_M=\frac1M\sum_m I_0(r_m),\quad
+ \partial_{u_j}\log F_M=\frac{b_j}{MF_M}
+ \sum_m\frac{I_1(r_m)}{r_m}\Re\!\left[z_me^{-i(k_j-k_1)\tau_m}\right].
+\]
+Use $I_1(r)/r\to1/2$ at zero. Scaled Bessel functions and a common maximum shift keep both value and derivative stable. Real coefficients allow pairing conjugate nodes.
+
+\lead{An explicit error bound}
+Expand the original RF exponential through degree 196. A degree-$n$ cosine product has signed carrier frequencies. With unequal sign counts, an excess positive sign leaves at least $1457-97\cdot15=2$ harmonics at the closest odd degree. An even imbalance has at least two excess carriers. Thus only balanced products can contribute to the RF mean. Independent carrier averaging selects precisely these products. Their remaining baseband order is at most $98\cdot15=1{,}470<M$, so the discrete envelope also integrates them exactly.
+
+Both rules have exponent magnitude at most $S$. Bounding two Taylor tails geometrically yields
+\[
+ |F-F_M|\le\frac{2S^{197}}{197!\,(1-S/198)}<1.2\cdot10^{-39}
+ \qquad(S\le46.59).
+\]
+For the first and second derivatives in $b_ju_j$ replace 197 by 196 and 195 throughout the tail formula, adjusting the adjacent denominator accordingly. Bounds are $5.0\cdot10^{-39}$ and $2.2\cdot10^{-38}$ before the chain factors $b_j,b_jb_k$. $F,F_M\ge1$ so the value bound transfers to logs. Direct RF grids with $Q>196\cdot1472$ also reproduce the retained moments. The calculation does not extend to the old high-drive cohorts.
+
+\lead{What the numerical comparison tests}
+Even and odd nodes of the 800,000-point RF grid give ordinary and half-step-shifted 400,000-point rules. Across 2,355 returns the maximum refinement and shift errors in $L$ are $2.49\cdot10^{-14}$ and $2.85\cdot10^{-14}$. Maximum envelope differences are $7.19\cdot10^{-13}$ in $L$ and $5.50\cdot10^{-12}$ in gradient components. Integrated RF power agrees to $1.33\cdot10^{-17}$ W. The observed discrepancies reflect floating-point arithmetic. Envelope length never replaces $Q$ in Eq. (32).
+
+\clearpage
+\subsection{A reproducible comparison across solvers}
+\lead{Sample and starts}
+Sort the 20 archived channels by strongest-to-second amplitude ratio. Ranks 1, 10 and 20 give A08, A01 and A17 as a set. Use W33 and W07 for the minimum and maximum workbook dynamic ranges, plus historical outliers W19 and W29. Controls are flat, nearly tied (tones 8 and 9 at 1 and 0.995 with background 0.35), and dominant (tone 8 at 1, others 0.05). The fixed-power sweep uses the four workbook positions. Thus $(10\cdot6+4\cdot4)\cdot8\cdot3=1{,}824$ primary solves.
+
+Each method sees the same unit directions. They are MRT, uniform, strongest, strongest plus a 0.01 orthogonal perturbation before normalization, equal power on the leading two tones, inverse gain and two normalized absolute Gaussian vectors. A shape-specific seed pairs random starts across powers. Ties use the first index. Every case saves its raw and effective channel.
+
+\lead{Objective and stopping}
+Use $L_*=\log I_0(\max b)$ as an objective scale. Define $g=\nabla L/L_*$ and project onto the feasible ball with $P(z)=[z]_+/\max\{1,\norm{[z]_+}\}$. The shared test is
+\[
+ \norm{P(u+g)-u}\le10^{-6},\qquad
+ \epsilon=\max\{0,\norm u-1,\max_j(-u_j)\}\le10^{-8}.
+\]
+A second diagnostic uses $\lambda=\max(0,u^\top g/\max(u^\top u,\epsilon_{\rm mach}))$ and $\mu=[\lambda u-g]_+$. Report the maximum of $\norm{g-\lambda u+\mu}$, $\norm{u\odot\mu}$, $|\lambda(1-\norm u)|$ and $\epsilon$. PG and KKT have different numerical scales.
+
+SCP normalizes $[g]_+$ with an explicit zero guard. Projected gradient ascent (PGA) tries $P(u+ag)$ with $a=1$ initially. Require strict ascent and an Armijo fraction $10^{-4}$ of the projected linear gain. Halve up to 50 times, grow accepted steps by 1.5 up to 16 and log stagnation. SQP uses MATLAB \texttt{fmincon} with analytical derivatives, tolerance $10^{-9}$ for optimality, $10^{-11}$ for constraints and $10^{-12}$ for steps. All cap iterations at 1,500. SQP also caps objective calls at 10,000. Archived custom SQP timings are not comparable.
+
+\lead{Classify first, then compare}
+Within a case, pool feasible returns in fixed start and solver order. Assign the first representative satisfying Eq. (44), or open a new class. Restart each primary representative in all three methods after projection. Set $L_b$ to the best stationary feasible return across both phases or a higher evaluated MRT or single-tone value. A match also requires $|L_b-L|\le10^{-6}\max(1,|L_b|)$. This is an observed benchmark, without a general proof of globality.
+
+\lead{Two cross-checks on interpretation}
+Only 1,192 primary returns also have KKT residual at most $10^{-6}$, including 938 quality matches. The headline PG count should therefore always name its residual. The full campaign should rerun borderline cases with both thresholds imposed.
+
+All 66 pilot cases with a predicted escape have a validated improvement over the strongest tone beyond the matching tolerance. In the ten strict cases the strongest tone matches the best observed value. W13 shows why the second observation cannot be extrapolated to every locally stable shape.
+\clearpage
+\renewcommand{\baselinestretch}{1}\normalsize
+\section{What changes with received power?}
+\begin{center}
+\includegraphics[width=\linewidth]{generated/directions.pdf}
+\end{center}
+{\small\textbf{Figure A.} Each ceiling uses ten shapes. Select the highest stationary value in the combined primary and replay pool for each case. Support counts amplitudes at least $10^{-6}$ times the maximum. A change in median support can hide persistent sparse exceptions.}
+
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrrrr@{}}\toprule
+Ceiling & Median & Min. & Active & \multicolumn{2}{c}{MRT loss, \%} & Actual RF & Peak & Matches\\
+dBm & cosine & cosine & median & $F$ & DC & dBm & V & of 240\\\midrule
+\inputrows generated/controlled.tex
+\bottomrule\end{tabular}
+\end{center}
+{\small Actual RF is the median of best returns. Peak is their largest voltage. Losses compare raw MRT with the case winner, using the median of $100[1-\exp(L_{\mrt}-L_b)]$ for $F$ and the median relative reduction in predicted DC power. Matches count primary solves.}
+
+\lead{Low ceilings expose shape dependence}
+At $-20$ dBm, A17, W07, W29 and the dominant control choose singletons. The median directional cosine is 0.666. On W29 the best direction has cosine 0.440 with MRT. Equal gains yield a much smaller gap. Shape and drive jointly determine whether the peak-maximizing direction is effective.
+
+\lead{High similarity can hide a meaningful gap}
+At 0 dBm the flat control reaches 1.265 V. It accounts for all 21 primary and three replay returns at or above 1 V. Among the nine sub-1 V case winners, median cosine is 0.99980 and median MRT loss is 0.52\%. The dominant control still loses 17.88\% in $F$ despite cosine 0.982. Its singleton is globally certified by the residual test. Show both direction and objective in the paper.
+
+\callout{Among winners with at least two active tones, median correction CV drops from 0.832 at $-20$ dBm to 0.024 at 0 dBm. Singleton CV is zero by construction. Median predicted DC across all ten rises from 2.85 nW to 110.5 $\mu$W.}
+
+\clearpage
+\subsection{Solver behavior and certificate coverage}
+\begin{center}
+\includegraphics[width=\linewidth]{generated/evidence.pdf}
+\end{center}
+{\small\textbf{Figure B.} Left, 80 primaries per method and ceiling. SCP and PGA overlap. Right, 20 archived shapes, 36 workbook rows and three controls at each ceiling. The original theorem certifies zero cases. The two panels have different denominators.}
+
+\lead{A complementary fixed-transmit experiment}
+\begin{center}\small
+\begin{tabular}{@{}rrrrrrrr@{}}\toprule
+Transmit & \multicolumn{2}{c}{Actual RF, dBm} & Peak & Median & Active & PG pass & Matched\\
+mW & Min. & Max. & V & cosine & median & of 96 & of 96\\\midrule
+\inputrows generated/fixed.tex
+\bottomrule\end{tabular}
+\end{center}
+These rows leave workbook amplitudes unchanged. The ranges and maxima use the four case winners. At 5 mW the modeled inputs extend slightly below $-20$ dBm. The weakest ceiling does not imply the smallest peak for every allocation. Changing the common transmit power also shifts which positions have a stable strongest tone.
+
+At 5 mW, 18 of all 36 positions are locally stable at their strongest tone. The count falls to three at 20 mW and zero at both higher budgets. In the controlled sweep, stability falls from 27 of 59 shapes at $-20$ dBm to just the dominant control by $-5$ dBm. These are statements about a particular vertex. They do not count all local maxima.
+
+\lead{Follow the residual failures}
+Four runs reached the iteration cap at W07, 5 mW, from the perturbed and two-tone starts in SCP and PGA. SQP returned infeasible vectors for flat at $-10$ dBm from the two-tone start and dominant at $-5$ dBm from inverse gain. Those signed vectors have no physical aligned-peak interpretation. Both remain in the ledger and are excluded from class assignment and reference selection.
+
+\clearpage
+\section{Stationarity, quality and warm starts}
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+Method & Native $+$ & PG pass & Match & Inferior ST & Calls & Grad. & ms\\\midrule
+\inputrows generated/solvers.tex
+\bottomrule\end{tabular}
+\end{center}
+{\small Each method has 608 primary returns. Native $+$ means a positive native flag. Inferior ST counts stationary, unmatched, single-active-tone returns. Calls and time are unconditional medians for workload description. The paired comparison below requires both methods of initialization to pass.}
+
+Of 1,824 primary returns, 1,818 pass feasibility and PG, 1,531 match and 201 are inferior stationary singletons. One flat two-tone SQP run at $-15$ dBm returned the origin. Its three replays also passed PG with zero RF. This is a minimum with undefined direction. At nonzero drive the exact strongest start can likewise remain stationary even with a feasible escape. The small perturbation matched in 225 of 228 starts, versus 30 of 228 exact strongest starts.
+
+\lead{Which initialization helps?}
+\begin{center}\small
+\begin{tabular}{@{}llrrrrrr@{}}\toprule
+& Alternative & Pairs & MRT faster & \multicolumn{2}{c}{Median ms} & \multicolumn{2}{c}{Median calls}\\
+& & of 76 & count & MRT & Alt. & MRT & Alt.\\\midrule
+\inputrows generated/pairs.tex
+\bottomrule\end{tabular}
+\end{center}
+All MRT, uniform and both random starts match. Timings include solver setup and exclude independent checks. Fixed ordering, startup effects and a single trial make latency conclusions premature. The paired call counts are a more reproducible indicator. Conditioning on matched pairs alone favors the easy subset for strongest tone.
+
+\lead{Sensitivity and replay}
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+PG gate & SCP & PGA & SQP & Total\\\midrule
+\inputrows generated/sensitivity.tex
+\bottomrule\end{tabular}
+\end{center}
+These are reclassifications of saved returns. Tightening both clustering cutoffs tenfold changes 174 pooled primary classes to 177. Loosening them tenfold leaves 174. All 522 replays pass PG but only 228 match. A class is a numerical grouping, not a count of isolated optima.

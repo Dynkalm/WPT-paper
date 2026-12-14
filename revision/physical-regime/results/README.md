@@ -31,4 +31,6 @@ Filter cases by shape W29 and mode controlled, then join to case_summary by id. 
 
 ## Exceptions worth reproducing
 
+In case_summary, MRTdc_W uses the exact same DC inversion on the reference MRT objective. MRTlossDC is one minus this value divided by the case winner's DC power. Multiply by 100 for the table percentages. Check the case winner before using these quantities as a baseline.
+
 The zero waveform occurs at id 116 run 15 and its three replays. Infeasible SQP cases are id 175 run 15 and id 236 run 18. Four capped SCP/PGA returns occur at id 361. At the 0 dBm ceiling only the flat control (id 352) reaches 1 V among the primary and replay outputs. Filter before aggregating. Full study conclusions require a wider cohort and separate evidence for the calibrated link.
