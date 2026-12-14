@@ -121,4 +121,3 @@ def two_tone():
             for j in (len(x) // 3, np.argmax(vals)):
                 samples.append((a * x[j], b[1] * y[j], vals[j]))
     return counts, np.array(samples)
-

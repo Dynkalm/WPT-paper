@@ -25,12 +25,15 @@ The 498 diagnostics comprise 59 shapes at six RF ceilings plus all 36 workbook r
 
 ## Reproduce from this folder
 
+For a quick consistency check on the published evidence, run `python validation/check_release.py`. This takes the existing results as input and needs only the Python standard library. For a fresh numerical run, follow the steps below.
+
 Use MATLAB R2025b Update 4 with Optimization Toolbox 25.2 and Statistics and Machine Learning Toolbox 25.2. Independent checks use Python 3.12.16 and NumPy 2.3.5. The report uses Tectonic 0.17.0. Run from the repository checkout so the original inputs remain at ../../baseline. On Windows, to mirror the reference run, start a single-threaded MATLAB batch from this directory.
 
 ~~~text
 matlab -singleCompThread -batch "run_physical_pilot('rerun')"
 python validation/verify.py --results rerun
 matlab -singleCompThread -batch "build_physical_report('rerun','rerun/generated')"
+python validation/check_release.py --results rerun
 ~~~
 
 Use a fresh directory for another run. MATLAB writes checkpoints for recovery, then the combined ledger and carrier checks. A clean Python run writes a PASS record. Compare with the shipped results using row keys and numerical tolerances. Time, native SQP paths, support near zero and iteration counts can vary across machines. Do not use timing hashes as reproducibility thresholds. The published files were produced stage by stage with the same functions. The aggregation restart and why empty support needs explicit handling are in [DECISIONS.md](DECISIONS.md).

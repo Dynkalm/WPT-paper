@@ -1,5 +1,7 @@
 # Independent numerical checks
 
+For a quick handoff check run `python validation/check_release.py` from the parent directory. It uses only the standard library and checks audit hashes, case keys, paired starts, replay completeness, direct RF agreement, status labels, stability probes and MRT DC inversion. It needs the completed case summary. Use the slower verification below to regenerate the numerical evidence after a solver change.
+
 These checks are designed to catch a plausible-looking result with the wrong physical units, carrier sampling or feasibility. Run them from the parent folder with Python 3 and NumPy. The published run records its exact versions in [independent.json](../results/independent.json). No MATLAB files are imported into Python.
 
 ~~~text
