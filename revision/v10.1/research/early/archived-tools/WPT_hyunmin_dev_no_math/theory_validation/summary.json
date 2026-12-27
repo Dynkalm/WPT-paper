@@ -1,0 +1,75 @@
+{
+  "channels": 32,
+  "sample": "Independent SciPy LHS, seed 1; not the archived MATLAB ensemble",
+  "N": 16,
+  "P_T": 10.0,
+  "h_bounds": [
+    0.001,
+    1.0
+  ],
+  "Q": 100000,
+  "frequency_hz": [
+    910625000.0,
+    911250000.0,
+    911875000.0,
+    912500000.0,
+    913125000.0,
+    913750000.0,
+    914375000.0,
+    915000000.0,
+    915625000.0,
+    916250000.0,
+    916875000.0,
+    917500000.0,
+    918125000.0,
+    918750000.0,
+    919375000.0,
+    920000000.0
+  ],
+  "alpha": 368.2834309284425,
+  "actual_range_min_median_max": [
+    0.00032511906887056075,
+    0.0005762424731771687,
+    0.001309142864821089
+  ],
+  "single_peak_underestimation_min_median_max": [
+    82.61934131030803,
+    141.47385088212903,
+    300.7213602000705
+  ],
+  "central_cycle_mass_min_median_max": [
+    0.49412173198752224,
+    0.6411726836672443,
+    0.7599527807160864
+  ],
+  "largest_fixedpoint_residual": 2.1765873732495657e-07,
+  "exact_direction_bound_satisfied": true,
+  "single_peak": {
+    "max_abs_error": 0.0012992932989283057,
+    "range_relative_error_median_max": [
+      0.9929292547645154,
+      0.9966746625536187
+    ]
+  },
+  "mixture_cos": {
+    "max_abs_error": 1.1479218174903494e-06,
+    "range_relative_error_median_max": [
+      0.00033654102169533334,
+      0.002066847109503749
+    ]
+  },
+  "mixture_quadratic": {
+    "max_abs_error": 3.718870649205286e-07,
+    "range_relative_error_median_max": [
+      0.00011015623200810162,
+      0.0008035548260623196
+    ]
+  },
+  "envelope": {
+    "max_abs_error": 0.000528419813697556,
+    "range_relative_error_median_max": [
+      0.12420090869295247,
+      1.171322870033225
+    ]
+  }
+}

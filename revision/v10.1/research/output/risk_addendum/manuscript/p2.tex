@@ -1,0 +1,69 @@
+
+\sheet{2}{Channel-only decisions}
+\sect{II. Predictions Before Local Optimization}
+\columns{
+\sub{A. Model and operating variables}
+We use the phase-aligned, single-receiver model of \textit{The Optimization Landscape of Rectenna-Aware Multisine Wireless Power Transfer}. Positive channel magnitudes $h_j$ correspond to the ordered frequencies $(1457+j)\cdot625$ kHz, $0\le j<16$. Let $u\ge0$ denote normalized amplitudes with $\norm u_2=1$. Strict radial increase makes full transmit power optimal. A fixed transmit budget $P_T$ gives
+\begin{equation}
+ p_{\max}=P_T\max_j h_j^2,\quad r_j=\frac{h_j}{\max_k h_k},\quad
+ x=\frac{\sqrt{2R_sp_{\max}}}{V_d}.
+\end{equation}
+Here $R_s=50\,\Omega$ and $V_d=27.153$ mV. The RF ceiling $p_{\max}$ is in watts. The actual input $p_{\max}\sum r_j^2u_j^2$ depends on the waveform. Put $b=xr$, $R=\norm r_2$ and $S=xR$. With $t$ uniform on a full angular period, define
+\begin{equation}
+ F_x(u)=\E_t\exp\!\left(\sum_j b_j u_j\cos((1457+j)t)\right).
+\end{equation}
+The predicted DC power in watts is $P(F)=(V_d y)^2/1600$, where $(1+3.394125y)e^y=F$. Throughout, the conventional iteration under study is
+\begin{equation}
+ T(u)=\nabla F_x(u)/\norm{\nabla F_x(u)}_2 .
+\end{equation}
+It gives the same direction as using the log objective. MRT means $u_{\rm M}=r/R$. Claims about this update need separate justification for different solvers.
+
+\sub{B. When no inferior local maximum exists}
+Let $i$ denote the unique strongest tone. A global proof for $e_i$ alone need not ensure that a distributed search gets there. A stronger test in the Appendix compares the radial derivative on all other frequencies with the derivative toward $i$. It uses the ordered gains, 15 frequency lags and a polynomial in $x^2$.
+
+\textit{Result 1.} Whenever (14) holds, $e_i$ is the only local maximum. Iteration (4) converges to it from every nonnegative unit start with $u_i>0$. This includes MRT and equal power. A pure start on a different axis can remain stationary.
+
+On the 96-link sweep, the direct test certifies 513 points. Its scalar refinement certifies 711, spanning 33 links at $-20$ dBm. For links 24 and 62 it reaches $-14.3$ dBm. On a pass, transmit the strongest tone directly. The test is sufficient. A nonpass leaves the decision open.
+
+In the upper range, the companion manuscript gives a different guarantee. On 68 specified profiles, from $-3$ through 0 dBm, ascent from MRT or equal power enters a region containing a unique stationary solution at the top. Lower local maxima may still exist. This guarantee depends on the profile and the adopted diode law. At 0 dBm, ten of the 68 profiles require a separate peak-voltage check to ensure that the selected waveform remains below 1 V.
+}{
+\sub{C. When a stable tone sacrifices meaningful DC}
+A transmitter tracking a previously successful tone faces a different risk. It may have no local incentive to change an allocation even after a better use of power becomes available.
+
+For any fixed trial waveform $v$, let $Y=|\sum_j r_j v_j e^{\iunit j\theta}|^2$, with $\theta$ uniform. Define
+\begin{equation}
+ \mathcal B_v(x)=\E_\theta I_0(x\sqrt{Y})\le F_x(v).
+\end{equation}
+Here $I_n$ is the modified Bessel function. The left side retains all terms with equal numbers of positive and negative harmonics. Omitted constant Fourier terms are nonnegative.
+
+\textit{Result 2.} Set $c=(1-\epsilon)^{-1/2}$. If at some $x_0>0$
+\begin{equation}
+ \mathcal B_v(x_0)>I_0(c x_0),
+\end{equation}
+then the strongest tone loses more than $\epsilon$ of optimal DC at every $x\ge x_0$ within the model. Where (7) also holds, the tone remains a strict local maximum. We can therefore identify an entire interval of consequential competition from one feasible comparison and a local stability calculation.
+
+The comparison gives the strongest tone a hypothetical increase of $1/(1-\epsilon)$ in available RF power. If a distributed waveform still beats it, the DC loss is large enough. This test deliberately leaves some genuine losses undecided.
+
+For the local condition write $q_j=r_j^2$, set $q_j=0$ outside the band and put $k=2i-j$. The reflected-tone Hessian test in the companion manuscript gives strict stability when
+\begin{equation}
+ \frac{2I_1(x)}{x I_0(x)}>
+ \max_{j\ne i}\frac{q_j+q_k-2q_jq_k}{1-q_jq_k}.
+\end{equation}
+The left side decreases with drive. Combining (6) and (7) isolates the relevant power window. The Appendix gives the proofs and an explicit attraction radius.
+
+\tabname{I}{Intervals where a stable tone loses power}
+{\sfont\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Profile & DC loss & Lower dBm & Upper dBm\\\midrule
+W13 & $>1\%$ & $-15.88$ & $-14.80$\\
+W13 & $>5\%$ & $-15.44$ & $-14.80$\\
+W13 & $>10\%$ & $-15.01$ & $-14.80$\\
+Link 15 & $>1\%$ & $-10.60$ & $-9.35$\\
+Link 38 & $>10\%$ & $-12.57$ & $-11.60$\\
+Link 38 & $>20\%$ & $-11.73$ & $-11.60$\\\bottomrule
+\end{tabular*}\par}
+\note{Endpoints rounded inward. The trials are raw MRT and MRT with the strongest amplitude doubled before renormalization. We used only the first 14 nonconstant balanced terms as a lower bound. W13 is a provisional workbook profile. The rest are simulated. The link 15 interval extends above the fine sweep and follows from the analytical comparison.}
+
+These intervals concern the risk of retaining a tone. They do not predict that a distributed start selects it. At $-15$ dBm on W13, raw MRT alone proves a loss above 19.68\% on the tone, although Table I certifies only 10\% over the wider interval.
+}
+\closepage

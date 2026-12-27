@@ -1,0 +1,29 @@
+Comparison to the original archives
+130 additional starts at each of 9696 points = 1260480 runs
+Maximum absolute difference in best observed DC (nW) 0.0
+Max absolute difference in challenger DC alone (nW) 0.0
+Counts of capped runs, original and replay 3011 3011
+loss_one 39 above 1 percent worst 5.641950162846198 same cases True
+loss_two 8 above 1 percent worst 3.0669703309916696 same cases True
+loss_three 2 above 1 percent worst 1.6351705740905387 same cases True
+loss_short 0 above 1 percent worst 0.3519369835503161 same cases True
+loss_rich 0 above 1 percent worst 3.872901999102396e-09 same cases True
+uniqueness 458 exact field agreement True
+long 458 exact field agreement True
+both 174 exact field agreement True
+entry 174 exact field agreement True
+outcomes 30860 max absolute difference nW 0.0
+capped 279
+sensitivity 72 max absolute difference MRT_dc_nW 0.0
+policies 100 max absolute difference ref 0.0
+guard 54 3.066970330991725
+gain1 98 1.3736412740450454
+anchor 99 0.6374220121023288
+score6 99 0.6374220121023288
+gain6 100 3.8826153403448416e-08
+dense 100 8.091638470375528e-10
+bounds 74 differing fields Counter()
+search 27 differing fields Counter()
+fixed 9 differing fields Counter()
+results 74 differing fields Counter()
+outward confirmations Counter({('fresh', '1'): 237, ('fresh', '0'): 147, ('open', '1'): 21, ('open', '0'): 9, ('target', '0'): 7, ('target', '1'): 1})

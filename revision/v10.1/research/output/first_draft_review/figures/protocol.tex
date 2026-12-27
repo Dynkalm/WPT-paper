@@ -1,0 +1,14 @@
+\plotstart
+\draw (0,34) rectangle (84,45);
+\node at (42,41.5){Same channel, transmit budget and candidate waveforms};
+\node[font=\tinyplot] at (42,37){Include nearby allocations at two perturbation sizes};
+\foreach \x in {20,64}{\draw[->] (\x,34)--(\x,29);\draw[->] (\x,17)--(\x,12);}
+\draw (0,17) rectangle (40,29);\draw (44,17) rectangle (84,29);
+\node at (20,25.2){Analytical model};
+\node[font=\tinyplot] at (20,20.5){Exponential average};
+\node at (64,25.2){Reference circuit};
+\node[font=\tinyplot] at (64,20.5){Settled load voltage};
+\draw (0,0) rectangle (84,12);
+\node at (42,8.1){Which candidate wins, and by how much?};
+\node[font=\tinyplot] at (42,3.5){Do small changes improve the same waveform in both models?};
+\plotend

@@ -1,0 +1,8 @@
+\section{Implications for Waveform Design}\label{sec:conclusion}
+There are two reasons why a nonconvex WPT problem can be easy to solve. A dominant gain can exclude every competing local maximum. Alternatively, a conventional search can reach a region with a unique best solution even while lower maxima remain. The first case permits direct transmission of a single tone. The second justifies using the specified local iteration once entry is established.
+
+The harder case occurs when the allocation delivering the most DC changes before the old solution loses local stability. A transmitter monitoring only its gradient can switch too late. Conversely, the appearance of another maximum need not justify switching at all. The deciding quantity is the power difference. On the simulated links MRT and equal-power starts missed the same narrow intervals of useful improvement.
+
+For the transmitter in Fig.~\ref{fig:link}, the six-step bound at $-11$~dBm is a reason to change the allocation. At $-10.5$~dBm, even perfect tracking of the old tone preserves a loss. The useful question in both cases is how much more power another waveform can supply.
+
+A feasible rival exposes a loss. A global upper bound can justify stopping. In the unresolved cases, testing alternatives can recover power, but routine refinement also costs time. How cheaply a transmitter can ensure a given DC margin on an unfamiliar physical link remains open.

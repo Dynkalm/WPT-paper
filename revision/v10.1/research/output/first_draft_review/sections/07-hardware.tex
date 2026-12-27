@@ -1,0 +1,32 @@
+\section{Measured Channels and Rectifier Validation}\label{sec:hardware}
+\subsection{What the measurement supplies}
+\begin{figure*}[!t]
+\figsrc{positions}
+\caption{Applying the model to measured channel profiles. (a) Two allocations at the same transmit budget on W13. Bar heights use the same full-power scale. (b) Strongest-tone stability for every measured position. The rightmost numbers count strict local maxima. Columns follow workbook order. The grid reports local curvature of the modeled objective, independent of solver performance.}\label{fig:positions}
+\end{figure*}
+
+A ceiling-mounted $4\times4$ patch array operating near 915~MHz provided 16 transmit ports. A receive patch was placed at 36 positions on a $6\times6$ floor grid. A vector network analyzer (VNA) measured the transmission channels. Each transmit antenna was assigned one frequency. For any particular tone the receiver therefore sees one scalar link, although gain variations across the vector reflect spatial as well as frequency variation.
+
+With a shared power budget and ideal phase compensation, the offline amplitude problem has the same form as \eqref{eq:budget}--\eqref{eq:F}. The experiment did not transmit the optimized allocations or measure rectified load power. MATLAB allocated the powers offline. Direct measurements of rectified output would require an experiment such as \cite{kim}.
+
+The analysis code maps workbook column $j+1$ to $(1457+j)\Delta f$. The original sorting routine selects one frequency sample per antenna. We interpret entries as linear amplitude gains and preserve this order. The primary analysis controls $\pmax$ by one common scale per profile and level. A common multiplicative error cancels from $r$, while a relative calibration error or a changed frequency assignment can affect the result.
+
+\subsection{Does a stable tone deliver competitive power?}
+At position 13 (W13), tone 0 is a strict local maximum at a controlled ceiling of $-15$~dBm. The tone receives $-15$~dBm and delivers 29.58~nW in the model. A feasible multitone alternative receives only $-16.96$~dBm but reaches a peak of 140.0~mV and delivers 38.21~nW. Using the unrounded outputs, keeping the tone loses at least 22.57\% of globally attainable modeled DC. The example diagnoses a risk of retaining the tone. An MRT-started search on this same profile found the better waveform.
+
+Across the 36 profiles, the strongest tone is strictly locally optimal at 20 positions at $-20$~dBm, seven at $-15$~dBm and one at $-10$~dBm. At each of the three higher sampled levels, every profile admits a local improvement away from the tone (Fig.~\ref{fig:positions}). Thus the persistence of the strongest tone depends on propagation as well as drive. These 216 local tests do not determine the global optimum at all 216 points.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}\textbf{Pending validation.} Confirm the VNA reference planes, terminations, frequency axis and magnitude conversion against the original exports. Test sensitivity to apparent 0.1~dB rounding on W13. Check phase errors and amplifier limits separately. Per-port caps may exclude the single-tone choice.\end{minipage}\par
+
+\subsection{Does the rectifier preserve the decision?}
+\begin{figure}[!b]
+\figsrc{protocol}
+\caption{Proposed validation protocol. The two branches use identical feasible inputs. The lower comparison asks whether the ranking and response to nearby changes persist. Circuit results are pending.}\label{fig:protocol}
+\end{figure}
+\pending{The circuit protocol below has yet to be run.}
+
+We propose to reconstruct the nominal 915~MHz SMS7630 rectifier of Bolos \emph{et al.} \cite{bolos}. First compare its input match and load-dependent efficiency with the published curves for single and multitone excitation. The reported shift of the fabricated match toward 935~MHz makes frequency-dependent matching particularly relevant. Check the 910.625--920~MHz band and document the matching network, diode series resistance and parasitic assumptions.
+
+Figure~\ref{fig:protocol} specifies the comparison. Start at $1.6$~k$\Omega$ and repeat at a second load above 3~k$\Omega$. Replay the two choices on link 15 at both marked powers, W13, a clear agreement case and a near tie. At the same available transmit power, record the settled mean output voltage and its DC power $\overline V_{\rm out}^{\,2}/R_L$. Keep the channel fixed across waveforms and account for the circuit's input match once.
+
+Transfer small amounts of power toward each rival. At a pure tone activate one unused tone and then a reflected pair. At multitone candidates transfer power in both feasible directions. Repeat with smaller steps, verify settling and report the largest improvement resolved above simulation uncertainty. A ranking reversal would narrow the design recommendation. An absence of improvement along tested directions cannot prove circuit-level local optimality.

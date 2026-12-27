@@ -1,0 +1,16 @@
+\clearpage
+\section{Evidence needed before resubmission}
+\lead{What was independently checked}
+MATLAB R2025b Update 4 ran the pilot with a single computational thread. Python 3.12.16 and NumPy 2.3.5 reconstructed the 2,346 primary and replay endpoints on 300,007 carrier nodes shifted by $3/8$ sample. A separate calculation reproduced gate decisions for all 498 physical and 1,164 historical grid checks. The nine W13 follow-ups used the MATLAB RF check. Python independently verified the strict margin and superior MRT value.
+
+The largest single-tone log and gradient errors were $1.78\cdot10^{-15}$ and $2.49\cdot10^{-14}$. Centered differences with step $10^{-5}$ differed by at most $7.54\cdot10^{-10}$. The independently sampled tangent curvature differed by at most $1.28\cdot10^{-13}$. Of 42 two-tone angular searches with 16,385 directions each, 20 predicted stable and 22 improving vertices agreed with the scan. Closed and interval bounds certified 10 and 14 pairs, respectively. The eight full-dimensional passes withstood 1,000 alternative vectors. Numerical tests can reveal an error in a sufficient condition. Its justification rests on Section 4.
+
+\lead{Computation and failure handling}
+Mean timed solver costs were 63.9 ms per controlled run and 113.3 ms per fixed-power run. Applying these means to the planned mix gives about 1.56 and 0.31 serial solver-hours respectively, plus 0.006 hours for 360 MRT references. This estimate excludes RF verification, correction studies, repeated timing, transfers and historical reproduction. The pilot took 135.55 seconds inside primary solvers. A different start mix or more near-threshold shapes can change cost substantially. Time a representative batch of the 167-start design before allocating compute.
+
+Retain all failed rows. Investigate W07 using longer runs and inspect the two infeasible SQP exits with iteration records. Reoptimize selected difficult cases on refined RF grids and check support and class labels. Keep the fast evaluator only where its harmonic and drive bounds hold. Escalate any apparent certificate contradiction to direct RF computation and a proof audit.
+
+\lead{Laboratory and manuscript priorities}
+Obtain the complex VNA traces, calibration and de-embedding records, units, transmit and receive reference planes, cable losses, per-tone power, antenna geometry, switching protocol and inactive-port terminations. Verify whether the 16 columns are frequency bins or spatial channels. Test phase drift, matching, ripple and rectifier output with an independent circuit or bench sweep. Without that evidence, retain the conditional shape interpretation.
+
+\callout{For resubmission, lead with the scale obstruction, transition formula and W13 witness. Report sparse and full-support regimes separately. Keep speed claims provisional pending matched repetitions. R4.1 stays open through calibration, full experiments and manuscript revision. See the \repo{MIGRATION.md}{migration guide} and \repo{results/README.md}{data dictionary}.}

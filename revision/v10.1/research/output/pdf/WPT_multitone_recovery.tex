@@ -1,0 +1,304 @@
+% Standalone LaTeX source. Compile with Tectonic or run pdflatex twice.
+% The plots are standalone TikZ. The verification tables are in the companion package.
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=21mm,bottom=23mm,footskip=11mm]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,array,tabularx,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={When MRT Initialization Misses a Better Waveform},pdfsubject={Multisine WPT at physical drive levels}}
+\definecolor{ink}{RGB}{20,65,86}
+\definecolor{rust}{RGB}{151,67,28}
+\definecolor{soft}{RGB}{87,99,107}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2.5em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\baselinestretch}{1.065}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\dc}{P_{\rm dc}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rf}{P_{\rm in}}
+\newcommand{\mrt}{v_{\rm M}}
+\newcommand{\scp}{v_{\rm S}}
+\newcommand{\loc}{x_{\rm loc}}
+\newcommand{\glo}{x_{\rm g}}
+\newcommand{\hdr}[2]{\noindent{\small\color{ink}\bfseries #1\hfill\mdseries #2}\par\vspace{5pt}{\color{ink}\hrule height .65pt}\vspace{5pt}}
+\newcommand{\leaf}[3]{\clearpage\hdr{#1}{#2}\phantomsection\pdfbookmark[1]{#3}{p\thepage}{\Large\bfseries #3\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\large\bfseries #1\par}\nopagebreak}
+\newcommand{\src}[1]{\par\vfill{\color{soft}\small #1\par}}
+\newcommand{\head}[1]{\textbf{\color{ink}#1}}
+\newcommand{\refp}[1]{p.~\pageref{#1}}
+\newcommand{\tbl}[1]{\begingroup\small\setlength{\parskip}{0pt}\begin{center}#1\end{center}\endgroup}
+\raggedbottom
+\begin{document}
+
+\hdr{MULTISINE WIRELESS POWER TRANSFER}{Research report 4 \quad 20 December 2026}
+\pdfbookmark[1]{The engineering decision}{summary}
+\begin{center}
+{\LARGE\bfseries When MRT Initialization Misses a Better\\[4pt] Waveform in Rectenna-Aware Multisine WPT\par}
+\vspace{5pt}
+{\large Competing local maxima, a two-tone restart and a global loss test\par}
+\end{center}
+
+\sub{The engineering decision}
+Start with maximum-ratio transmission (MRT). If a small loss matters, also ask how well the two strongest frequencies could do with the available power. This second question matters because the receiver rewards both average RF power and coherent peaks. A local search can settle on the wrong balance between them.
+
+\textbf{Our main result.} For six specified 16-tone channels and power levels, the exact normalized-gradient iteration from MRT converges to a strict local maximum. Starting the same iteration on the two leading frequencies reaches a different, better strict local maximum. Even retaining the strongest single tone leaves a provable gap in all six cases. In one case that gap exceeds 2.25\% of the best possible modeled DC output.
+
+\tbl{\begin{tabularx}{\linewidth}{@{}L{.26\linewidth}Y@{}}
+\toprule
+Question & Answer and strength of evidence\\ \midrule
+Can one trust the old pilot? & \textbf{65 of 74} saved MRT-started waveforms now have a verified global DC loss of at most 1\%. Earlier bounds covered 44. Nine remain unresolved.\\[3pt]
+Does a uniform start help? & In a fine sweep over 96 new simulated links, uniform and MRT missed the same \textbf{39 of 9,696} cases by over 1\% relative to the best waveform found. Median updates were 65 for both.\\[3pt]
+Can we repair a miss cheaply? & Keeping a single tone, an optimized pair and up to eight further updates reduced the worst observed shortfall from \textbf{5.642\% to 0.352\%}. A second full solve closed the remaining observed gaps to numerical tolerance.\\[3pt]
+When is it safe to stop? & A feasible challenger can expose a miss. A global upper bound can certify an acceptable loss. Agreement among starts alone leaves the global gap open.\\
+\bottomrule\end{tabularx}}
+
+\sub{What has changed since the synthesis}
+Throughout this report, \emph{MRT-started} means that the transmitter optimizes the amplitudes before transmitting. Sending the MRT waveform unchanged is a separate choice. In the original 74 cases the earlier analysis certified that raw choice within 1\% in only 32 cases.
+
+The earlier paper explained why one high-value solution dominated at high drive. Report 3 identified the risk at physical power levels. Here the risk is tied to the actual initialization through a computer-assisted proof. A calculation on two frequencies explains how to look for the alternative waveform, even when the final waveform uses more tones.
+
+\src{All DC values are predictions of the specified diode model. A 1\% relative DC loss is a working engineering tolerance. The frequency sweeps and workbook shapes do not establish a failure probability for a deployed link.}
+
+\leaf{1 \quad PHYSICAL MECHANISM}{A12 at intermediate drive}{How a smaller voltage peak can deliver more DC}
+Let $u\ge0$ denote transmit amplitudes with $\norm u_2=1$. The rectifier objective increases along each nonzero positive ray, so full power suffices. Write $r_j=h_j/\max h$ for the channel magnitude ratios and $p=P_T\max h_j^2$ for the largest attainable average RF input in watts. Phase alignment and $R_s=50\,\Omega$ give
+\[
+ \rf=p\sum_{j=0}^{15}r_j^2u_j^2,\quad
+ V_{\rm pk}=V_0 b^\top u,\quad b_j=\frac{10\sqrt p}{V_0}r_j,\quad
+ V_0=\eta V_T=0.027153\,{\rm V}.
+\]
+We use frequencies $(1457+j)\cdot625$ kHz. For uniform phase $t$ over a period, maximize
+\[
+ F(u)=\E_t\exp\Big(\sum_j b_ju_j\cos((1457+j)t)\Big),\qquad
+ F=(1+3.394125y)e^y,\quad \dc=(V_0 y)^2/1600\ {\rm W}.
+\]
+Here $\eta=1.05$ and $V_T=25.86$ mV. Both $y\ge0$ and $\dc$ increase with $F$. A ceiling in dBm refers to $10\log_{10}(1000p)$. The link is held fixed as the waveform changes.
+
+\sub{One channel, one constraint, three choices}
+At $-13.75$ dBm on archived synthetic link A12, the strongest tone collects the most average RF power. The distributed solution from MRT produces the larger voltage peak. The pair-started solution retains almost all the RF power while creating a useful peak.
+
+\tbl{\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Waveform & Actual input (dBm) & Peak (V) & DC (nW)\\ \midrule
+Strongest tone & $-13.750$ & 0.06494 & 53.4171\\
+Optimized from MRT & $-14.797$ & 0.14604 & 65.0459\\
+Optimized from leading pair & $-13.847$ & 0.09067 & \textbf{66.5492}\\
+\bottomrule\end{tabular*}}
+\begin{center}
+\begin{tikzpicture}[x=.665cm,y=.535cm,font=\small]
+\foreach \y in {-4,-2,0,2,4}{
+ \draw[black!14] (0,\y)--(20,\y);
+ \node[left] at (0,\y){$\y$};}
+\draw[soft] (0,0)--(20,0);
+\draw[ink,thick] plot coordinates {(0,0.00000) (1,0.00000) (2,0.00000) (3,-0.00000) (4,0.00000) (5,0.00000) (6,-0.00000) (7,3.61483) (8,3.20969) (9,2.75352) (10,2.25905) (11,1.73136) (12,1.17337) (13,0.58701) (14,-0.02635) (15,-0.66570) (16,-1.33025) (17,-2.01939) (18,-2.73263) (19,-3.46957) (20,-4.22988)};
+\foreach \i/\y in {0/0.00000,1/0.00000,2/0.00000,3/-0.00000,4/0.00000,5/0.00000,6/-0.00000,7/3.61483,8/3.20969,9/2.75352,10/2.25905,11/1.73136,12/1.17337,13/0.58701,14/-0.02635,15/-0.66570,16/-1.33025,17/-2.01939,18/-2.73263,19/-3.46957,20/-4.22988}{\fill[ink] (\i,\y) circle (1.65pt);}
+\foreach \i/\t in {0/-14.25,5/-14.00,10/-13.75,15/-13.50,20/-13.25}
+ {\node[below] at (\i,-4.35){$\t$};}
+\node[above right,ink] at (0,4.14){Pair-start advantage over the better of MRT-start and tone (\%)};
+\draw[rust,thick] (10,2.259) circle (3pt);
+\node[rust,anchor=west] at (11,2.95){$2.259\%$};
+\node at (10,-6){RF input ceiling (dBm)};
+\end{tikzpicture}
+\end{center}
+{\small\head{Figure 1.} Signed difference divided by the DC output of a full, lightly perturbed pair restart. Each dot is a separate solve. Positive values favor that restart. The sudden drop in MRT-started output between $-13.95$ and $-13.90$ dBm marks a change in the endpoint selected by the solver.}
+
+\src{The restart wins at seven adjacent sampled levels from $-13.90$ to $-13.60$ dBm. Sampling only at 5 dB intervals can miss the whole event. The curve does not locate an exact global transition.}
+
+\leaf{2 \quad ATTRACTION}{An exact RF result}{Six failures of the MRT-started iteration}
+Let $T(u)=\nabla F(u)/\norm{\nabla F(u)}_2$. This is the exact continuous-time version of the positive-gradient step in successive convex programming (SCP). Its gradient is nonnegative by the positive Fourier expansion. Normalizing $\nabla\log F$ gives the same map. For $i,j$ the two strongest offsets, use
+\[
+ u_{\rm M}=b/\norm b_2,\qquad u_{\rm P}=(e_i+e_j)/\sqrt2,\qquad
+ \ell(v)=100\left(1-\dc(v)/\dc^\star\right).
+\]
+\head{Result 1.} For each nominal input below, the iterates from $u_{\rm M}$ and $u_{\rm P}$ converge to two distinct strict local maxima $m$ and $q$ with $F(m)<F(q)$. The last two columns give certified lower bounds on the global loss of $m$ and of the better of $m$ and the best single tone. The values of $\dc(m)$ and $\dc(q)$ are rounded estimates.
+
+\tbl{\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Link & dBm & $i,j$ & $\dc(m)$ nW & $\dc(q)$ nW & $\ell(m)$ \% & With tone \%\\ \midrule
+A12 & $-13.75$ & 1,15 & 65.04587 & 66.54925 & 2.25904 & 2.25904\\
+W23 & $-17.25$ & 7,11 & 10.48840 & 10.52382 & 0.33659 & 0.33659\\
+W22 & $-19.25$ & 5,10 & 4.28617 & 4.30852 & 0.51870 & 0.51870\\
+A03 & $-16.75$ & 5,14 & 13.42259 & 13.43731 & 0.10957 & 0.10957\\
+W16 & $-18.50$ & 2,9 & 5.67085 & 5.70290 & 0.56200 & 0.07671\\
+W17 & $-15.25$ & 2,3 & 25.70818 & 26.30276 & 2.26052 & 0.05465\\
+\bottomrule\end{tabular*}}
+\sub{Why a trajectory proof matters}
+A better feasible waveform alone cannot tell us whether the algorithm stopped too soon. We enclose the exact trajectory from each stated start. Each enters a ball that maps into itself and contracts, so more iterations converge to the same inferior or superior limit. Strict curvature there rules out a saddle. The proof uses integer arithmetic for the decisive tests, with details on page 8.
+
+The pair limit supplies a feasible lower bound on $\dc^\star$. Thus $100(1-\dc(m)/\dc(q))$ lower-bounds $\ell(m)$ even if a third maximum is better. Whether $q$ is globally best remains open in these six examples.
+
+\sub{How sensitive is the failure to the start?}
+On the sampled path proportional to $(1-\alpha)u_{\rm M}+\alpha u_{\rm P}$, the first better endpoint appeared at $\alpha=0.53,0.68,0.63,0.64,0.67,0.62$ in table order, with step 0.01. A tiny shift from MRT would have missed it in every example. A uniform start returned to the inferior solution in all six.
+
+For a numerical sensitivity check, perturb the 16 channel magnitudes independently in dB, then restore the same RF ceiling. With Gaussian standard deviation 0.02 dB a lightly perturbed pair restart beat both MRT-start and tone in 99 of 120 trials. At 0.10 dB it did so in 29 of 120. The examples show local persistence with sensitivity to gain errors. These counts use a $10^{-5}$ percent threshold and are separate from the exact inputs above.
+
+\src{A denotes an archived synthetic shape and W a workbook row. Exact inputs are the decimal magnitudes in the companion data, normalized at the indicated ceiling. The proof concerns this map and these inputs. It does not count all attractors or apply automatically to another solver.}
+
+\leaf{3 \quad RECOVERY THEORY}{Power allocation}{Which two tones should we try?}
+A pair can concentrate power on high gains while exploiting a time-varying envelope. Searching all 120 pairs is unnecessary for the best two-tone value in this band. Frequency spacing becomes important when we allow a third tone to enter.
+
+\sub{Separate the carrier from the envelope}
+Put $a_j=b_ju_j$. Averaging over an independent carrier phase and a uniform slope $\phi$ gives the balanced objective
+\[
+ B(u)=\E_\phi I_0\!\left(\left|\sum_j a_j e^{\mathrm i j\phi}\right|\right)
+ =\sum_{n\ge0}\frac{\norm{a^{*n}}_2^2}{4^n(n!)^2},
+\]
+where $*$ denotes linear convolution. These are exactly the RF terms with equal numbers of positive and negative frequencies. Every omitted constant term is nonnegative. An imbalance requires at least 197 factors since $97\cdot15<1457$. For $\norm b_2\le47$,
+\[
+ 0\le F(u)-B(u)\le\sum_{k\ge197}47^k/k!<3.32\cdot10^{-39}.
+\]
+This absolute error bound on $F$ transfers objective values. A small omitted term can change an exact zero in a gradient.
+
+\sub{Result 2. The best split has one scalar unknown}
+For any two distinct offsets, the two phases are independent and uniform under the balanced average. The map from carrier and slope onto the two phases is a surjective torus map. Thus, with $b_i\ge b_j$ and a fraction $s$ on the second tone,
+\[
+ J(s)=\log B=\log I_0(b_i\sqrt{1-s})+\log I_0(b_j\sqrt{s}).
+\]
+Increasing either gain can only improve the value at fixed fractions. Choose the two largest gains. Define
+\[
+ M_k(t)=\frac{b_k^2}{2}\frac{I_1(z)}{zI_0(z)},\qquad z=b_k\sqrt{t},
+ \qquad M_k(0)=b_k^2/4 .
+\]
+Then $J'(s)=M_j(s)-M_i(1-s)$ decreases strictly for positive gains. Indeed, $I_1(z)/(zI_0(z))$ is the weighted mean of $1/(2n+2)$ with weights proportional to $(z/2)^{2n}/(n!)^2$. As $z$ grows the weights shift strictly to larger $n$.
+
+\textbf{Decision.} Use the strongest tone if $M_j(0)\le M_i(1)$. Otherwise solve $M_j(s)=M_i(1-s)$ by bisection. Strict concavity gives the unique split for a fixed leading pair. Its balanced value is within the displayed RF tail of the best RF value on any support of size at most two.
+
+\src{The tail statement concerns the exact mathematical split. The implementation uses 42 bisections and floating-point scoring. The separate global test accepts any saved feasible direction regardless of how it was found.}
+
+\leaf{4 \quad RECOVERY THEORY}{Frequency spacing}{When the leading pair recruits more tones}
+At an interior split on offsets $a<c$ let $d=c-a$, $A=b_a u_a$, $C=b_c u_c$ and $R_n(z)=I_n(z)/I_0(z)$. An inactive tone $k$ can enter at first order exactly when its balanced gradient is positive.
+
+\head{Result 3.} With positive gains the gradient of $\log B$ at the pair is
+\[
+ g_k=
+ \begin{cases}
+ b_kR_{|1-q|}(A)R_{|q|}(C),& k=a+qd,\quad q\in\mathbb Z,\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\]
+To see this, expand the two tilted phase densities into Fourier series. Matching the phase of tone $k$ requires integer indices $m+n=1$ and $ma+nc=k$. The solution is $(1-q,q)$, giving the product above. Adding an unused amplitude costs power only at second order. A positive entry therefore gives a feasible improvement.
+
+\begin{center}
+\begin{tikzpicture}[x=.84cm,y=.82cm,font=\small]
+\foreach \k in {0,...,15} {
+ \node[soft] at (\k,2.55) {\k};
+ \foreach \r in {0,1,2}{\fill[black!20] (\k,\r) circle(2pt);}}
+\foreach \y/\name in {2/A12,1/W23,0/W22}{
+ \node[left] at (-.5,\y) {\name};}
+\foreach \x/\y in {1/2,15/2,7/1,11/1,5/0,10/0}{\fill[ink] (\x,\y) circle(4pt);}
+\foreach \x/\y in {3/1,15/1,0/0,15/0}{\draw[rust,line width=1.2pt] (\x,\y) circle(4pt);}
+\foreach \x/\y/\z in {7/1/3,11/1/15,5/0/0,10/0/15}
+ {\draw[rust,->,line width=.65pt] (\x,\y+.17) .. controls (\x,\y+.46) and (\z,\y+.46) .. (\z,\y+.17);}
+\end{tikzpicture}
+\end{center}
+{\small\head{Figure 2.} Filled blue dots are the leading pair. Open red circles mark unused offsets with positive first derivative. A12 has no such offset. W23 has two reflections, $2(7)-11=3$ and $2(11)-7=15$.}
+
+\sub{First-order entry and stability answer different questions}
+When only the original pair lies in the progression, the optimal split is stationary for $B$. Put $H=\nabla^2 B/B$ and $\mu=g^\top u$. The pair tangent has negative constrained curvature by strict concavity. Its cross terms with unused coordinates vanish because their gradients vanish along the whole pair face. For the unused block $H_{UU}$, the ratio $\lambda_{\max}(H_{UU})/\mu$ below one gives strict local maximality. Above one there is an improving direction because the block is entrywise nonnegative and a top eigenvector can be chosen nonnegative. Equality is inconclusive.
+
+For A12, A03 and W16 these ratios are 0.8542, 0.9918 and 0.9042. On W23 the restart instead spreads to offsets 3, 7, 11 and 15, carrying approximately 0.35, 16.65, 78.93 and 4.06\% of transmit power. The split alone delivers 10.2560 nW. The restart reaches 10.5238 nW.
+
+\textbf{Power split and spacing play different roles.} The optimal pair split on W23 gives offset 7 only 4.92\% of the power. Once its two neighbors enter, its share rises to 16.65\%. The pair calculation identifies where to start, while the extra tones change the allocation even on the original frequencies.
+
+\src{The progression describes the balanced model. In exact RF, integer combinations of the absolute harmonics can create much weaker additional components. A formally positive gradient may still have negligible engineering effect.}
+
+\leaf{5 \quad NUMERICAL TEST}{A fine sweep through the transition}{How much recovery does each extra step buy?}
+We generated 96 additional frequency responses from ten complex Gaussian paths per link with one reference path and nine delays uniform on 0--900 ns. Each response was fixed for 101 ceilings from $-20$ to $-10$ dBm in 0.1 dB steps. Every feasible waveform here has a peak below 0.32 V.
+
+\sub{A cumulative comparison}
+For each case let $D_{\rm best}$ be the highest modeled DC among all candidates and 130 additional starts. The additional starts comprise uniform, four random, all 120 equal pairs and five lightly perturbed pairs among the four strongest tones. Each row retains the best waveform available so far. Loss is $100(1-\dc/D_{\rm best})$.
+
+\tbl{\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Candidate added & Cases $>0.1\%$ & Cases $>1\%$ & Links $>1\%$ & Worst (\%)\\ \midrule
+Optimize from MRT & 70 & 39 & 22 & 5.642\\
+Strongest tone & 21 & 8 & 6 & 3.067\\
+Best balanced pair & 11 & 2 & 2 & 1.635\\
+Up to eight updates & 4 & 0 & 0 & 0.352\\
+Full perturbed restart & 0 & 0 & 0 & $<10^{-8}$\\
+\bottomrule\end{tabular*}}
+
+\textbf{Short step.} Start at the optimized split. If it puts all power on one tone, start at the equal leading pair instead. Apply up to eight normalized-gradient updates, then compare the score with every retained candidate. A stationary singleton could otherwise prevent exploration. Eight is a computational budget. Some returned candidates are still moving.
+
+\textbf{Full restart.} Add 0.001 to each amplitude of the unit equal-pair start and renormalize. This seeds all tones, including those inaccessible from an exact sparse start. Run to the solver tolerance or cap. On link 28 at $-10.6$ dBm the short rule retained 348.094 nW. The restart reached 349.324 nW. On W23 the eight updates also failed to beat the MRT-started endpoint.
+
+On link 87 at $-15.9$ dBm, the optimized pair alone scored below the MRT-started result. Eight updates raised the pair candidate from 19.457 to 20.124 nW, within 0.054\% of the best observed 20.135 nW. Screening out every pair that initially scores poorly would have lost this gain.
+
+\sub{Why uniform is a weak second start}
+Repeating the comparison with identical numerical settings for MRT and uniform produced the same DC losses to within $10^{-10}$ percentage points. The median was 65 updates for both. Five runs per start hit 60,000 updates. The two distributed starts can be interchangeable for value in these tests, yet both fail together. Concentrating power on the leading frequencies changes which solution the iteration reaches.
+
+\src{These are observed gaps to the strongest feasible competitor found. Of 1,260,480 additional starts, 3,011 reached their 5,000-step cap. A missed competitor could increase the gaps. Repeated powers on one link are correlated, and this sweep deliberately concentrates on transitions.}
+
+\leaf{6 \quad GLOBAL VALUE}{A separate test of reliability}{How often can we justify stopping?}
+A local comparison measures a lower bound on what might be gained. To justify stopping, set a ceiling on the DC output of \emph{every} feasible waveform. For a saved candidate $v$, the test accepts when its lower DC bound is at least 99\% of the global upper DC bound.
+
+\sub{The original pilot revisited}
+Earlier bounds verified 44 of 74 saved MRT-started SCP waveforms. We searched the 30 unresolved cases with tighter multiplier bounds and subdivision. We then replayed every successful exclusion with outward arithmetic and checked each original saved waveform separately. This added 21 verified cases, bringing coverage to \textbf{65 of 74}. Nine remain open. No better endpoint was needed to obtain this improvement.
+
+The nine open IDs are 53, 57, 67, 98, 108, 112, 409, 419 and 423. They include six controlled cases at $-20$ or $-15$ dBm and three workbook shapes at 20 mW transmit power. A loose ceiling is inconclusive about actual performance.
+
+\sub{Independent profiles and a wider power range}
+A separate set of 48 simulated profiles used five or twelve paths, delay spans of 80, 240 or 720 ns and exponential amplitude taper. We evaluated all eight levels on each link. None of 125 additional starts per case exposed a material improvement over the refined MRT-started waveform. The global test verified 237 of 384 MRT-started waveforms.
+
+\tbl{\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Ceiling (dBm) & $-20$ & $-17.5$ & $-15$ & $-12.5$ & $-10$ & $-5$ & $-3$ & $0$\\ \midrule
+Verified out of 48 & 16 & 6 & 4 & 21 & 46 & 48 & 48 & 48\\
+Open & 32 & 42 & 44 & 27 & 2 & 0 & 0 & 0\\
+\bottomrule\end{tabular*}}
+Nine of the 0 dBm cases produced peaks above 1 V, up to 1.224 V. Removing them leaves 228 verified out of 375, including all 135 remaining cases at the three highest levels. The sparse coverage near $-15$ dBm measures difficulty bounding the optimum. It cannot be read as a failure rate.
+
+\sub{Computational cost}
+On these 384 cases, seven timed repetitions after warm-up gave median search costs of 95, 170 and 295 $\mu$s for the MRT solve, the cumulative short rule and the cumulative full rule. Median joint objective and gradient evaluations were 15, 26 and 47. These are single-thread C++ kernel timings at 256 envelope points. They exclude Python overhead, reference scoring and global verification. Verification can dominate the computation. The median short rule adds 11 joint evaluations plus the scalar split search. The 95th-percentile kernel times were 1.54, 1.60 and 3.49 ms, respectively.
+
+\src{All 237 fresh bounds were checked against the MRT-started rays themselves. The 9,696-case stress sweep on page 6 has no global coverage claim. The two populations differ in delay model, spacing and power range.}
+
+\leaf{7 \quad TECHNICAL APPENDIX}{Proof outline and accuracy}{How to check the two kinds of guarantee}
+\sub{A. Can an exact start converge to an inferior maximum?}
+Extend $T$ to a neighborhood of the sphere by normalizing its input. With $G=\nabla F$ and $P_z=I-zz^\top/\norm z_2^2$, the derivative at a unit vector is
+\[
+ D\bar T(u)=P_G\,\nabla^2 F(u)\,P_u/\norm G_2 .
+\]
+At each center we enclose $F,G,\nabla^2 F$ by integer convolution through degree 68. Since $\norm b_2<6$, the RF remainder for derivatives through order two is below $1.5\cdot10^{-41}$. A positive-definiteness test bounds the derivative norm. A third-derivative bound extends it to a ball of radius $10^{-11}$.
+
+For step $k$, propagate center error by $e_{k+1}\le L_ke_k+10^{-28}$. All twelve paths remain enclosed. The largest local Lipschitz bound is 0.99907664. Each terminal ball maps strictly inside itself after 51--852 steps. Contraction gives an attracting fixed point. At that point the tangent Hessian is strictly below the radial multiplier, giving strict local maximality. Terminal $F$ uncertainty is below $10^{-9}$. Monotone DC inversion separates the limits and the strongest single tone.
+
+\sub{B. Could any feasible waveform improve DC by too much?}
+Replace linear convolution on page 4 by circular convolution modulo an odd $M$. Positive wrap terms give an upper model $G_M$ with $F\le G_M+10^{-34}$. Its log-gradient is coordinatewise nondecreasing by the two-copy covariance argument given in the companion proof. At a global maximizer $x$ of the upper model, $\nabla\log G_M(x)=\mu x$. Convexity gives
+\[
+ \log G_M(x)-\log G_M(v)\le\tfrac12\mu\norm{x-v}_2^2.
+\]
+Test whether $G_M$ can exceed a threshold set by the candidate's DC value. Bound $\mu$ from the homogeneous terms, tighten boxes by sphere and gradient constraints, and discard boxes whose upper values fall below threshold. Bisect surviving boxes. Exhaustion certifies the value. A budget limit leaves the test open. All reported new passes used outward replay, with $M$ equal to 49, 97 or 243.
+
+\sub{C. Numerical cross-checks}
+For 48 targeted endpoints a shifted 400,000-point RF average agreed with a 2,048-point envelope to $8.4\cdot10^{-15}$ in log objective. The 128-point search left 62 fresh cases above a $10^{-7}$ residual. Re-solving at 256 points changed their DC by at most $8.3\cdot10^{-7}$ percent. These checks assess discretization only.
+
+\src{The companion proof gives the operator bounds, rounding rules and exclusions. Its separate ledgers record exact-trajectory tests, global value tests and numerical comparisons.}
+
+\leaf{8 \quad INTERPRETATION}{Implications for the paper}{A defensible operating rule for a transmitter}
+\sub{What we can now say}
+MRT remains a useful first start. The strongest evidence for that statement is the verified small DC loss on individual instances. The main reason for doubt is equally specific. A distributed start can settle at a strict local maximum while a concentrated start reaches a better one. A single-tone comparison can leave most of the loss intact.
+
+This explains why the pilot and the counterexamples agree. The pilot samples several operating points on a small group of shapes. On A12, a narrow change in input power alters the selected solution. On W23, the better allocation needs four appreciable tones. In neither case does another generic distributed start solve the selection problem.
+
+\sub{A practical sequence}
+\tbl{\begin{tabularx}{\linewidth}{@{}L{.265\linewidth}Y@{}}
+\toprule
+Decision & Action\\ \midrule
+Obtain a baseline & Optimize from MRT or another tested distributed start. Save the waveform, actual RF power, peak voltage, DC and residual.\\[3pt]
+Check concentrated alternatives & Retain the strongest tone and optimized leading pair. Try the short update. Compare every candidate at a common accuracy.\\[3pt]
+Spend more when the decision matters & Run the full, lightly perturbed pair restart. A spacing pattern that admits additional tones gives a physical reason to release the pair constraint.\\[3pt]
+Require a guarantee & Check the best retained waveform against a global cap. If the cap is loose, continue subdivision or report the unresolved gap. Direct RF subdivision can reach any positive tolerance in principle with enough resources.\\
+\bottomrule\end{tabularx}}
+\sub{Implications for a revised TCOM claim}
+The contribution is a connection between \emph{where a specified optimizer converges} and \emph{how much DC that decision can cost}. The pair calculation provides an inexpensive recovery mechanism. The upper test gives an independent reason to stop. These claims survive coexistence of more than two basins.
+
+The remaining work is to narrow the nine open pilot bounds and test the fixed rule on independently calibrated links. The workbook supplies frequency-response shapes provisionally. Absolute gain, reference planes, antenna mapping, matching and diode behavior still require laboratory evidence. No measured DC or universal recovery guarantee follows from this study.
+
+\src{Continuity with the earlier work. Report 3 consolidates the historical high-drive theorem and physical pilot. This report adds the trajectory proofs, the pair calculation, the paired tests and outward rechecking. The companion package includes the original value-test inputs, the updated case ledger and replay instructions.}
+\end{document}

@@ -1,0 +1,59 @@
+
+\sheet{1}{The engineering question}
+{\centering\fontsize{22.2}{25.8}\selectfont Predicting Consequential DC Loss in\\Multisine Wireless Power Transfer\par}
+\vspace{5pt}{\centering\fontsize{11}{13}\selectfont\itshape Research addendum on the optimization landscape and the cost of local search\par}\vspace{11pt}
+\columns{
+{\noindent\bfseries\fontsize{9.6}{11.35}\selectfont\textit{Abstract}\textemdash{}A local maximum matters in wireless power transfer when the transmitter can reach it and the resulting loss of harvested power exceeds an engineering tolerance. We give sufficient tests for both effects. The ordered gains and available power can sometimes rule out competing maxima altogether. They can also identify powers at which a stable single tone incurs a prescribed loss. For a distributed search, a curvature bound can prove after a few updates that no further iteration along the same trajectory will recover the missing power. At a 1\% tolerance, a sixteen-step test certifies 12 of 39 observed shortfalls on a 9,696-point sweep. Checking a power split between the two strongest tones reduces the observed misses from 39 to two at 0.32\% of the local solve time.\par}
+
+\sect{I. Which waveform is worth keeping?}
+Suppose a transmitter knows the channel and its power budget. It can concentrate all power on the strongest tone, reuse a previous solution or optimize from a distributed allocation. If the inexpensive choice sacrifices little direct-current (DC) power, a global search can waste computation.
+
+On simulated link 15 the preferred choice between two such procedures reverses within 0.5 dB. At a maximum attainable radio-frequency (RF) input of $-11$ dBm, a search from maximum-ratio transmission (MRT) initially improves its output. After six updates it delivers at least 191.5988 nW. How much better could that same search become?
+
+We use 1\% as an illustrative tolerance. A receiver with less than 1\% headroom above its required load power may call for a tighter test. All powers below are model predictions.
+}{
+The improvement still available is at most 0.071 nW. Section III bounds every subsequent iterate by 191.6690 nW. Tone 8 alone gives at least 195.1743 nW. The entire search therefore sacrifices at least 1.796\% of globally attainable DC. There is no benefit in tightening its stopping tolerance to resolve a 1\% shortfall.
+
+Raise the RF ceiling to $-10.5$ dBm. The same tone remains strictly locally optimal. Even if 0.193\% of the transmit power leaks to other tones, the exact iteration returns to it. Yet a single update from MRT already delivers at least 262.7735 nW against at most 246.4734 nW on tone 8. Following the old tone now costs at least 6.203\%. No knowledge of the global solution was needed in either comparison.
+
+\sub{A. What can be predicted}
+The channel and power determine the objective. They cannot specify the loss of an unspecified optimizer when two solutions coexist. For a fixed algorithm and starting rule, we can ask whether a channel admits a certified decision before search or after a short initial calculation. The two claims have different costs.
+
+Write $P^\star$ for the largest feasible DC and $P$ for the delivered value. The tolerance $\epsilon$ is exceeded if $1-P/P^\star>\epsilon$. A feasible rival $B$ proves excessive loss whenever an upper bound $U_{\rm run}$ on the current search satisfies
+\begin{equation}
+ U_{\rm run}<(1-\epsilon)B.
+\end{equation}
+An upper bound on the search can establish failure. To certify success we need control of the best possible alternative.
+}
+\vspace{7pt}
+\plotstart
+\node[anchor=west] at (0,60){\bfseries (a) Same link, same two choices};
+\node[anchor=west] at (94,60){\bfseries (b) Which choice delivers more DC?};
+\foreach \y in {150,200,250,300,350}{
+\draw[black!22] (12,{9+.185*(\y-145)})--(90,{9+.185*(\y-145)});
+\node[left] at (12,{9+.185*(\y-145)}){\y};}
+\foreach \x/\p in {0/-11.5,.5/-11,1/-10.5,1.5/-10}{
+\node[below] at (12+52*\x,8){$\p$};
+\node[below] at (105+44*\x,8){$\p$};}
+\draw[black,line width=1pt] plot coordinates {@LOCAL@};
+\draw[black,dashed,line width=.85pt] plot coordinates {@TONE@};
+\draw[thick] (15,54)--(22,54);\node[anchor=west] at (22.5,54){MRT-started solve};
+\draw[dashed,thick] (54,54)--(61,54);\node[anchor=west] at (61.5,54){Tone 8};
+\node[rotate=90] at (1.2,30){DC (nW)};
+\node at (51,.5){RF ceiling (dBm)};
+\foreach \y in {-5,0,5,10,15}{
+\draw[black!22] (105,21+1.6*\y)--(171,21+1.6*\y);
+\node[left] at (105,21+1.6*\y){$\y$};}
+\draw[thin] (105,21)--(171,21);
+\draw[densely dotted] (127,9)--(127,49);
+\draw[densely dotted] (149,9)--(149,49);
+\draw[thick] plot coordinates {@DELTA@};
+\fill (127,18.1022) circle(.85);
+\fill (149,32.564) circle(.85);
+\node[anchor=west] at (105,40){Search wins};
+\node[anchor=west] at (131,14.8){Tone wins};
+\node[rotate=90] at (94,30){Signed advantage (\%)};
+\node at (138,.5){RF ceiling (dBm)};
+\plotend
+\figcap{1}{Archived numerical results on link 15. Panel (b) subtracts the tone output from the MRT-started output and divides by the larger of the two. Lines connect samples 0.1 dB apart. Dots identify the two powers studied above. The proven inequalities use early iterates and feasible comparisons, independently of the final sampled values. The crossover does not establish a global transition.}
+\closepage

@@ -1,0 +1,65 @@
+
+\sheet{5}{Proof details and reproducibility}
+\apphead{A}{Proofs and Scope of the Predictions}
+\columns{
+\sub{A. Excluding inferior local maxima at weak drive}
+Write $\delta_j=1-r_j^2$ and $A_0=x^2/4$. Define
+\[
+ f(y)=\sum_{n=0}^{98}\frac{(A_0 y)^n}{(n!)^2}.
+\]
+For each in-band pair $k=j+d$ with $d>0$ set $e_{jk}=q_jq_k/(\delta_j+\delta_k)$ and let $m_{jk}$ equal one for a pair containing $i$, two otherwise. Define
+\[
+ C_0=\sqrt{\big(\max_d\sum_{k=j+d} e_{jk}\big)
+              \big(\max_d\sum_{k=j+d}m_{jk}^2e_{jk}\big)} .
+\]
+For $S\le47$ set
+\[
+ \xi=\max_{j\ne i}\frac{q_j}{\delta_j}\cdot
+ \frac{47^{195}}{195!\,(1-47/196)} .
+\]
+Our sufficient test is
+\begin{equation}
+ C_0\frac{f'(R^2)-f'(1)}{A_0(R^2-1)}+\xi<1.
+\end{equation}
+For unit $u$, write $s=\sum_{j\ne i}u_j^2$, $D=\sum\delta_j u_j^2$, $Z=\sum_{j\ne i}r_j u_j e^{\iunit(j-i)\theta}$, $Y=|u_i+Z|^2$ and $W=|Z|^2+u_i\operatorname{Re}Z$. Then $\E Y=1-D$ and $\E W=s-D$. Through degree 196 all constant RF terms are balanced. An extra harmonic needs at least 1457 steps of cancellation, exceeding $97\cdot15$. All remaining monomials have nonnegative coefficients.
+
+Put $\mu_0=2\E f'(Y)$ and $G=\nabla F_x$. Fourier positivity gives $G_i\ge u_i\mu_0$ and $F_{ii}\ge\mu_0$. The off-leader radial derivative satisfies
+\[
+ \sum_{j\ne i}u_jG_j\le (s-D)\mu_0+
+ 2\operatorname{Cov}(W,f'(Y))+2A_0D\xi.
+\]
+In the discarded series the term linear in the off-leader exponent averages to zero. Its mean square is at most $2A_0D\max_{j\ne i} q_j/\delta_j$. A Taylor remainder gives the last term.
+
+Parseval and Cauchy--Schwarz on each lag give
+\[
+ \sqrt{\operatorname{Var}W\operatorname{Var}Y}
+ \le C_0\Big(D-\sum_j\delta_j u_j^4\Big)\le C_0D.
+\]
+Since $f'$ is convex and increasing, its secant between $Y$ and $\E Y$ is bounded by the slope between $R^2$ and 1. Thus (14) implies the radial sum is strictly less than $s\mu_0$ for $s>0$. This contradicts stationarity with $u_i>0$ unless $u=e_i$. On the face $u_i=0$, the curvature toward $i$ is positive at any stationary point. Compactness proves uniqueness of the maximum.
+
+For (4), convexity gives an increase at least $\norm G_2\norm{Tu-u}_2^2/2$. Steps vanish and all limit points are fixed. If all lay on $u_i=0$, then $\mu_0/\norm G_2>1$ uniformly near that compact limit set. The positive component $u_i$ would eventually grow geometrically, which is impossible. Thus the unique global solution is reached in the limit.
+}{
+\sub{B. A prescribed loss over a continuous interval}
+In (5) the coefficient at $x^{2n}$ is $\E Y^n/[4^n(n!)^2]$. Subtracting $I_0(cx)$ replaces its numerator by $\E Y^n-c^{2n}$. The power means $(\E Y^n)^{1/n}$ increase with $n$, so the coefficients change sign at most once, from negative to positive. Once the sum is positive it remains positive at every larger drive. This argument concerns the complete balanced series. A positive partial lower bound at $x_0$ is sufficient to initiate it.
+
+Convexity gives $\log I_0(cx)\ge c\log I_0(x)$. The inverse of $y\mapsto y+\log(1+3.394125y)$ is increasing, convex and zero at zero. Hence (6) gives $y_v>c y_i$, so $P_i/P_v<1-\epsilon$. Combined with the decreasing Bessel ratio in (7), this proves Result 2. The test does not require the actual DC loss ratio to be monotone.
+
+\sub{C. A neighborhood attracted to the tone}
+For $0<\rho<1$ let $c_0=\sqrt{1-\rho^2}$, $z=x\rho\sqrt{R^2-1}<2$. Write $\beta$ for the largest eigenvalue of the off-leader principal Hessian of $F_x$ at $e_i$. An explicit sufficient condition is
+\begin{equation}
+ \beta < x I_1(x c_0)(1-z/2).
+\end{equation}
+The diagonal entries of this Hessian are $x^2 q_j I_0(x)/2$, and the reflected off-diagonals are $x^2 r_j r_k I_2(x)/2$. With additional transverse amplitudes $v$, $\norm v_2\le\rho$, integrate the transverse Hessian from zero to $v$ at fixed leader amplitude. The integrand gains at most $e^{tz}$ at fraction $t$ of the segment. At zero the block norm is at most $\beta$ by monotonicity of $I_0,I_2$. The transverse gradient starts at zero, so its norm is at most $\beta\norm v_2/(1-z/2)$. The leader gradient is at least $xI_1(xc_0)$ by Fourier positivity. Normalization strictly contracts the transverse norm by a uniform factor.
+
+\sub{D. Sparse comparison and verification}
+For the two largest drives $b_1'\ge b_2'$, bound the concave function $\log I_0(b_1'\sqrt{1-s})+\log I_0(b_2'\sqrt{s})$ by its tangents at $0$ and $1/2$. The maximizing split lies in $[0,1/2]$. Maximize the smaller tangent there and exponentiate. Add the unbalanced RF remainder bounded by $2\cdot17^{197}/197!$ for $x\le12$. Comparing the resulting DC with (13) proves the sparse exclusion.
+
+To refine (14), partition $D\in[0,1]$ into 32 equal bins. For $D\in[l,h]$, weighted Cauchy--Schwarz gives
+\[
+ Y\le\max_{t\in\{l,h\}}(1+\kappa t)\sum_j\frac{q_j}{1+\kappa\delta_j}
+\]
+for each $\kappa>-1$. Use the smallest tested bound on $Y$ in the secant estimate. The files include the full comparison on each bin, the input profiles and independent RF checks.
+
+ The studies reuse nominal channels from the companion manuscript. The search comparison is retrospective. Its percentages do not estimate field reliability or measured rectifier efficiency.
+}
+\closepage

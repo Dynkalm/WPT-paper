@@ -1,0 +1,151 @@
+% Fig. 7: Global 1%-Certification Profile (384 Fresh Cases) and Search-vs-Certification Bracket
+% IEEE double-column width: 7.16 in = 18.18 cm
+\documentclass[border=0.5pt]{standalone}
+\input{fig_style.tex}
+
+\begin{document}
+\begin{tikzpicture}[>=Stealth, font=\fontsize{8.5}{10}\selectfont]
+
+  % Exact 7.16 in = 18.18 cm outer canvas envelope
+  \path[use as bounding box] (-1.05, -0.98) rectangle (17.13, 5.15);
+
+  % ==========================================================================
+  % PANEL (a): 384-CASE FRESH GLOBAL 1%-CERTIFICATION PROFILE (48 PER CEILING)
+  % Exact verified counts from report4_5_coauthor_briefing.tex (sum = 237/384):
+  %   -20: 16, -17.5: 6, -15: 4, -12.5: 21, -10: 46, -5: 48, -3: 48, 0: 48
+  % ==========================================================================
+  \begin{axis}[
+    name=certplot,
+    at={(0.05cm, 0.05cm)},
+    width=7.75cm,
+    height=4.05cm,
+    scale only axis=true,
+    tcom axis,
+    ybar,
+    bar shift=0pt,
+    bar width=14pt,
+    xmin=-0.65, xmax=7.65,
+    ymin=0, ymax=56.0,
+    xtick={0,1,2,3,4,5,6,7},
+    xticklabels={$-20$,$-17.5$,$-15$,$-12.5$,$-10$,$-5$,$-3$,$0$},
+    ytick={0,12,24,36,48},
+    xlabel={RF input ceiling $p_{\max}$ (dBm)},
+    ylabel={Certified within 1\% (out of 48)},
+    xlabel style={yshift=-1pt},
+    ylabel style={yshift=0pt},
+    ymajorgrids=true,
+    major grid style={draw=RuleGray!70, line width=0.35pt, densely dotted},
+    title={(a) Finite-waveform 1\% certification (384 fresh multipath cases)},
+    title style={anchor=south west, at={(0.0, 1.03)}, font=\fontsize{8.5}{10}\selectfont, color=Ink},
+  ]
+    % Reference ceiling at 48/48
+    \draw[MidGray, densely dashed, line width=0.45pt] (axis cs:-0.65, 48) -- (axis cs:7.65, 48);
+    \node[anchor=south west, color=MidGray, font=\fontsize{7.4}{8.6}\selectfont, inner sep=1pt]
+      at (axis cs:-0.55, 48.8) {all 48 profiles};
+    \node[anchor=north west, color=MidGray, font=\fontsize{7.2}{8.4}\selectfont, align=left, inner sep=1pt]
+      at (axis cs:-0.55, 46.8) {Total: 237/384\\(228/375 under 1\,V)};
+
+    % Intermediate partial bars (Navy)
+    \addplot[draw=Navy, fill=Navy!80, line width=0.5pt] coordinates {
+      (0, 16) (3, 21) (4, 46)
+    };
+    % Bounding-difficulty valley bars (Crimson)
+    \addplot[draw=Crimson, fill=Crimson!80, line width=0.5pt] coordinates {
+      (1, 6) (2, 4)
+    };
+    % Full 100%-certified high-drive bars (Teal)
+    \addplot[draw=Teal, fill=Teal!82, line width=0.5pt] coordinates {
+      (5, 48) (6, 48) (7, 48)
+    };
+
+    % Exact integer counts above bars
+    \node[above, color=Navy, font=\fontsize{7.8}{9}\selectfont] at (axis cs:0, 16.3) {16};
+    \node[above, color=Crimson, font=\fontsize{7.8}{9}\selectfont] at (axis cs:1, 6.3) {6};
+    \node[above, color=Crimson, font=\fontsize{7.8}{9}\selectfont] at (axis cs:2, 4.3) {4};
+    \node[above, color=Navy, font=\fontsize{7.8}{9}\selectfont] at (axis cs:3, 21.3) {21};
+    \node[above, color=Navy, font=\fontsize{7.8}{9}\selectfont] at (axis cs:4, 46.3) {46};
+    \node[above, color=Teal, font=\fontsize{7.8}{9}\selectfont] at (axis cs:5, 48.3) {48};
+    \node[above, color=Teal, font=\fontsize{7.8}{9}\selectfont] at (axis cs:6, 48.3) {48};
+    \node[above, color=Teal, font=\fontsize{7.8}{9}\selectfont] at (axis cs:7, 48.3) {48};
+
+    % Critical explanatory callout on the -15 dBm valley (clean white space!)
+    \node[anchor=south, color=Crimson, font=\fontsize{7.6}{9}\selectfont, align=center,
+          fill=white, fill opacity=0.92, text opacity=1, inner sep=1.5pt]
+      (valtxt) at (axis cs:1.85, 29.0) {Hardest to bound\\(not solver failure rate)};
+    \draw[Crimson, line width=0.5pt, ->] (valtxt.south) -- (axis cs:2.0, 10.6);
+  \end{axis}
+
+  % ==========================================================================
+  % PANEL (b): SEARCH VS. CERTIFICATION BRACKET SCHEMATIC
+  % ==========================================================================
+  \begin{scope}[shift={(9.10cm, 0.05cm)}]
+
+    % Panel title aligned cleanly at exact same baseline as Panel (a) title
+    \node[anchor=south west, color=Ink, font=\fontsize{8.5}{10}\selectfont]
+      at (0.00, 4.24) {(b) Bounding remaining DC loss: search vs.\ certification};
+
+    % Subtle frame card
+    \draw[draw=RuleGray, fill=TintGray!45, rounded corners=1.5pt, line width=0.45pt]
+      (0.00, 0.00) rectangle (7.92, 4.05);
+
+    % Main horizontal DC axis line (elevated cleanly for ample bottom room)
+    \coordinate (axL) at (0.45, 2.56);
+    \coordinate (axR) at (7.52, 2.56);
+    \coordinate (ptP) at (1.75, 2.56);
+    \coordinate (ptB) at (3.15, 2.56);
+    \coordinate (ptS) at (4.72, 2.56);
+    \coordinate (ptU) at (6.45, 2.56);
+
+    % Shaded unresolved gain band [P, U] and proven shortfall sub-band [P, B]
+    \fill[Teal!10] (ptP |- 0, 2.36) rectangle (ptU |- 0, 2.76);
+    \fill[Crimson!13] (ptP |- 0, 2.41) rectangle (ptB |- 0, 2.71);
+
+    % Axis arrow
+    \draw[Ink, line width=0.65pt, ->] (axL) -- (axR);
+    \node[anchor=north east, color=MidGray, font=\fontsize{7.2}{8.3}\selectfont]
+      at (7.52, 2.32) {Modeled DC power};
+
+    % Key points P, B, P*, U
+    \fill[Navy] (ptP) circle (2.3pt);
+    \fill[Amber] (ptB) circle (2.1pt);
+    \draw[Ink, line width=0.9pt] (4.72, 2.40) -- (4.72, 2.72);
+    \fill[Teal] (ptU) circle (2.3pt);
+
+    % Direct point labels cleanly above axis
+    \node[anchor=south, color=Navy, font=\fontsize{8.0}{9.2}\selectfont, align=center]
+      at (1.75, 2.82) {$P$\\[-1.5pt]{\fontsize{7.0}{8.0}\selectfont candidate}};
+    \node[anchor=south, color=Amber, font=\fontsize{8.0}{9.2}\selectfont, align=center]
+      at (3.15, 2.82) {$B$\\[-1.5pt]{\fontsize{7.0}{8.0}\selectfont best rival}};
+    \node[anchor=south, color=Ink, font=\fontsize{8.0}{9.2}\selectfont, align=center]
+      at (4.72, 2.82) {$P^\star$\\[-1.5pt]{\fontsize{7.0}{8.0}\selectfont global max}};
+    \node[anchor=south, color=Teal, font=\fontsize{8.0}{9.2}\selectfont, align=center]
+      at (6.45, 2.82) {$U$\\[-1.5pt]{\fontsize{7.0}{8.0}\selectfont upper bound}};
+
+    % Directional motion arrows cleanly near top of card
+    \draw[Navy, line width=0.75pt, ->] (1.15, 3.63) -- (2.35, 3.63);
+    \node[anchor=south, color=Navy, font=\fontsize{7.3}{8.4}\selectfont]
+      at (1.75, 3.66) {Search raises $P$};
+
+    \draw[Teal, line width=0.75pt, ->] (7.05, 3.63) -- (5.85, 3.63);
+    \node[anchor=south, color=Teal, font=\fontsize{7.3}{8.4}\selectfont]
+      at (6.45, 3.66) {Bound lowers $U$};
+
+    % Proven shortfall bracket [P, B] (clean vertical separation)
+    \draw[Crimson, line width=0.6pt, <->] (1.77, 2.15) -- (3.13, 2.15);
+    \node[anchor=north, color=Crimson, font=\fontsize{7.3}{8.3}\selectfont]
+      at (2.45, 2.12) {proven loss $\ge 1 - P/B$};
+
+    % Unresolved ceiling bracket [P, U] (well above equation box!)
+    \draw[Teal, line width=0.6pt, <->] (1.77, 1.54) -- (6.43, 1.54);
+    \node[anchor=north, color=Teal, font=\fontsize{7.4}{8.5}\selectfont]
+      at (4.10, 1.50) {unresolved loss $\le 1 - P/U$ (accept if $P \ge 0.99\,U$)};
+
+    % Two-sided key inequality cleanly seated at bottom with zero overlap
+    \node[anchor=south, color=Ink, fill=white, draw=RuleGray, rounded corners=1.2pt,
+          line width=0.45pt, inner xsep=8pt, inner ysep=3.2pt, font=\fontsize{8.0}{9.2}\selectfont]
+      at (3.96, 0.16) {$1 - \dfrac{P}{B} \;\le\; 1 - \dfrac{P}{P^\star} \;\le\; 1 - \dfrac{P}{U}$};
+
+  \end{scope}
+
+\end{tikzpicture}
+\end{document}

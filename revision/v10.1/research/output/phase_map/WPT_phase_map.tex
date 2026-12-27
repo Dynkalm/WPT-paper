@@ -1,0 +1,394 @@
+% Standalone LaTeX source. Compile with Tectonic or run pdflatex twice.
+% Plot coordinates embedded from rf_curve.csv, fold/quartic_map.csv and the certified interval ledgers.
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=21mm,bottom=23mm,footskip=11mm]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,array,tabularx,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={When does initialization change harvested power?},pdfsubject={Phase diagram for rectenna-aware multisine WPT}}
+\definecolor{ink}{RGB}{20,65,86}
+\definecolor{rust}{RGB}{180,73,26}
+\definecolor{soft}{RGB}{87,99,107}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2.5em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\baselinestretch}{1.065}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\E}{\mathrm{E}}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\dc}{P_{\rm dc}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rf}{P_{\rm in}}
+\newcommand{\mrt}{v_{\rm M}}
+\newcommand{\scp}{v_{\rm S}}
+\newcommand{\loc}{x_{\rm loc}}
+\newcommand{\glo}{x_{\rm g}}
+\newcommand{\hdr}[2]{\noindent{\small\color{ink}\bfseries #1\hfill\mdseries #2}\par\vspace{5pt}{\color{ink}\hrule height .65pt}\vspace{5pt}}
+\newcommand{\leaf}[3]{\clearpage\hdr{#1}{#2}\phantomsection\pdfbookmark[1]{#3}{p\thepage}{\Large\bfseries #3\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\large\bfseries #1\par}\nopagebreak}
+\newcommand{\src}[1]{\par\vfill{\color{soft}\small #1\par}}
+\newcommand{\head}[1]{\textbf{\color{ink}#1}}
+\newcommand{\refp}[1]{p.~\pageref{#1}}
+\newcommand{\tbl}[1]{\begingroup\small\setlength{\parskip}{0pt}\begin{center}#1\end{center}\endgroup}
+\raggedbottom
+\definecolor{deep}{RGB}{0,108,83}
+\newcommand{\JF}{J_4}
+\newcommand{\dg}{x_{\rm g}}
+\newcommand{\df}{x_{\rm f}}
+\newcommand{\dl}{x_{\rm l}}
+\newcommand{\id}{\mathrm i}
+\begin{document}
+
+\hdr{MULTISINE WIRELESS POWER TRANSFER}{Theory and physical operating regimes}
+\pdfbookmark[1]{Research result}{summary}
+{\LARGE\bfseries When does initialization change\\[2pt]the harvested power?\par}
+{\large\color{soft}A channel-dependent phase diagram for rectenna-aware waveform design\par}
+\vspace{6pt}
+\head{The engineering question.} A transmitter can afford one local solve. Does the starting waveform change only the computation time, or can it determine how much DC power the receiver obtains? When is it worth paying for another search?
+
+\head{Main result.} A change of optimum can occur while both the old and new waveforms are locally attractive. One can therefore detect the change too late by monitoring local stability, or too early by adopting the first multitone solution a solver finds. We establish both effects on the same 16-tone link in the continuous exponential diode model.
+
+\sub{Three events on one fixed channel}
+\tbl{\begin{tabularx}{\linewidth}{@{}L{29mm}rY@{}}
+\toprule
+Event & RF ceiling & What changes for the transmitter\\\midrule
+\head{Birth} & $-17.307$ dBm & A multitone local maximum appears alongside a saddle. The strongest tone still delivers more DC.\\[4pt]
+\head{Exchange} & $-17.227$ dBm & Exactly two waveforms are globally optimal. The preferred allocation shifts by \textbf{13.02\%} of transmit power off the strongest tone as drive passes the tie.\\[4pt]
+\head{Instability} & $-16.583$ dBm & The strongest tone finally admits a small improving perturbation, $0.644$ dB after it lost globally.\\
+\bottomrule
+\end{tabularx}}
+The exchange is discontinuous in waveform and continuous in harvested power. A large change in allocation can be almost free in DC near the tie. Farther from it, a solver can settle confidently on a materially inferior answer.
+
+\sub{How far this conclusion extends}
+For any fixed shape with a unique strongest tone, \textbf{once that tone loses globally, it cannot regain the lead within the study range}. Frequency spacings can force a discontinuous switch. We give sufficient low- and high-drive bounds from the ordered gains. For one family the fourth-order model admits a complete classification. For the full diode law we verify the three events above and certify high-performance convergence across continuous power bands on 68 fixed profiles.
+
+\head{What remains open.} General physical channels need not exhibit the same three events within the usable power range. Other multitone basins can compete. A universal count of maxima or a universal finite restart rule does not follow.
+
+\src{The calculations use the submitted phase-aligned amplitude model and nominal diode parameters. All dBm labels denote maximum attainable average RF input. These are model predictions, with no hardware validation implied. Pages 2--6 develop the engineering argument. Pages 7--11 give the mathematical basis.}
+
+\leaf{01 \quad MODEL}{From the submitted argument to a testable map}{Three ways the same channel rewards power}
+For 16 nonnegative amplitudes $s=\sqrt{P_T}u$ with $\norm u_2\le1$, write
+\[
+ b_j=\frac{\sqrt{2R_s P_T}\,h_j}{V_d}=xr_j,\quad
+ x=\max b_j,\quad r_j=h_j/\max h_j,\quad R=\norm r_2,\quad S=xR .
+\]
+Here $h_j>0$ are in increasing frequency order, $V_d=1.05(25.86\,{\rm mV})$, $R_s=50\,\Omega$, and $k_j=1457+j$ in units of 625 kHz, $j=0,\ldots,15$. Holding $r$ fixed varies drive alone. The RF ceiling is $p_{\max}=V_d^2x^2/100$ W. The actual received power and phase-aligned peak are
+\[
+ P_{\rm in}=p_{\max}\sum r_j^2u_j^2,\qquad V_{\rm pk}=V_d x\,r^\top u\le V_d S.
+\]
+Maximize $F_x(u)=\E_t\exp(x\sum r_j u_j\cos k_jt)$, averaged over a full RF period. With $(1+3.394125y)e^y=F_x$, predicted $\dc=(V_d y)^2/1600$ W. The rankings by $F_x,\log F_x$ and DC coincide. Their percentage losses differ.
+
+\sub{What controls the ranking?}
+Let $a=r\odot u$, $E=\sum a_j^2$, $\gamma_d=\sum_j a_ja_{j+d}$ over valid pairs. Linear convolution gives the exact fourth-order truncation of $F_x-1$,
+\[
+ J_4=\frac{x^2}{4}E + \frac{x^4}{64}
+ \underbrace{\left(E^2+2\sum_{d=1}^{15}\gamma_d^2\right)}_{\norm{a*a}_2^2}.
+\]
+\head{Average energy.} At weak drive, moving power off a unique best gain costs energy immediately. The nonlinear reward is initially too small to repay that loss.
+
+\head{Frequency mixing.} Several pairs with the same frequency separation add before squaring. A third tone can therefore increase the value of the first two. For instance, $1+13=7+7$ produces a product proportional to $a_1a_{13}a_7^2$. Reordering gains changes this reward while leaving the gain histogram unchanged.
+
+\head{Coherent peak.} With large drive the exponential emphasizes the largest voltage. The peak-maximizing direction is $m=r/R$, the maximum-ratio transmission (MRT) waveform. The peak is a large-drive limit of the full integral. It cannot be obtained by extrapolating $J_4$ to infinity.
+
+\sub{What the original study was detecting}
+The submitted study found many starts reaching one high-performing class. Its $0.95S$ condition is inaccessible in continuous time for $S\le46.59$, since $\log F_x\le\log I_0(S)<0.95S$. The replacement question is whether the starts can enter a region with only one possible stationary solution. A unique optimum alone does not guarantee that a local method reaches it.
+
+\src{The same normalized shape may describe a SISO frequency response or an assigned set of transmitter--tone channels under a sum constraint. The measurement procedure determines which interpretation is defensible.}
+
+\leaf{02 \quad FULL DIODE MODEL}{A computer-assisted result}{A waveform can be attractive before it is useful}
+Fix $r_1=1$, $r_7=r_{13}=\sqrt{3/4}$ and $r_j=0.08$ elsewhere. All 16 tones are available. At the three events the maximum feasible peak is below 76 mV. Write $z=1-u_1^2$ for the transmitted power fraction off the strongest tone.
+
+\begin{center}
+\begin{tikzpicture}[x=.61cm,y=.136cm,font=\small]
+\foreach \y in {0,10,20,30}{\draw[black!12] (0,\y)--(22,\y);\node[left] at (-.2,\y){\y};}
+\foreach \x/\lab in {0/1.56,4/1.60,8/1.64,12/1.68,16/1.72,20/1.76}{
+ \node[below] at (\x,-1.2){\lab};}
+\node[anchor=west] at (-.6,37){Power off the strongest tone (\%)};
+\foreach \x in {2.80035,4.25708,16.59666}{\draw[densely dotted,black!55] (\x,0)--(\x,32);}
+\draw[ink,line width=1.6pt] (0,0)--(4.25708,0);
+\draw[rust,line width=1.55pt] (4.25708,0)--(16.59666,0);
+\draw[soft,densely dotted,thick] (16.59666,0)--(22,0);
+\draw[soft,dashed,line width=.95pt] plot coordinates {(16.59666,0.00000) (15.04850,0.02250) (14.64394,0.03651) (14.24755,0.05389) (13.85922,0.07465) (13.47885,0.09878) (13.10634,0.12627) (12.74160,0.15713) (12.38452,0.19136) (12.03504,0.22895) (11.69305,0.26990) (11.35847,0.31421) (11.03122,0.36188) (10.71122,0.41289) (10.39839,0.46726) (10.09267,0.52496) (9.79397,0.58601) (9.50223,0.65039) (9.21738,0.71811) (8.93936,0.78915) (8.66810,0.86352) (8.40354,0.94120) (8.14563,1.02220) (7.89430,1.10650) (7.64950,1.19410) (7.41119,1.28500) (7.17930,1.37919) (6.95379,1.47666) (6.73462,1.57740) (6.52173,1.68142) (6.31509,1.78870) (6.11465,1.89923) (5.92037,2.01301) (5.73221,2.13003) (5.55015,2.25028) (5.37414,2.37376) (5.20415,2.50045) (5.04015,2.63035) (4.88210,2.76345) (4.72999,2.89973) (4.58378,3.03920) (4.44345,3.18183) (4.30898,3.32763) (4.18034,3.47658) (4.05751,3.62867) (3.94048,3.78389) (3.82922,3.94223) (3.72372,4.10368) (3.62397,4.26823) (3.52995,4.43587) (3.44165,4.60658) (3.35906,4.78036) (3.28218,4.95719) (3.21099,5.13706) (3.14549,5.31996) (3.08568,5.50588) (3.03154,5.69480) (2.98309,5.88672) (2.94032,6.08161) (2.90324,6.27947) (2.87184,6.48027) (2.84613,6.68402) (2.82612,6.89069) (2.81181,7.10027) (2.80322,7.31275) (2.80035,7.52811)};
+\draw[rust,line width=1.5pt] plot coordinates {(2.80035,7.52811) (2.80035,7.52811) (2.80259,7.72036) (2.80929,7.91483) (2.82047,8.11151) (2.83614,8.31039) (2.85631,8.51145) (2.88100,8.71470) (2.91022,8.92010) (2.94399,9.12767) (2.98232,9.33738) (3.02523,9.54922) (3.07274,9.76319) (3.12487,9.97927) (3.18163,10.19744) (3.24306,10.41771) (3.30916,10.64006) (3.37998,10.86447) (3.45552,11.09093) (3.53583,11.31943) (3.62092,11.54997) (3.71082,11.78252) (3.80557,12.01708) (3.90519,12.25364) (4.00972,12.49217) (4.11919,12.73267) (4.23363,12.97513) (4.25708,13.02378)};
+\draw[ink,line width=1.55pt] plot coordinates {(4.25708,13.02378) (4.35309,13.21953) (4.47759,13.46586) (4.60719,13.71411) (4.74191,13.96426) (4.88181,14.21631) (5.02692,14.47023) (5.17729,14.72602) (5.33297,14.98365) (5.49400,15.24313) (5.66044,15.50443) (5.83234,15.76754) (6.00974,16.03244) (6.19271,16.29913) (6.38131,16.56759) (6.57558,16.83780) (6.77560,17.10976) (6.98143,17.38343) (7.19312,17.65882) (7.41075,17.93591) (7.63439,18.21468) (7.86411,18.49512) (8.09998,18.77721) (8.34209,19.06094) (8.59049,19.34630) (8.84529,19.63326) (9.10656,19.92182) (9.37439,20.21195) (9.64887,20.50365) (9.93009,20.79689) (10.21815,21.09167) (10.51314,21.38797) (10.81517,21.68577) (11.12434,21.98505) (11.44076,22.28580) (11.76455,22.58801) (12.09580,22.89166) (12.43466,23.19673) (12.78123,23.50320) (13.13565,23.81107) (13.49805,24.12031) (13.86857,24.43091) (14.24733,24.74285) (14.63450,25.05612) (15.03021,25.37069) (15.43463,25.68656) (15.84792,26.00371) (16.27023,26.32211) (16.70175,26.64176) (17.14265,26.96263) (17.59311,27.28471) (18.05333,27.60798) (18.52350,27.93243) (19.00383,28.25804) (19.49452,28.58478) (19.99581,28.91265) (20.50791,29.24163) (21.03106,29.57170) (21.56550,29.90284) (22.11150,30.23503)};
+\draw[ink,->,line width=.85pt] (4.25708,.75)--(4.25708,12.6);
+\fill[ink] (4.25708,13.02378) circle(2.2pt);
+\fill[ink] (4.25708,0) circle(2.2pt);
+\fill[rust] (2.80035,7.528) circle(2pt);
+\fill[rust] (16.59666,0) circle(2pt);
+\node[anchor=west,ink] at (5,11.1){13.02\% jump};
+\node[anchor=west,rust] at (0,25.4){Birth};
+\draw[rust,->] (1.55,23.6)--(2.7,8.6);
+\node[anchor=west,ink] at (4.6,29.5){Exchange};
+\node[anchor=west] at (16.9,9){Instability};
+\node[soft] at (8.7,5.7){Saddle};
+\node at (11,-7.0){Strongest-tone drive $x$};
+\end{tikzpicture}
+\end{center}
+\vspace{-10pt}
+{\small\head{Figure 1.} Blue follows the higher of the two locally maximizing branches. Orange shows the inferior one. The dashed curve is the intervening saddle. The smooth traces are numerical guides. The events, their order and the connection from birth to exchange are independently enclosed.}
+
+\sub{Six starts whose final answers are known}
+Use $T(u)=\nabla F_x(u)/\norm{\nabla F_x(u)}$, the exact continuous-time normalized-gradient iteration. The near-tone start is proportional to $e_1+0.001\,\mathbf{1}$. Both other starts use all 16 tones.
+\tbl{\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+RF ceiling & $x$ & MRT or uniform & Near tone & Loss of inferior start\\\midrule
+$-17.268$ dBm & 1.595 & 10.15040 nW & \textbf{10.15593 nW} & $0.05453\%$\\
+$-16.715$ dBm & 1.700 & \textbf{13.32997 nW} & 13.17756 nW & $1.14337\%$\\
+\bottomrule
+\end{tabular*}}
+The bold value is the verified global optimum in each row. In the first row MRT and uniform both settle on a strict but inferior multitone maximum. In the second, starting near the strongest tone keeps the search there although more DC is available elsewhere. MRT and uniform agree in both rows. Agreement alone cannot decide whether to stop.
+
+\head{Practical consequence.} If a transmitter accepts 1\% modeled DC loss, the first miss is tolerable and the second is consequential. Comparing a feasible single tone with the distributed search solves both displayed cases.
+
+\src{Case name Triplet. Page 9 details the full RF proof. The isolated drive comparisons also use integer enclosures of the full 16-dimensional trajectories. The 1\% tolerance is illustrative.}
+
+\leaf{03 \quad FOURTH-ORDER MODEL}{Exact classification for a channel family}{How the gain ratio changes the phase diagram}
+Keep the same progression. Let the two runners each have gain $\sqrt\rho$ relative to the leader, $0<\rho<1$. Allow all 13 remaining gains to be positive and at most $\sqrt\rho/4$. For $J_4$ the complete set of local maxima reduces exactly to this triple.
+
+\begin{center}
+\begin{tikzpicture}[x=.36cm,y=.238cm,font=\small]
+\begin{scope}
+\clip (0,0) rectangle (37,20);
+\fill[ink!6] (0,0) rectangle (37,20);
+\fill[deep!11] (0,20)--(0,17.1446) --plot coordinates {(0.00000,17.14459) (0.10000,16.97655) (0.20000,16.81409) (0.30000,16.65683) (0.40000,16.50443) (0.50000,16.35658) (0.60000,16.21299) (0.70000,16.07341) (0.80000,15.93761) (0.90000,15.80536) (1.00000,15.67647) (1.10000,15.55077) (1.20000,15.42808) (1.30000,15.30825) (1.40000,15.19113) (1.50000,15.07660) (1.60000,14.96454) (1.70000,14.85482) (1.80000,14.74734) (1.90000,14.64201) (2.00000,14.53872) (2.10000,14.43739) (2.20000,14.33794) (2.30000,14.24030) (2.40000,14.14438) (2.50000,14.05012) (2.60000,13.95747) (2.70000,13.86634) (2.80000,13.77670) (2.90000,13.68848) (3.00000,13.60164) (3.10000,13.51612) (3.20000,13.43188) (3.30000,13.34888) (3.40000,13.26707) (3.50000,13.18641) (3.60000,13.10687) (3.70000,13.02841) (3.80000,12.95099) (3.90000,12.87459) (4.00000,12.79917) (4.10000,12.72470) (4.20000,12.65116) (4.30000,12.57851) (4.40000,12.50673) (4.50000,12.43580) (4.60000,12.36569) (4.70000,12.29638) (4.80000,12.22784) (4.90000,12.16006) (5.00000,12.09301) (5.10000,12.02668) (5.40000,11.83179) (5.70000,11.64269) (6.00000,11.45896) (6.30000,11.28022) (6.60000,11.10612) (6.90000,10.93636) (7.20000,10.77066) (7.50000,10.60874) (7.80000,10.45039) (8.10000,10.29538) (8.40000,10.14352) (8.70000,9.99461) (9.00000,9.84850) (9.30000,9.70503) (9.60000,9.56404) (9.90000,9.42542) (10.20000,9.28902) (10.50000,9.15473) (10.80000,9.02245) (11.10000,8.89207) (11.40000,8.76349) (11.70000,8.63662) (12.00000,8.51138) (12.30000,8.38768) (12.60000,8.26546) (12.90000,8.14463) (13.20000,8.02513) (13.50000,7.90689) (13.80000,7.78986) (14.10000,7.67397) (14.40000,7.55916) (14.70000,7.44539) (15.00000,7.33260) (15.30000,7.22075) (15.60000,7.10978) (15.90000,6.99965) (16.20000,6.89032) (16.50000,6.78175) (16.80000,6.67389) (17.10000,6.56671) (17.40000,6.46016) (17.70000,6.35423) (18.00000,6.24885) (18.30000,6.14401) (18.60000,6.03968) (18.90000,5.93581) (19.20000,5.83237) (19.50000,5.72934) (19.80000,5.62669) (20.10000,5.52438) (20.40000,5.42239) (20.70000,5.32069) (21.00000,5.21924) (21.30000,5.11803) (21.60000,5.01703) (21.90000,4.91620) (22.20000,4.81553) (22.50000,4.71498) (22.80000,4.61454) (23.10000,4.51416) (23.40000,4.41384) (23.70000,4.31353) (24.00000,4.21323) (24.30000,4.11289) (24.60000,4.01250) (24.90000,3.91203) (25.20000,3.81146) (25.50000,3.71075) (25.80000,3.60988) (26.10000,3.50882) (26.40000,3.40755) (26.70000,3.30605) (27.00000,3.20427) (27.30000,3.10220) (27.60000,2.99980) (27.90000,2.89706) (28.20000,2.79393) (28.50000,2.69038) (28.80000,2.58639) (29.10000,2.48193) (29.40000,2.37696) (29.70000,2.27144) (30.00000,2.16535) (30.30000,2.05865) (30.60000,1.95130) (30.90000,1.84326) (31.20000,1.73450) (31.50000,1.62497) (31.80000,1.51463) (32.10000,1.40344) (32.40000,1.29135) (32.70000,1.17831) (33.00000,1.06429) (33.30000,0.94921) (33.60000,0.83303) (33.90000,0.71570) (34.20000,0.59715) (34.50000,0.47732) (34.80000,0.35614) (35.10000,0.23355) (35.40000,0.10947) (35.70000,-0.01617) (36.00000,-0.14347) (36.30000,-0.27249) (36.60000,-0.40335) (36.90000,-0.53613) (37.00000,-0.58083)}--(37,20)--cycle;
+\fill[rust!32] plot coordinates {(0,31.67796) (0.10000,31.67796) (0.20000,28.65895) (0.30000,26.88931) (0.40000,25.63117) (0.50000,24.65331) (0.60000,23.85271) (0.70000,23.17445) (0.80000,22.58571) (0.90000,22.06535) (1.00000,21.59892) (1.10000,21.17612) (1.20000,20.78934) (1.30000,20.43281) (1.40000,20.10204) (1.50000,19.79346) (1.60000,19.50421) (1.70000,19.23194) (1.80000,18.97470) (1.90000,18.73087) (2.00000,18.49907) (2.10000,18.27812) (2.20000,18.06701) (2.30000,17.86486) (2.40000,17.67091) (2.50000,17.48449) (2.60000,17.30501) (2.70000,17.13193) (2.80000,16.96480) (2.90000,16.80319) (3.00000,16.64672) (3.10000,16.49507) (3.20000,16.34792) (3.30000,16.20499) (3.40000,16.06603) (3.50000,15.93081) (3.60000,15.79911) (3.70000,15.67075) (3.80000,15.54554) (3.90000,15.42332) (4.00000,15.30393) (4.10000,15.18724) (4.20000,15.07312) (4.30000,14.96143) (4.40000,14.85208) (4.50000,14.74495) (4.60000,14.63994) (4.70000,14.53696) (4.80000,14.43593) (4.90000,14.33676) (5.00000,14.23938) (5.10000,14.14372) (5.40000,13.86637) (5.70000,13.60225) (6.00000,13.34997) (6.30000,13.10837) (6.60000,12.87641) (6.90000,12.65324) (7.20000,12.43807) (7.50000,12.23023) (7.80000,12.02913) (8.10000,11.83425) (8.40000,11.64510) (8.70000,11.46126) (9.00000,11.28237) (9.30000,11.10807) (9.60000,10.93806) (9.90000,10.77205) (10.20000,10.60979) (10.50000,10.45103) (10.80000,10.29558) (11.10000,10.14322) (11.40000,9.99378) (11.70000,9.84709) (12.00000,9.70298) (12.30000,9.56132) (12.60000,9.42197) (12.90000,9.28480) (13.20000,9.14970) (13.50000,9.01655) (13.80000,8.88525) (14.10000,8.75571) (14.40000,8.62783) (14.70000,8.50153) (15.00000,8.37672) (15.30000,8.25334) (15.60000,8.13129) (15.90000,8.01053) (16.20000,7.89097) (16.50000,7.77256) (16.80000,7.65524) (17.10000,7.53895) (17.40000,7.42364) (17.70000,7.30925) (18.00000,7.19573) (18.30000,7.08304) (18.60000,6.97112) (18.90000,6.85994) (19.20000,6.74945) (19.50000,6.63961) (19.80000,6.53037) (20.10000,6.42171) (20.40000,6.31357) (20.70000,6.20593) (21.00000,6.09874) (21.30000,5.99198) (21.60000,5.88560) (21.90000,5.77958) (22.20000,5.67387) (22.50000,5.56846) (22.80000,5.46330) (23.10000,5.35836) (23.40000,5.25361) (23.70000,5.14903) (24.00000,5.04458) (24.30000,4.94022) (24.60000,4.83594) (24.90000,4.73170) (25.20000,4.62747) (25.50000,4.52322) (25.80000,4.41891) (26.10000,4.31453) (26.40000,4.21004) (26.70000,4.10540) (27.00000,4.00060) (27.30000,3.89559) (27.60000,3.79035) (27.90000,3.68484) (28.20000,3.57903) (28.50000,3.47289) (28.80000,3.36639) (29.10000,3.25949) (29.40000,3.15216) (29.70000,3.04435) (30.00000,2.93604) (30.30000,2.82719) (30.60000,2.71776) (30.90000,2.60771) (31.20000,2.49699) (31.50000,2.38557) (31.80000,2.27340) (32.10000,2.16044) (32.40000,2.04663) (32.70000,1.93194) (33.00000,1.81631) (33.30000,1.69968) (33.60000,1.58200) (33.90000,1.46322) (34.20000,1.34327) (34.50000,1.22208) (34.80000,1.09960) (35.10000,0.97575) (35.40000,0.85045) (35.70000,0.72363) (36.00000,0.59521) (36.30000,0.46510) (36.60000,0.33319) (36.90000,0.19941) (37.00000,0.15437) (37.00000,-0.58083) (36.90000,-0.53613) (36.60000,-0.40335) (36.30000,-0.27249) (36.00000,-0.14347) (35.70000,-0.01617) (35.40000,0.10947) (35.10000,0.23355) (34.80000,0.35614) (34.50000,0.47732) (34.20000,0.59715) (33.90000,0.71570) (33.60000,0.83303) (33.30000,0.94921) (33.00000,1.06429) (32.70000,1.17831) (32.40000,1.29135) (32.10000,1.40344) (31.80000,1.51463) (31.50000,1.62497) (31.20000,1.73450) (30.90000,1.84326) (30.60000,1.95130) (30.30000,2.05865) (30.00000,2.16535) (29.70000,2.27144) (29.40000,2.37696) (29.10000,2.48193) (28.80000,2.58639) (28.50000,2.69038) (28.20000,2.79393) (27.90000,2.89706) (27.60000,2.99980) (27.30000,3.10220) (27.00000,3.20427) (26.70000,3.30605) (26.40000,3.40755) (26.10000,3.50882) (25.80000,3.60988) (25.50000,3.71075) (25.20000,3.81146) (24.90000,3.91203) (24.60000,4.01250) (24.30000,4.11289) (24.00000,4.21323) (23.70000,4.31353) (23.40000,4.41384) (23.10000,4.51416) (22.80000,4.61454) (22.50000,4.71498) (22.20000,4.81553) (21.90000,4.91620) (21.60000,5.01703) (21.30000,5.11803) (21.00000,5.21924) (20.70000,5.32069) (20.40000,5.42239) (20.10000,5.52438) (19.80000,5.62669) (19.50000,5.72934) (19.20000,5.83237) (18.90000,5.93581) (18.60000,6.03968) (18.30000,6.14401) (18.00000,6.24885) (17.70000,6.35423) (17.40000,6.46016) (17.10000,6.56671) (16.80000,6.67389) (16.50000,6.78175) (16.20000,6.89032) (15.90000,6.99965) (15.60000,7.10978) (15.30000,7.22075) (15.00000,7.33260) (14.70000,7.44539) (14.40000,7.55916) (14.10000,7.67397) (13.80000,7.78986) (13.50000,7.90689) (13.20000,8.02513) (12.90000,8.14463) (12.60000,8.26546) (12.30000,8.38768) (12.00000,8.51138) (11.70000,8.63662) (11.40000,8.76349) (11.10000,8.89207) (10.80000,9.02245) (10.50000,9.15473) (10.20000,9.28902) (9.90000,9.42542) (9.60000,9.56404) (9.30000,9.70503) (9.00000,9.84850) (8.70000,9.99461) (8.40000,10.14352) (8.10000,10.29538) (7.80000,10.45039) (7.50000,10.60874) (7.20000,10.77066) (6.90000,10.93636) (6.60000,11.10612) (6.30000,11.28022) (6.00000,11.45896) (5.70000,11.64269) (5.40000,11.83179) (5.10000,12.02668) (5.00000,12.09301) (4.90000,12.16006) (4.80000,12.22784) (4.70000,12.29638) (4.60000,12.36569) (4.50000,12.43580) (4.40000,12.50673) (4.30000,12.57851) (4.20000,12.65116) (4.10000,12.72470) (4.00000,12.79917) (3.90000,12.87459) (3.80000,12.95099) (3.70000,13.02841) (3.60000,13.10687) (3.50000,13.18641) (3.40000,13.26707) (3.30000,13.34888) (3.20000,13.43188) (3.10000,13.51612) (3.00000,13.60164) (2.90000,13.68848) (2.80000,13.77670) (2.70000,13.86634) (2.60000,13.95747) (2.50000,14.05012) (2.40000,14.14438) (2.30000,14.24030) (2.20000,14.33794) (2.10000,14.43739) (2.00000,14.53872) (1.90000,14.64201) (1.80000,14.74734) (1.70000,14.85482) (1.60000,14.96454) (1.50000,15.07660) (1.40000,15.19113) (1.30000,15.30825) (1.20000,15.42808) (1.10000,15.55077) (1.00000,15.67647) (0.90000,15.80536) (0.80000,15.93761) (0.70000,16.07341) (0.60000,16.21299) (0.50000,16.35658) (0.40000,16.50443) (0.30000,16.65683) (0.20000,16.81409) (0.10000,16.97655) (0.00000,17.14459)}--cycle;
+\foreach \y in {0,5,10,15,20}{\draw[black!12] (0,\y)--(37,\y);}
+\draw[ink,line width=1pt] plot coordinates {(0.00000,17.14459) (0.10000,16.97655) (0.20000,16.81409) (0.30000,16.65683) (0.40000,16.50443) (0.50000,16.35658) (0.60000,16.21299) (0.70000,16.07341) (0.80000,15.93761) (0.90000,15.80536) (1.00000,15.67647) (1.10000,15.55077) (1.20000,15.42808) (1.30000,15.30825) (1.40000,15.19113) (1.50000,15.07660) (1.60000,14.96454) (1.70000,14.85482) (1.80000,14.74734) (1.90000,14.64201) (2.00000,14.53872) (2.10000,14.43739) (2.20000,14.33794) (2.30000,14.24030) (2.40000,14.14438) (2.50000,14.05012) (2.60000,13.95747) (2.70000,13.86634) (2.80000,13.77670) (2.90000,13.68848) (3.00000,13.60164) (3.10000,13.51612) (3.20000,13.43188) (3.30000,13.34888) (3.40000,13.26707) (3.50000,13.18641) (3.60000,13.10687) (3.70000,13.02841) (3.80000,12.95099) (3.90000,12.87459) (4.00000,12.79917) (4.10000,12.72470) (4.20000,12.65116) (4.30000,12.57851) (4.40000,12.50673) (4.50000,12.43580) (4.60000,12.36569) (4.70000,12.29638) (4.80000,12.22784) (4.90000,12.16006) (5.00000,12.09301) (5.10000,12.02668) (5.40000,11.83179) (5.70000,11.64269) (6.00000,11.45896) (6.30000,11.28022) (6.60000,11.10612) (6.90000,10.93636) (7.20000,10.77066) (7.50000,10.60874) (7.80000,10.45039) (8.10000,10.29538) (8.40000,10.14352) (8.70000,9.99461) (9.00000,9.84850) (9.30000,9.70503) (9.60000,9.56404) (9.90000,9.42542) (10.20000,9.28902) (10.50000,9.15473) (10.80000,9.02245) (11.10000,8.89207) (11.40000,8.76349) (11.70000,8.63662) (12.00000,8.51138) (12.30000,8.38768) (12.60000,8.26546) (12.90000,8.14463) (13.20000,8.02513) (13.50000,7.90689) (13.80000,7.78986) (14.10000,7.67397) (14.40000,7.55916) (14.70000,7.44539) (15.00000,7.33260) (15.30000,7.22075) (15.60000,7.10978) (15.90000,6.99965) (16.20000,6.89032) (16.50000,6.78175) (16.80000,6.67389) (17.10000,6.56671) (17.40000,6.46016) (17.70000,6.35423) (18.00000,6.24885) (18.30000,6.14401) (18.60000,6.03968) (18.90000,5.93581) (19.20000,5.83237) (19.50000,5.72934) (19.80000,5.62669) (20.10000,5.52438) (20.40000,5.42239) (20.70000,5.32069) (21.00000,5.21924) (21.30000,5.11803) (21.60000,5.01703) (21.90000,4.91620) (22.20000,4.81553) (22.50000,4.71498) (22.80000,4.61454) (23.10000,4.51416) (23.40000,4.41384) (23.70000,4.31353) (24.00000,4.21323) (24.30000,4.11289) (24.60000,4.01250) (24.90000,3.91203) (25.20000,3.81146) (25.50000,3.71075) (25.80000,3.60988) (26.10000,3.50882) (26.40000,3.40755) (26.70000,3.30605) (27.00000,3.20427) (27.30000,3.10220) (27.60000,2.99980) (27.90000,2.89706) (28.20000,2.79393) (28.50000,2.69038) (28.80000,2.58639) (29.10000,2.48193) (29.40000,2.37696) (29.70000,2.27144) (30.00000,2.16535) (30.30000,2.05865) (30.60000,1.95130) (30.90000,1.84326) (31.20000,1.73450) (31.50000,1.62497) (31.80000,1.51463) (32.10000,1.40344) (32.40000,1.29135) (32.70000,1.17831) (33.00000,1.06429) (33.30000,0.94921) (33.60000,0.83303) (33.90000,0.71570) (34.20000,0.59715) (34.50000,0.47732) (34.80000,0.35614) (35.10000,0.23355) (35.40000,0.10947) (35.70000,-0.01617) (36.00000,-0.14347) (36.30000,-0.27249) (36.60000,-0.40335) (36.90000,-0.53613) (37.00000,-0.58083)};
+\draw[rust,line width=.95pt] plot coordinates {(0.00000,17.69103) (0.10000,17.50326) (0.20000,17.32253) (0.30000,17.14829) (0.40000,16.98008) (0.50000,16.81747) (0.60000,16.66006) (0.70000,16.50753) (0.80000,16.35955) (0.90000,16.21585) (1.00000,16.07616) (1.10000,15.94025) (1.20000,15.80791) (1.30000,15.67894) (1.40000,15.55315) (1.50000,15.43038) (1.60000,15.31048) (1.70000,15.19329) (1.80000,15.07870) (1.90000,14.96657) (2.00000,14.85679) (2.10000,14.74926) (2.20000,14.64387) (2.30000,14.54054) (2.40000,14.43916) (2.50000,14.33967) (2.60000,14.24198) (2.70000,14.14602) (2.80000,14.05172) (2.90000,13.95903) (3.00000,13.86787) (3.10000,13.77819) (3.20000,13.68994) (3.30000,13.60306) (3.40000,13.51751) (3.50000,13.43324) (3.60000,13.35021) (3.70000,13.26837) (3.80000,13.18768) (3.90000,13.10812) (4.00000,13.02963) (4.10000,12.95219) (4.20000,12.87576) (4.30000,12.80032) (4.40000,12.72583) (4.50000,12.65226) (4.60000,12.57959) (4.70000,12.50779) (4.80000,12.43683) (4.90000,12.36670) (5.00000,12.29737) (5.10000,12.22881) (5.40000,12.02758) (5.70000,11.83263) (6.00000,11.64347) (6.30000,11.45968) (6.60000,11.28088) (6.90000,11.10672) (7.20000,10.93690) (7.50000,10.77113) (7.80000,10.60915) (8.10000,10.45073) (8.40000,10.29566) (8.70000,10.14372) (9.00000,9.99474) (9.30000,9.84856) (9.60000,9.70500) (9.90000,9.56394) (10.20000,9.42522) (10.50000,9.28874) (10.80000,9.15436) (11.10000,9.02198) (11.40000,8.89150) (11.70000,8.76282) (12.00000,8.63584) (12.30000,8.51049) (12.60000,8.38668) (12.90000,8.26433) (13.20000,8.14338) (13.50000,8.02375) (13.80000,7.90538) (14.10000,7.78821) (14.40000,7.67218) (14.70000,7.55722) (15.00000,7.44330) (15.30000,7.33035) (15.60000,7.21833) (15.90000,7.10719) (16.20000,6.99689) (16.50000,6.88738) (16.80000,6.77861) (17.10000,6.67056) (17.40000,6.56318) (17.70000,6.45643) (18.00000,6.35027) (18.30000,6.24468) (18.60000,6.13961) (18.90000,6.03504) (19.20000,5.93092) (19.50000,5.82723) (19.80000,5.72395) (20.10000,5.62102) (20.40000,5.51844) (20.70000,5.41616) (21.00000,5.31416) (21.30000,5.21241) (21.60000,5.11088) (21.90000,5.00956) (22.20000,4.90839) (22.50000,4.80737) (22.80000,4.70647) (23.10000,4.60565) (23.40000,4.50490) (23.70000,4.40418) (24.00000,4.30347) (24.30000,4.20275) (24.60000,4.10198) (24.90000,4.00114) (25.20000,3.90021) (25.50000,3.79916) (25.80000,3.69796) (26.10000,3.59658) (26.40000,3.49500) (26.70000,3.39319) (27.00000,3.29112) (27.30000,3.18877) (27.60000,3.08610) (27.90000,2.98308) (28.20000,2.87969) (28.50000,2.77590) (28.80000,2.67167) (29.10000,2.56697) (29.40000,2.46177) (29.70000,2.35604) (30.00000,2.24974) (30.30000,2.14283) (30.60000,2.03528) (30.90000,1.92705) (31.20000,1.81810) (31.50000,1.70839) (31.80000,1.59788) (32.10000,1.48652) (32.40000,1.37428) (32.70000,1.26109) (33.00000,1.14691) (33.30000,1.03169) (33.60000,0.91537) (33.90000,0.79790) (34.20000,0.67922) (34.50000,0.55927) (34.80000,0.43797) (35.10000,0.31527) (35.40000,0.19108) (35.70000,0.06533) (36.00000,-0.06206) (36.30000,-0.19119) (36.60000,-0.32214) (36.90000,-0.45500) (37.00000,-0.49974)};
+\draw[deep,line width=1pt] plot coordinates {(0.10000,31.67796) (0.20000,28.65895) (0.30000,26.88931) (0.40000,25.63117) (0.50000,24.65331) (0.60000,23.85271) (0.70000,23.17445) (0.80000,22.58571) (0.90000,22.06535) (1.00000,21.59892) (1.10000,21.17612) (1.20000,20.78934) (1.30000,20.43281) (1.40000,20.10204) (1.50000,19.79346) (1.60000,19.50421) (1.70000,19.23194) (1.80000,18.97470) (1.90000,18.73087) (2.00000,18.49907) (2.10000,18.27812) (2.20000,18.06701) (2.30000,17.86486) (2.40000,17.67091) (2.50000,17.48449) (2.60000,17.30501) (2.70000,17.13193) (2.80000,16.96480) (2.90000,16.80319) (3.00000,16.64672) (3.10000,16.49507) (3.20000,16.34792) (3.30000,16.20499) (3.40000,16.06603) (3.50000,15.93081) (3.60000,15.79911) (3.70000,15.67075) (3.80000,15.54554) (3.90000,15.42332) (4.00000,15.30393) (4.10000,15.18724) (4.20000,15.07312) (4.30000,14.96143) (4.40000,14.85208) (4.50000,14.74495) (4.60000,14.63994) (4.70000,14.53696) (4.80000,14.43593) (4.90000,14.33676) (5.00000,14.23938) (5.10000,14.14372) (5.40000,13.86637) (5.70000,13.60225) (6.00000,13.34997) (6.30000,13.10837) (6.60000,12.87641) (6.90000,12.65324) (7.20000,12.43807) (7.50000,12.23023) (7.80000,12.02913) (8.10000,11.83425) (8.40000,11.64510) (8.70000,11.46126) (9.00000,11.28237) (9.30000,11.10807) (9.60000,10.93806) (9.90000,10.77205) (10.20000,10.60979) (10.50000,10.45103) (10.80000,10.29558) (11.10000,10.14322) (11.40000,9.99378) (11.70000,9.84709) (12.00000,9.70298) (12.30000,9.56132) (12.60000,9.42197) (12.90000,9.28480) (13.20000,9.14970) (13.50000,9.01655) (13.80000,8.88525) (14.10000,8.75571) (14.40000,8.62783) (14.70000,8.50153) (15.00000,8.37672) (15.30000,8.25334) (15.60000,8.13129) (15.90000,8.01053) (16.20000,7.89097) (16.50000,7.77256) (16.80000,7.65524) (17.10000,7.53895) (17.40000,7.42364) (17.70000,7.30925) (18.00000,7.19573) (18.30000,7.08304) (18.60000,6.97112) (18.90000,6.85994) (19.20000,6.74945) (19.50000,6.63961) (19.80000,6.53037) (20.10000,6.42171) (20.40000,6.31357) (20.70000,6.20593) (21.00000,6.09874) (21.30000,5.99198) (21.60000,5.88560) (21.90000,5.77958) (22.20000,5.67387) (22.50000,5.56846) (22.80000,5.46330) (23.10000,5.35836) (23.40000,5.25361) (23.70000,5.14903) (24.00000,5.04458) (24.30000,4.94022) (24.60000,4.83594) (24.90000,4.73170) (25.20000,4.62747) (25.50000,4.52322) (25.80000,4.41891) (26.10000,4.31453) (26.40000,4.21004) (26.70000,4.10540) (27.00000,4.00060) (27.30000,3.89559) (27.60000,3.79035) (27.90000,3.68484) (28.20000,3.57903) (28.50000,3.47289) (28.80000,3.36639) (29.10000,3.25949) (29.40000,3.15216) (29.70000,3.04435) (30.00000,2.93604) (30.30000,2.82719) (30.60000,2.71776) (30.90000,2.60771) (31.20000,2.49699) (31.50000,2.38557) (31.80000,2.27340) (32.10000,2.16044) (32.40000,2.04663) (32.70000,1.93194) (33.00000,1.81631) (33.30000,1.69968) (33.60000,1.58200) (33.90000,1.46322) (34.20000,1.34327) (34.50000,1.22208) (34.80000,1.09960) (35.10000,0.97575) (35.40000,0.85045) (35.70000,0.72363) (36.00000,0.59521) (36.30000,0.46510) (36.60000,0.33319) (36.90000,0.19941) (37.00000,0.15437)};
+\draw[soft,densely dashed] (25,0)--(25,20);
+\end{scope}
+\foreach \y/\lab in {0/-20,5/-15,10/-10,15/-5,20/0}{\node[left] at (-.1,\y){$\lab$};}
+\foreach \x/\lab in {0/0.50,5/0.55,10/0.60,15/0.65,20/0.70,25/0.75,30/0.80,35/0.85}{\node[below] at (\x,0){\lab};}
+\node at (18.5,-3.25){Runner-to-leader power gain ratio $\rho$};
+\node[anchor=west] at (-.6,21.9){RF ceiling (dBm)};
+\node[ink] at (7.6,4.4){\textbf{Single tone}};
+\node[deep] at (30,15.6){\textbf{Multitone}};
+\node[anchor=west,rust] at (18.5,11.3){Coexistence};
+\draw[rust,->] (18.3,11.2)--(13,9.35);
+\end{tikzpicture}
+\end{center}
+\vspace{-10pt}
+{\small\head{Figure 2.} Raise drive vertically. The blue boundary is birth, the orange boundary is the global tie and green is local instability. Birth and exchange are close on this scale. The dashed line marks the shape on page 3. This figure describes the polynomial only.}
+
+\sub{The approximation gets the sequence right on this link}
+\tbl{\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Model at $\rho=0.75$ & Birth (dBm) & Exchange (dBm) & Instability (dBm)\\\midrule
+Fourth order & $-16.121$ & $-16.032$ & $-15.303$\\
+Full exponential & $-17.307$ & $-17.227$ & $-16.583$\\
+\bottomrule
+\end{tabular*}}
+Using the polynomial to schedule transmission would shift the global switch about \textbf{1.195 dB too high}. It predicts an 11.82\% power jump, compared with 13.02\% for the full model. Higher moments matter even at these small voltages.
+
+\sub{A useful check on the three-regime intuition}
+In the polynomial, a distributed maximum can exist but never win. For another range of gain ratios it wins while the strongest tone remains locally stable at every finite drive. Page 8 gives the ratio boundaries. In the full diode model every single tone with a nonzero rival eventually loses stability. A quartic model alone cannot establish a high-drive law.
+
+\src{The vertical axis uses physical power units for the common normalization. Extrapolation of the truncated model is a mathematical comparison. The high-drive certificate uses the full exponential objective.}
+
+\leaf{04 \quad PHYSICAL RANGE}{Channel-specific certificates}{What can be decided from a channel vector?}
+The low-drive test compares the energy lost by moving power off the strongest tone with an upper bound on the nonlinear reward. The upper-range test asks whether curvature permits two different stationary solutions at a score attainable by both conventional starts. These tests answer different questions and can overlap.
+
+\begin{center}
+\begin{tikzpicture}[x=.62cm,y=.545cm,font=\small]
+\foreach \x/\lab in {0/-20,5/-15,10/-10,15/-5,20/0}{
+ \draw[black!15] (\x,.5)--(\x,9.55);
+ \node[below] at (\x,.45){$\lab$};}
+\foreach \y/\name/\lo/\hi/\top in {9/Triplet/2.77270/13.822/20,8/W13/1.5496/13.751/20,7/W36/2.5698/14.171/20,6/W23/0/13.606/20,5/A12/0/14.126/20,4/E/7.2997/16.906/20,3/B/0/14.830/20,2/Flat/0/11.527/17.959,1/Dominant/20/5.350/20}{
+ \node[left] at (-.25,\y){\name};
+ \fill[black!9] (0,\y-.28) rectangle (\top,\y+.28);
+ \fill[ink] (0,\y+.01) rectangle (\lo,\y+.28);
+ \fill[deep] (\hi,\y-.28) rectangle (\top,\y-.01);}
+\foreach \y/\lo/\hi in {9/2.77270/3.4170,8/3.98623/5.2005,7/5.4223/5.7254,4/11.158/11.5799}{
+ \fill[rust] (\lo,\y-.28) rectangle (\hi,\y+.28);}
+\node[anchor=west] at (-.1,10.35){RF ceiling (dBm)};
+\end{tikzpicture}
+\end{center}
+\vspace{-12pt}
+{\small\head{Figure 3.} \textcolor{ink}{\textbf{Blue, upper lane}} certifies the strongest tone globally.
+\textcolor{rust}{\textbf{Orange}} proves it locally attractive but inferior.
+\textcolor{deep}{\textbf{Green, lower lane}} certifies that MRT and uniform reach the unique global limit. Gray gives no such conclusion from these tests. Triplet uses the actual exchange, with equality at its right blue endpoint. Flat stops at the 1 V screen.}
+
+\sub{How to prove that a start near the leader can fail}
+For a given leader, evaluate the blockwise local stability threshold. If a single rival beats it before instability, the strongest tone has already lost globally and cannot recover within the study range. The switch must be abrupt (page 11). The following intervals are rounded inward. The rival uses the $k$ strongest gains as amplitudes, multiplies the leader by $w$, then normalizes.
+\tbl{\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrl@{}}
+\toprule
+Shape & $k$ & $w$ & Guaranteed interval (dBm) & Width at least\\\midrule
+W13 & 14 & 2 & $[-16.013,-14.800]$ & 1.213 dB\\
+W36 & 3 & 3 & $[-14.577,-14.275]$ & 0.302 dB\\
+E & 4 & 3 & $[-8.841,-8.421]$ & 0.420 dB\\\bottomrule
+\end{tabular*}}
+\head{Spacing predicts another case.} On simulated H45 the first unstable direction is offset 8, seven steps from the leader at 1. Adding offset 15 at twice that spacing proves the strongest tone is inferior yet locally stable throughout $[-19.086,-18.996]$ dBm. The table's restricted set of rivals missed this interval.
+
+\head{Different endpoints need different tests.} Flat has no unique strongest tone. On the highly unequal Dominant shape the strongest tone remains globally best throughout the entire window. The upper-band proof then certifies that both ordinary starts recover that same sparse solution. A green interval alone does not imply a broad waveform.
+
+\src{W13, W23 and W36 use nominal workbook gain ratios. Their absolute calibration and frequency mapping remain open. A12 is synthetic. B, E and Triplet are constructed. The companion channel table records all sufficient bounds, including those outside the plotted power window.}
+
+\leaf{05 \quad INITIALIZATION}{The decision after a local solve}{When paying for another start is worthwhile}
+The original high-drive observation was that many starting points produced nearly the same result. Two findings now explain why that observation is sometimes decisive and sometimes misleading.
+
+\sub{When a common endpoint is guaranteed}
+On every shape below, both full MRT and uniform initialization provably reach the same unique global optimum of the continuous RF objective under $T$ at \emph{every} drive in the stated interval. These are continuous bands verified by interval bounds, extending the previous pointwise checks.
+\tbl{\begin{tabularx}{\linewidth}{@{}Yrrr@{}}
+\toprule
+Profile group & Shapes & Joint RF band & Below 1 V throughout\\\midrule
+Simulated multipath & 48 & $[-6,0]$ dBm & 39\\
+Archived, including pilot & 14 & $[-5,0]$ dBm & 13\\
+Constructed & 6 & $[-3,0]$ dBm & 6\\\bottomrule
+\end{tabularx}}
+For the remaining ten shapes, intersect the band with $V_d x R<1$ to keep every feasible allocation below 1 V. At $-3$ dBm all 68 pass that screen. These are guarantees on the nominal shapes. The band endpoints are sufficient, with no universal power cutoff implied.
+
+\sub{When agreement can hide the better solution}
+On the earlier three-path example B, the four strong offsets are $0,5,10,15$, with $b_j=2$ there and $1.086$ elsewhere. MRT and uniform reached the lower of two verified multitone maxima. The higher value was found by 0 of 16 ordinary random starts, 8 of 16 more concentrated random starts and 84 of 120 perturbed pair starts. The apparent basin size depends on how we initialize. Both maxima beat every final one- or two-tone allocation. The loss from MRT is at least $1.2203\%$ of optimal DC. The higher solution's global status remains open.
+
+\sub{How to use the results}
+\head{1. Check the shape and drive.} Keep the frequencies in order. With a low-drive certificate, the strongest tone already solves the problem. With a joint convergence certificate, either ordinary start suffices in the limit.
+
+\head{2. Where the result is unresolved, compare candidates.} Keep the strongest tone, run a distributed search and include restarts with different frequency spacings. A feasible rival establishes a lower bound on the loss of the current waveform.
+
+\head{3. Stop on performance.} If the best feasible DC is $P$ and a valid global ceiling is $U$, relative loss is at most $1-P/U$. Accept it when the prescribed tolerance permits. Otherwise tighten the bound or continue certified subdivision. A small gradient residual alone cannot supply that comparison.
+
+\src{A theorem about $T$ does not establish cross-solver persistence or a finite-iteration performance guarantee. Those are separate tests in the original study. The 68 nominal shapes give deterministic coverage only.}
+
+\leaf{A \quad LOW DRIVE}{An explicit channel threshold}{The energy cost of leaving a unique leader}
+Assume a unique strongest tone $i$ and positive gains. Every optimum uses full power by strict radial increase. Set $\delta_j=1-r_j^2$, $D=1-E=\sum\delta_j u_j^2$, and $Y=|\sum r_j u_j e^{\id j\theta}|^2$ with uniform $\theta$. Then $\E Y=1-D$ and $\operatorname{Var}(Y)=2\sum_{d>0}\gamma_d^2$.
+
+For each lag $d>0$ collect all pairs $j,k=j+d$ into vectors with entries
+\[
+ w_{jk}=\frac{r_jr_k}{\sqrt{\delta_j+\delta_k}},\quad
+ a_{jk}=\frac{2\delta_j\delta_k}{\delta_j+\delta_k},\quad
+ v_{jk}=\sqrt{\delta_j+\delta_k}\,u_j u_k .
+\]
+Define $C$ as the maximum of $\max_j\delta_j$ and all largest eigenvalues of
+$A_d=\operatorname{diag}(a_d)+2w_dw_d^\top$.
+
+\head{Theorem 1.} In the full RF model $e_i$ is the unique global maximizer for
+\[
+ \boxed{\quad 0<S\le S_{\rm low}(r)=\frac{4R}{\sqrt{C+4R^2/3}}\quad}.
+\]
+It suffices to use the elementary upper bound $C\le\max_j\delta_j+2\max_d\norm{w_d}^2$. When a single runner approaches the leader with squared gap $\delta$ and all other gaps stay bounded away from zero, $x_{\rm low}^2=8\delta+O(\delta^2)$. The local escape test below has the same leading constant, so the global threshold is squeezed to that order.
+
+\head{Proof.} Expand $D=\sum\delta_j u_j^4+\sum_d\norm{v_d}^2$ and
+$\E(Y-1)^2=\sum\delta_j^2u_j^4+\sum_d v_d^\top A_d v_d\le CD$.
+Through degree 196 only equal numbers of positive and negative RF frequencies survive. Write $f(y)=\sum_{n=0}^{98}(x^2y/4)^n/(n!)^2$. Taylor expansion about one costs at most $CD f''(R^2)/2$. The mixed higher terms have at least two factors off the leader. Their sum divided by $D$ is bounded by
+\[
+ U=\frac{x^2}{2}\sum_{j\ne i}\frac{r_j^2}{\delta_j}
+       \frac{S^{195}}{195!(1-S/196)} .
+\]
+For $S^2<12$, the series for $f''(R^2)/2$ is bounded by $x^4/[64(1-S^2/12)]$. The slack at its third term alone absorbs $U/C$ since $\sum_{j\ne i}r_j^2/\delta_j\le15C/2$. Thus $(F_x(u)-F_x(e_i))/D<-x^2/4+Cx^4/[64(1-S^2/12)]$ for $D>0$. The stated cutoff follows.
+
+\head{Local escape.} Put $q_j=r_j^2$. For each runner use $q_j$ if it has no reflected partner $k=2i-j$ in band, and $(q_j+q_k-2q_jq_k)/(1-q_jq_k)$ otherwise. The largest of these numbers equals $2I_1(x)/(x I_0(x))$ at the unique local threshold.
+
+\src{The series remainder, the reflected-pair curvature test and the sharper centered bounds are documented in the package. On the earlier 498 designs, the closed and sharpened tests certify 11 and 38 respectively. Inconclusive results leave the waveform choice open.}
+
+\leaf{B \quad RESONANCE}{A sharp boundary for the quartic problem}{Why a third tone creates a fold}
+For a general ordered shape with a unique leader define
+\[
+ C_*=\sup_{u\ne e_i,\ u\ge0,\ \norm u=1}\frac{\E(Y-1)^2}{D}.
+\]
+The exact quartic global boundary is $x_{4,\rm g}^2=16/(C_*-2)$ if $C_*>2$, and infinity otherwise. Indeed $J_4(u)-J_4(e_i)=D[-x^2/4+x^4(\E(Y-1)^2/D-2)/64]$. The local version replaces $C_*$ by $2\max_d\sum_{|j-i|=d}r_j^2/\delta_j$. A strict excess of $C_*$ over both 2 and that local value proves an abrupt global change before local escape.
+
+\sub{An exactly solvable family}
+For the progression on page 4 the objective strictly decreases as power is moved to the remaining 13 tones along any fixed pair of group directions. The residue condition removes terms linear in the weak amplitudes. The convolution bounds in the supplement give a strict negative derivative under the stated gain limit.
+
+Let $z$ be the transmitted fraction on the two runners. Set $E=1-(1-\rho)z$, $q=\rho z/E$. Normalize the three received amplitudes to $(a,b,c)$, with $a^2=1-q$, $b^2=q-c^2$. The fourth moment divided by $E^2$ is
+\[
+ 1+2[(a+c)^2 b^2+a^2c^2].
+\]
+The term $4acb^2$ rewards the progression. At fixed $q$, the maximizing $c$ is the unique interior root of $q(a+c)=3ac^2+2c^3$. With $y=c/a$, $q=(3y^2+2y^3)/(1+y+3y^2+2y^3)$. Call the optimized expression $H(q)$ and let $G(z)=E^2H(q)$.
+
+\head{Theorem 2.} Relative to the leader the optimized score, scaled by $64/x^4$, is $G(z)-1-\lambda z$, where $\lambda=16(1-\rho)/x^2$. For $1/2<\rho<1$ the events in order correspond to
+\[
+ \lambda_{\rm f}=\max G'(z) \;>\;
+ \lambda_{\rm g}=\max_{z>0}\frac{G(z)-1}{z}\;>\;
+ \lambda_{\rm l}=G'(0)=4\rho-2 .
+\]
+Differentiating the rational parametrization gives $G'''=\rho^3H'''/E^4<0$, with $G''$ decreasing from positive to negative infinity. A horizontal line first touches $G'$, then intersects it twice. The smaller root is a saddle. The larger is a local maximum. The secant slope gives the tie. When $\lambda$ drops to $G'(0)$ the saddle reaches the leader. This exhausts local maxima in the stated family.
+
+\head{If the runners weaken.} Birth and exchange require $\rho>\rho_{\rm f}$ and $\rho>\rho_{\rm g}$, respectively, where $\rho_{\rm f}\simeq0.47313898$ and $\rho_{\rm g}\simeq0.47617349$. Local instability requires $\rho>0.5$.
+
+\src{For $\rho=3/4$ in this family, comparing the leader with the quartic iteration initialized uniformly or by MRT on the strong triple recovers a global optimum at every drive. The invariant-set proof and exact critical-ratio brackets are in the fold folder.}
+
+\leaf{C \quad CONTINUOUS RF}{Computer-assisted proof on Triplet}{From the fold to a certified global exchange}
+\head{Theorem 3.} On the 16-tone channel of page 3 the full exponential objective undergoes a nondegenerate fold at $x\simeq 1.5880035450$. The resulting multitone maximum ties the leader globally at $x\simeq 1.6025708251$. These are the only two global maximizers at the tie. The leader loses local stability at $x\simeq 1.7259665733$.
+
+\sub{Reduce the dimension without dropping tones}
+Write the exponent as $x(\sqrt{1-t}A+\sqrt t B)$, with $t$ the weak power fraction and $A,B$ the gain-weighted signals of the unit directions in each group. The absolute harmonics $1458,1464,1470$ are exactly the in-band multiples of six. Thus $\E[B\exp(cA)]=0$ for all $c$. Integrate the weak-term derivative from zero. Use nonnegative averaged products of cosines for the strong term. For $0<t<1$ this yields
+\[
+ \frac{\partial F_x}{\partial t}\le \frac{x^2}{4}
+ \left(-0.75+0.08^2 e^{xR}\right)<0\qquad(0<x\le2).
+\]
+Consequently all local maxima here lie on the triple. The omitted tangent block is strictly negative there, and mixed first variations vanish by the same frequency restriction.
+
+\sub{Locate the stationary events}
+Set $u=(\cos a,\sin a\cos b,\sin a\sin b)$ on that triple and write $f(a,b,x)=F_x(u)$. With $f_b=0$, $f_{bb}<0$, eliminate $b$ locally and denote the reduced function by $\phi(a,x)$. At birth interval arithmetic verifies
+\[
+ \phi_a=\phi_{aa}=0,\qquad
+ 0.1322<\phi_{ax}<0.1324,\qquad -0.450<\phi_{aaa}<-0.449 .
+\]
+This creates a saddle and a strict maximum on the increasing-drive side. At the tie the two stationary equations and $f=I_0(x)$ hold with negative definite angular Hessian and positive crossing derivative. Ninety-three overlapping continuation checks join the two events along the same stationary curve. The local threshold solves $8I_1(x)=3x I_0(x)$.
+
+\sub{Exclude every better waveform at the tie}
+In half-angle coordinates $h=\tan(a/2),\,l=\tan(b/2)$ the domain is a square. Bound $(I_0-F_x)/h^2$ by a degree-32 RF expansion with an explicit tail. After clearing denominators, positive Bernstein coefficients exclude 84 dyadic cells. Four small cells remain near the stationary tie. Strict concavity there excludes any further maximizer. A separate global exclusion proves the winner at $x=1.700$.
+
+\src{These statements concern a particular constructed channel. The full RF proof identifies the relevant branch and global tie. It leaves open the possibility of unrelated lower branches elsewhere. PROOF.md gives all inclusion tests, the one-loss argument and rounding bounds.}
+
+\leaf{D \quad HIGH DRIVE}{A common optimum for a class of starts}{When the gradient cannot point to two answers}
+Let $L=\log F_x$, $g=\nabla L$ and $M=\nabla^2 F_x/F_x$. At any local maximum $g(u)=\mu_u u$. Even missing coordinates have zero gradient since all gradient components are nonnegative. Fix an attainable floor $F_x\ge f>1$.
+
+\head{Theorem 4.} Enclose every stationary candidate above the floor in a coordinate box $[\ell,h]$ with $\mu_u\ge m_0>0$. Suppose for some $v>0$, componentwise,
+\[
+ [M(h)-g(\ell)g(\ell)^\top]v<m_0v.
+\]
+There is a unique global maximizer. Every exact normalized-gradient trajectory reaching the floor converges to it.
+
+\head{Proof.} Under exponential tilting, cosine moments increase with each nonnegative amplitude. To verify this, differentiate and express the covariance by two independent phases $s+t,s-t$. The resulting integral is proportional to the mean of
+\[
+ \sin(js)\sin(ks)\sin(jt)\sin(kt)
+ \exp\bigl(2\sum_i b_i u_i\cos(k_i s)\cos(k_i t)\bigr).
+\]
+Expanding gives a nonnegative weighted sum of squares. The product-to-sum identity extends monotonicity to $M$. Hence throughout the box $0\le\nabla^2 L\le M(h)-g(\ell)g(\ell)^\top$ entrywise. The weighted row bound limits its largest eigenvalue to strictly below $m_0$. Two distinct stationary candidates would give
+\[
+ (u-w)^\top(g(u)-g(w))
+   =(\mu_u+\mu_w)\norm{u-w}^2/2\ge m_0\norm{u-w}^2 .
+\]
+Integration along the chord contradicts this. Convexity gives $L(Tu)-L(u)\ge\norm{g(u)}\norm{Tu-u}^2/2$. On the nonnegative unit sphere the gradient norm is bounded away from zero. Thus steps vanish and all limit points equal the unique eligible stationary point.
+
+\sub{Two ways to use the theorem}
+\head{Physical bands.} Use the MRT score, lowered by a verified allowance for the first uniform update. Bound the box and curvature on an interval of $x$. The replay checked 608 joint intervals on 68 profiles with maximum test ratio below 0.99936. The proof uses continuous RF moments with a bounded tail.
+
+\head{Eventual analytic bound.} Set $K=R/\min r_i$, $C_0=\pi\sqrt e\,1472$ and $w=\log(2 C_0K)$. For all $S\ge 4K^2[w+\log(2w)]^2$ the same uniqueness and convergence conclusion holds above the raw MRT score. A short interval near the coherent peak bounds the MRT score below by $S-\log(C_0\sqrt S)$ in log units. This traps the superlevel set near MRT and bounds its curvature. This elementary bound is far too conservative to set hardware power.
+
+\src{The companion proof in peak/THEORY.md gives the cap argument and interval arithmetic. The physical guarantee applies within the verified cells. No monotonicity of the number of distributed basins at still larger drive is assumed.}
+
+\leaf{E \quad GLOBAL TRANSITION}{A rule for the full diode model}{When frequency spacing forces a jump}
+\head{Theorem 5.} Keep a fixed positive shape with unique leader $i$. For $0<x\le 12$ the strongest tone can lose global optimality only once. A rival that strictly beats it while its tangent Hessian is negative definite proves that the earlier global switch involved a nonzero jump in power allocation.
+
+\head{Proof.} Fix any full-power rival $u\ne e_i$. Set $w_n=(x^2/4)^n/(n!)^2$, $B(x)=\sum_{n\ge1}n w_n=x I_1(x)/2$. With $Y$ from page 7,
+\[
+ \frac{F_x(u)-I_0(x)}{B(x)}
+ =\sum_{n\ge1}\frac{n w_n}{B(x)}\frac{\E Y^n-1}{n}
+ +\frac{\sum_{k\ge197}c_k x^k}{B(x)},\qquad c_k\ge0.
+\]
+The last sum collects unbalanced RF terms. For each $y\ge0$ the secants $(y^n-1)/n$ increase with $n$ by convexity. The means increase strictly because $\E Y<1$. Raising $x$ moves weight to larger orders. Also $xB'/B\le 2+x$ since $B$ is proportional to $x^2\int_{-1}^1e^{xt}\sqrt{1-t^2}\,dt$. Thus the normalized advantage increases strictly. Once any waveform beats the leader it keeps beating it.
+
+Theorem 1 gives an initial winning interval. If a rival wins before local instability, strict negative curvature at the earlier switch excludes all sufficiently close rivals uniformly in drive. By compactness another global maximizer ties there at positive distance. The jump is in the waveform. The optimum value is continuous.
+
+\sub{A test involving just three of the gains}
+Suppose the first critical direction at $x=\ell\le12$ is a lone tone $j$ with no reflected partner. Put $c=r_j^2=2I_1(\ell)/(\ell I_0(\ell))$. If $k=2j-i$ is in band with $0<q=r_k^2<c$, a sufficient condition for the jump is
+\[
+ \boxed{\quad -\frac{3c^2}{64}+\frac{1-c}{8\ell^2}
+       +\frac{\ell^2c^4}{256(c/q-1)}>0 .\quad}
+\]
+Take $u_j=t$, $r_ku_k=w t^2$ and fill the remaining power on $i$. In $(F_\ell/I_0(\ell)-1)/\ell^4$ the quadratic and cubic vanish. The fourth coefficient is the first two terms plus $c^2w/16-(c/q-1)w^2/(4\ell^2)$. Maximizing over $w\ge0$ gives the box. A positive value gives a strict rival at $\ell$ and by continuity also just below it.
+
+\head{Equal runners.} If $q=c$ and both tones are critical, adding both at order $t$ gives a positive cubic from $2j=i+k$. This explains the direction of the switch on Triplet even before computing the fold.
+
+\head{Why order matters.} For H45, $(i,j,k)=(1,8,15)$. The boxed coefficient changes from $+0.01867$ to $-0.01749$ if we swap the gains at 6 and 15. The histogram, coherent peak and local threshold are identical. Only the first arrangement passes this test. A negative coefficient does not rule out a switch elsewhere.
+
+\src{JUMP.md derives the coefficients and the reflected-pair extension. A failed sign test leaves open a distant competitor. On W13 the local test is inconclusive while a 14-tone rival proves the jump.}
+\end{document}

@@ -1,0 +1,35 @@
+Let me go through each one honestly.
+
+---
+
+**1. Proving SCP structurally cannot reach those basins**
+
+You'd need to characterize all fixed points of the SCP map — i.e., find all solutions to $s = \sqrt{P_T} \beta / \|\beta\|$ where $\beta = c(h \odot \sum_q w_q c_q)$. Then show the near-tied SQP endpoints are not among them. This is a genuine theoretical result if achievable, but fixed-point characterization for a nonlinear softmax-weighted map over a non-negative sphere is hard — likely requires convexity arguments or spectral analysis of the update operator that don't obviously exist here.
+
+**Would it advance research?** Marginally. It would strengthen the SCP convergence claim but SCP is not the main contribution of the paper. Probably not worth the effort.
+
+---
+
+**2. Mapping PGA's actual attraction region around the near-tied basins**
+
+Run a dense grid of starts (e.g. 10,000 Sobol points instead of 50) and check how many cause PGA to converge near the SQP endpoint. If zero, you have strong empirical evidence the attraction region is measure-zero or practically nonexistent for PGA. GPT's suggestion of increasing Sobol density is the right tool here and it's cheap to run.
+
+**Would it advance research?** Slightly more than (1). It gives a quantitative bound — "across N=10,000 quasi-random starts, PGA never found an alternative basin" — which is a cleaner empirical statement than the current N=50. This is worth doing if you want to make the adversarial claim more bulletproof, and it's low effort.
+
+---
+
+**3. Showing SQP crosses the basin boundary via curvature**
+
+This is the most interesting one and the hardest. You'd need to:
+- Record the full iterate trajectory for SQP, SCP, and PGA from the same sobol start
+- Project onto a 2D subspace spanned by the dominant endpoint and the SQP alternative endpoint
+- Show the trajectories diverging early — SQP stepping away from dominant-basin direction while SCP/PGA stay on it
+- Compute the BFGS Hessian at the branching step and show its leading eigendirection points toward the alternative basin
+
+**Would it advance research?** This one actually could, but it would reframe the paper significantly. If you can show SQP diverges from PGA/SCP at step 1 or 2 due to Hessian curvature, that's a genuine insight about second-order vs first-order solver behavior on this landscape — potentially a standalone contribution about solver geometry. But it's a different paper than the one you're writing. It would distract from the dominant-attractor/MRT story rather than strengthen it.
+
+---
+
+**Bottom line**
+
+Of the three, (2) is the only one worth actually doing before submission — it's one extra script run, takes maybe an hour, and gives you a quantitatively stronger adversarial claim. (1) and (3) are genuine research questions but they're either very hard or push toward a different paper. Given your target is MWTL with a 4-page limit, neither fits anyway.

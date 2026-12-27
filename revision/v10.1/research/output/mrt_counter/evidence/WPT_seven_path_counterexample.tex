@@ -1,0 +1,167 @@
+% Standalone LaTeX source. Compile with Tectonic or run pdflatex twice.
+% The plots are standalone TikZ. The verification tables are in the companion package.
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=21mm,bottom=23mm,footskip=11mm]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,array,tabularx,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={A Seven-Path Counterexample to Global Recovery from MRT and the Leading Pair},pdfsubject={Multisine WPT at physical drive levels}}
+\definecolor{ink}{RGB}{20,65,86}
+\definecolor{rust}{RGB}{151,67,28}
+\definecolor{soft}{RGB}{87,99,107}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2.5em}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\baselinestretch}{1.065}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\dc}{P_{\rm dc}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\rf}{P_{\rm in}}
+\newcommand{\mrt}{v_{\rm M}}
+\newcommand{\scp}{v_{\rm S}}
+\newcommand{\loc}{x_{\rm loc}}
+\newcommand{\glo}{x_{\rm g}}
+\newcommand{\hdr}[2]{\noindent{\small\color{ink}\bfseries #1\hfill\mdseries #2}\par\vspace{5pt}{\color{ink}\hrule height .65pt}\vspace{5pt}}
+\newcommand{\leaf}[3]{\clearpage\hdr{#1}{#2}\phantomsection\pdfbookmark[1]{#3}{p\thepage}{\Large\bfseries #3\par}\vspace{2pt}}
+\newcommand{\sub}[1]{\par\vspace{4pt}{\large\bfseries #1\par}\nopagebreak}
+\newcommand{\src}[1]{\par\vfill{\color{soft}\small #1\par}}
+\newcommand{\head}[1]{\textbf{\color{ink}#1}}
+\newcommand{\refp}[1]{p.~\pageref{#1}}
+\newcommand{\tbl}[1]{\begingroup\small\setlength{\parskip}{0pt}\begin{center}#1\end{center}\endgroup}
+\raggedbottom
+\begin{document}
+
+\hdr{MULTISINE WIRELESS POWER TRANSFER}{Technical note following Report 4}
+\pdfbookmark[1]{Result}{result}
+\begin{center}
+{\LARGE\bfseries A Seven-Path Counterexample to Global\\[4pt] Recovery from MRT and the Leading Pair\par}
+\end{center}
+
+\sub{Question and result}
+Can we always recover the globally best waveform by retaining the best of a search from maximum-ratio transmission (MRT), the strongest tone and a full restart on the two strongest frequencies?
+
+\textbf{No.} In the aligned 16-tone rectenna model, the rule can lose more than 1\% of globally optimal DC power. We give a constructive example at a received-power ceiling of $-12.3033$ dBm. The maximum possible peak voltage over the entire feasible set is below 0.162 V. A seven-path frequency response realizes this example.
+
+\tbl{\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Waveform & RF input (dBm) & Peak (V) & DC (nW)\\ \midrule
+Strongest single tone & $-12.3033$ & 0.07671 & 105.797041\\
+Converged from MRT & $-13.6630$ & 0.15152 & 105.848968\\
+Converged from leading pair $(0,10)$ & $-12.3570$ & 0.08556 & \textbf{105.883508}\\ \midrule
+Fixed triple on $(0,6,12)$ & $-12.7092$ & 0.10436 & \textbf{107.345411}\\
+Converged from alternative pair $(0,6)$ & $-12.7338$ & 0.10496 & 107.358225\\
+\bottomrule\end{tabular*}}
+
+\head{A direct witness.} Let $e_j$ be the unit vector on frequency offset $j$, starting at zero. Transmit the normalized amplitude vector
+\[
+ w=\frac{10e_0+4e_6+3e_{12}}{\sqrt{125}}.
+\]
+This uses 80\%, 12.8\% and 7.2\% of the power. The integer verifier gives an upper bound of 105.883508 nW for the rule and a lower bound of 107.345411 nW for $w$. Since $\dc^\star\ge\dc(w)$,
+\[
+ 100\left(1-\frac{\dc(\mathrm{rule})}{\dc^\star}\right)
+ \ \ge\ 100\left(1-\frac{\dc(\mathrm{rule})}{\dc(w)}\right)
+ \ >\ 1.3618\%.
+\]
+The alternative pair start raises the certified loss floor to 1.3736\%. Neither challenger has to be globally optimal for the counterexample to hold.
+
+\sub{What survives from Report 4}
+The earlier 9,696 comparisons established agreement with a finite set of competitors for the cumulative recovery method. The present channel was deliberately designed to test its leading-pair assumption. It establishes a failure mechanism and gives no estimate of its prevalence.
+
+\src{The DC numbers in the table are rounded model predictions. The main inequalities use directed bounds. The proof treats continuous RF and the exact normalized-gradient iteration. The example is synthetic and has no measured-rectifier validation.}
+
+\leaf{1 \quad PHYSICAL LINK}{Exact specification}{A channel that can be reproduced from seven taps}
+Use $f_j=(1457+j)\cdot625$ kHz, $0\le j\le15$, transmit power $P_T=100$ mW, $R_s=50\,\Omega$ and $V_0=\eta V_T=1.05\cdot25.86$ mV. The unit-amplitude vector $u\ge0$, $\norm u_2=1$, allocates transmit power $P_Tu_j^2$ to each tone. The transmit phase cancels the corresponding channel phase.
+
+\sub{An exact baseband impulse response}
+For each row let $\xi=(m-\mathrm i n)/(m+\mathrm i n)$ and $a=c+\mathrm i d$. The channel at offset $j$ before scalar attenuation is $H_j=\sum_{\ell=1}^7 a_\ell\xi_\ell^j$. These are delayed paths because $\xi_\ell=\exp(-2\pi\mathrm i\,625000\,\tau_\ell)$ with $\tau_\ell=1600\,\operatorname{atan2}(n_\ell,m_\ell)/\pi$ ns when expressed in nanoseconds. Tap phases are referenced to the first tone.
+
+\tbl{\begin{tabular*}{.86\linewidth}{@{\extracolsep{\fill}}rrrrr@{}}
+\toprule
+$m$ & $n$ & $c$ & $d$ & Approx.\ delay (ns)\\ \midrule
+1000 & 0 & $-207$ & 189 & 0.000\\
+958 & 287 & $-21$ & 138 & 148.243\\
+866 & 501 & 33 & 174 & 267.114\\
+583 & 812 & 121 & 308 & 482.866\\
+416 & 909 & $-61$ & 30 & 581.413\\
+62 & 998 & 23 & 130 & 768.401\\
+$-171$ & 985 & 127 & 30 & 887.543\\
+\bottomrule\end{tabular*}}
+Set $x=113/40$, $r_j=|H_j|/\max_k|H_k|$, $b_j=xr_j$ and $h_j=V_0 b_j/(10\sqrt{P_T})$. This corresponds to a common multiplier of approximately $2.42785\cdot10^{-5}$ on the complex taps. With $P_T$ in watts,
+\[
+ p_{\max}=P_T\max_j h_j^2=(V_0x/10)^2=58.83998\ \mu{\rm W},\qquad
+ P_{\rm in}=p_{\max}\sum_j r_j^2u_j^2 .
+\]
+The aligned peak is $V_0 b^\top u\le V_0\norm b_2=0.1615865$ V, rounded. All gains and the attenuation remain fixed when comparing waveforms.
+
+\sub{The exact iteration under test}
+Maximize $F(u)=\E_t\exp(\sum_j b_ju_j\cos((1457+j)t))$ for uniform phase over a full period. Write $N(z)=z/\norm z_2$ and $T=N\circ\nabla F$. Logarithmic scoring gives the same normalized gradient. The two starting points are
+\[
+ u_M=N(b),\qquad u_P=N\big((e_0+e_{10})/\sqrt2+10^{-3}\mathbf1\big).
+\]
+The restart activates every tone and has no step limit in the theorem. Retain both limits and $e_0$. The alternative restart replaces 10 by 6. DC follows from $F=(1+3.394125y)e^y$ and $\dc=(V_0y)^2/1600$ W.
+
+\src{Frequency offsets 0, 6, 10 and 12 correspond to 910.625, 914.375, 916.875 and 918.125 MHz. Use the integer tap columns for exact reproduction. The printed delays are rounded.}
+
+\leaf{2 \quad MECHANISM}{Power allocation and frequency spacing}{Why sorting the gains misses a better solution}
+The four largest gain ratios in descending order are $1.00000$, $0.76098$, $0.74532$ and $0.74363$, at offsets $0,10,12,6$, respectively. The second-strongest frequency is absent from the fixed challenger.
+
+\begin{center}
+\begin{tikzpicture}[x=.855cm,y=3.2cm,font=\small]
+\foreach \y in {0,.5,1}{\draw[black!12] (-.35,\y)--(15.35,\y);\node[left,soft] at (-.35,\y){$\y$};}
+\foreach \j/\h in {0/1,1/.21017,2/.15181,3/.45036,4/.14933,5/.46065,6/.74363,7/.44882,8/.50977,9/.45056,10/.76098,11/.14966,12/.74532,13/.48769,14/.26045,15/.50299}{
+\fill[black!22] (\j-.19,0) rectangle (\j+.19,\h);
+\node[below] at (\j,0){\j};}
+\foreach \j/\h in {0/1,6/.74363,12/.74532}{\fill[ink] (\j-.19,0) rectangle (\j+.19,\h);}
+\fill[rust] (9.81,0) rectangle (10.19,.76098);
+\draw[ink,<->] (0,1.11)--node[above] {6 steps} (6,1.11);
+\draw[ink,<->] (6,1.11)--node[above] {6 steps} (12,1.11);
+\draw[ink,dashed] (6,.76)--(6,1.14) (12,.76)--(12,1.14);
+\node at (7.5,-.26){Frequency offset $j$};
+\end{tikzpicture}
+\end{center}
+{\small\head{Figure 1.} Channel magnitude relative to the maximum. Blue marks the three tones in the fixed witness. Orange marks the second-highest gain.}
+
+\sub{The physical distinction}
+The leading pair $(0,10)$ has no third in-band member of its arithmetic progression. For the alternative pair $(0,6)$, the next member is 12. With $a_j=b_ju_j$ and $k_j=1457+j$,
+\[
+ 2k_6=k_0+k_{12}.
+\]
+Consequently the fourth-order expansion of $F$ contains the positive term $a_0a_6^2a_{12}/16$. At a positive pair on $(0,6)$, adding amplitude on 12 gains at first order, while renormalization costs only second order. The exact RF expansion has nonnegative coefficients, so higher orders preserve this improving direction. This explains the incentive to add the third tone. The numerical ranking requires the separate proof on page 4.
+
+\sub{Two implications for the earlier hypothesis}
+\textbf{Every two-tone waveform loses.} An upper bound of 105.896876 nW covers all supports of size at most two. Even granting that entire class alongside the original rule leaves a global loss above 1.3494\%. Running an unrestricted search from each of the 120 pairs would be a different algorithm.
+
+\textbf{A 90\% concentration cutoff also fails.} The feasible ray proportional to $8e_0+4e_6+3e_{12}$ puts only $80/89=89.89\%$ on its largest two amplitudes in power terms. It delivers at least 107.015404 nW, more than 1\% above the rule in the same loss convention. This challenges a statement about all better feasible waveforms. The ray itself need not be stationary.
+
+\src{The global maximizer is still unidentified. Nothing here establishes that a broadly distributed local maximum beats the MRT-started limit, or that a specific expanded set of initializations always works.}
+
+\leaf{3 \quad VERIFICATION}{Computer-assisted proof}{How the comparison rules out early stopping}
+\sub{1. Enclose the actual continuous-time iteration}
+All $b_j^2$ are rational from the tap table. The verifier uses integers at scale $10^{44}$ and square-root enclosures. For $a=b\odot u$, let $Z(z)=\sum a_j z^j$. Up to degree 66 the RF constant terms come entirely from equal numbers of positive and negative harmonics. A count imbalance would require at least 197 factors since $97\cdot15<1457$. Thus
+\[
+ F_{66}=\sum_{n=0}^{33}\frac{\norm{Z^n}_2^2}{4^n(n!)^2},
+\]
+where the norm is over polynomial coefficients. With $\norm b_2<6$, the remaining error through two derivatives is bounded by $6^{67}/(65!(1-6/66))<10^{-38}$. Integer correlation powers give the value, gradient and Hessian. A second implementation differentiates the one-sided powers at the endpoints.
+
+\sub{2. Certify the three distinct local maxima}
+Extend the update by normalizing the input. At a unit point, with $G=\nabla F$ and $P_z=I-zz^\top/\norm z_2^2$, its derivative is $P_G\nabla^2F\,P_u/\norm G_2$. Exact positive-definiteness tests bound its norm. A second-derivative allowance extends the bound to a ball of radius $10^{-14}$. The verifier propagates input error at every step and checks that the terminal ball maps strictly inside itself.
+
+\tbl{\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Start & Steps to enclosure & Terminal Lipschitz bound & DC (nW)\\ \midrule
+MRT & 524 & 0.945352 & 105.848968\\
+Leading pair $(0,10)$ & 1,064 & 0.976499 & 105.883508\\
+Alternative pair $(0,6)$ & 696 & 0.963904 & 107.358225\\
+\bottomrule\end{tabular*}}
+Contraction proves convergence. At each limit the tangent Hessian is strictly below the radial multiplier, proving strict local maximality. The separated value intervals imply three distinct maxima. Strict inequalities and distinct gain ranks imply persistence on some open neighborhood. The proof gives no uniform width for that neighborhood.
+
+\sub{3. Check all pairs and the DC conversion}
+For power fraction $s$ on the weaker tone, the balanced average is $I_0(b_i\sqrt{1-s})I_0(b_j\sqrt s)$. Monotonicity selects the two largest gains. On each of 16,384 equal intervals in $s$, bound both factors at their respective larger arguments and reserve the RF tail. Invert the monotone DC equation using integer exponential brackets. Independent direct RF averages at 400,000 shifted and 800,000 unshifted points agree within $10^{-11}$ in $F$.
+
+\src{Reproduction. Run \texttt{example.py} for the proof, then \texttt{diagnostics.py} for the RF checks. The companion notes give the arithmetic details. Proof steps are counts to a chosen enclosure precision, independent of practical solver stopping tolerances.}
+\end{document}

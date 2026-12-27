@@ -1,0 +1,15 @@
+audit_original_1W  fixed_MRT    Q=  2000 shift=0 logF=470.002517826543 range=0.000105574693913 angle_MRT=0 deg
+audit_original_1W  fixed_MRT    Q= 10000 shift=0 logF=468.584753966490 range=0.00685823665764 angle_MRT=0 deg
+audit_original_1W  fixed_MRT    Q=100000 shift=0 logF=468.307897659456 range=0.0091182891376 angle_MRT=0 deg
+audit_original_1W  fixed_MRT    Q=200000 shift=0 logF=468.307085099460 range=0.00912332002747 angle_MRT=0 deg
+audit_original_1W  fixed_MRT    Q=400000 shift=0 logF=468.307085099459 range=0.00912332002747 angle_MRT=0 deg
+audit_original_1W  fixed_MRT    Q=800000 shift=0 logF=468.307085099460 range=0.00912332002747 angle_MRT=0 deg
+audit_original_1W  fixed_MRT    Q= 10000 shift=0.5 logF=468.004776451451 range=0.00849704950924 angle_MRT=0 deg
+audit_original_1W  fixed_MRT    Q=100000 shift=0.5 logF=468.306271878673 range=0.00912835910311 angle_MRT=0 deg
+audit_original_1W  fixed_MRT    Q=400000 shift=0.5 logF=468.307085099460 range=0.00912332002746 angle_MRT=0 deg
+development_10W    scp_endpoint Q=100000 shift=0 logF=2857.360963985238 range=0.00193162066097 angle_MRT=0.0169315152 deg
+development_10W    scp_endpoint Q=200000 shift=0 logF=2856.904637000490 range=0.00197830636403 angle_MRT=0.0145737298 deg
+development_10W    scp_endpoint Q=400000 shift=0 logF=2856.889902430880 range=0.00199746368526 angle_MRT=0.0144238237 deg
+development_10W    scp_endpoint Q=800000 shift=0 logF=2856.889902424541 range=0.00199746372557 angle_MRT=0.0144238236 deg
+development_10W    fixed_MRT    Q=100000 shift=0 logF=2857.360838849338 range=0.00193064994234 angle_MRT=1.28458584e-14 deg
+development_10W    fixed_MRT    Q=100000 shift=0.5 logF=2856.041284411324 range=0.00254766668971 angle_MRT=1.28458584e-14 deg

@@ -1,0 +1,8 @@
+/rerun/
+/report/*.aux
+/report/*.out
+/report/*.log
+/report/*.toc
+__pycache__/
+*.asv
+checkpoint_*.mat

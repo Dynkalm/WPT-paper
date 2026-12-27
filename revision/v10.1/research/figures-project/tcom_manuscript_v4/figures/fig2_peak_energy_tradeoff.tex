@@ -1,0 +1,172 @@
+% Fig. 2: Physical Peak-vs-Energy Trade-off on Profile B (x = 2.0, p_max = -15.303 dBm)
+% 100% exact Python computation (M = 256, verified vs Q = 40,000 direct RF to < 1e-9 nW).
+% IEEE double-column width: 7.16 in = 18.18 cm
+\documentclass[border=0.5pt]{standalone}
+\input{fig_style.tex}
+
+\begin{document}
+\begin{tikzpicture}[>=Stealth, font=\fontsize{8.2}{9.5}\selectfont]
+
+  % Exact 7.16 in = 18.18 cm outer envelope (generous top margin for titles)
+  \path[use as bounding box] (-1.00, -1.72) rectangle (17.18, 5.26);
+
+  % Shared top-row spectrum style
+  \pgfplotsset{
+    spec axis/.style={
+      tcom axis,
+      ybar,
+      bar width=3.8pt,
+      width=4.95cm,
+      height=1.78cm,
+      scale only axis=true,
+      xmin=-0.8, xmax=15.8,
+      ymin=0, ymax=108,
+      xtick={0,5,10,15},
+      ytick={0,50,100},
+      ymajorgrids=true,
+      major grid style={draw=RuleGray!70, line width=0.35pt, densely dotted},
+      xlabel={Tone offset $j$},
+      xlabel style={font=\fontsize{7.8}{9}\selectfont, yshift=1pt},
+      tick label style={font=\fontsize{7.6}{8.8}\selectfont, color=Ink},
+      title style={anchor=south west, at={(0.0, 1.04)}, font=\fontsize{8.3}{9.6}\selectfont, color=Ink},
+    },
+    env axis/.style={
+      tcom axis,
+      width=4.95cm,
+      height=1.92cm,
+      scale only axis=true,
+      xmin=0, xmax=1.6,
+      ymin=0, ymax=158,
+      xtick={0,0.4,0.8,1.2,1.6},
+      xticklabels={$0$,$0.4$,$0.8$,$1.2$,$1.6$},
+      ytick={0,50,100,150},
+      ymajorgrids=true,
+      major grid style={draw=RuleGray!70, line width=0.35pt, densely dotted},
+      xlabel={Time within period ($\mu$s)},
+      xlabel style={font=\fontsize{7.8}{9}\selectfont, yshift=1pt},
+      tick label style={font=\fontsize{7.6}{8.8}\selectfont, color=Ink},
+    }
+  }
+
+  % ==========================================================================
+  % COLUMN (a): STRONGEST SINGLE TONE (e_0)
+  % ==========================================================================
+  \begin{axis}[
+    name=specA,
+    at={(0.05cm, 2.75cm)},
+    spec axis,
+    ylabel={Power (\%)},
+    ylabel style={font=\fontsize{8.0}{9.2}\selectfont, yshift=-2pt},
+    title={(a) Strongest tone ($e_0$)},
+  ]
+    \addplot[draw=Ink, fill=MidGray!75, line width=0.45pt]
+      table[col sep=comma, x=j, y=p_1tone_pct]{data/fig2_spectra.csv};
+    \node[anchor=west, color=MidGray, font=\fontsize{7.3}{8.4}\selectfont]
+      at (axis cs:1.5, 92) {100\% on $j=0$};
+  \end{axis}
+
+  \begin{axis}[
+    name=envA,
+    at={(0.05cm, 0.00cm)},
+    env axis,
+    ylabel={Envelope (mV)},
+    ylabel style={font=\fontsize{8.0}{9.2}\selectfont, yshift=-2pt},
+  ]
+    \addplot[draw=none, fill=MidGray!12]
+      table[col sep=comma, x=t_us, y=env_1tone_mV]{data/fig2_envelopes.csv} \closedcycle;
+    \addplot[color=MidGray, line width=0.95pt]
+      table[col sep=comma, x=t_us, y=env_1tone_mV]{data/fig2_envelopes.csv};
+    \node[anchor=south, color=MidGray, font=\fontsize{7.4}{8.5}\selectfont]
+      at (axis cs:0.8, 60) {constant $54.3\text{ mV}$};
+  \end{axis}
+
+  % Summary card under Column (a)
+  \draw[draw=RuleGray, fill=TintGray!60, rounded corners=1.2pt, line width=0.45pt]
+    (-0.08cm, -1.64cm) rectangle (5.12cm, -0.78cm);
+  \node[anchor=center, color=Ink, font=\fontsize{6.8}{8.4}\selectfont, align=center]
+    at (2.52cm, -1.21cm) {RF: $-15.30\text{ dBm}$ (100\%),\; Peak: $54.3\text{ mV}$\\
+    {\color{MidGray}Modeled DC: $25.64\text{ nW}$}};
+
+  % ==========================================================================
+  % COLUMN (b): MRT-STARTED DISTRIBUTED LOCAL MAX (52.41 nW)
+  % ==========================================================================
+  \begin{axis}[
+    name=specB,
+    at={(5.95cm, 2.75cm)},
+    spec axis,
+    yticklabels={},
+    title={(b) MRT-started (distributed)},
+  ]
+    \addplot[draw=Navy, fill=Navy!82, line width=0.45pt]
+      table[col sep=comma, x=j, y=p_mrt_pct]{data/fig2_spectra.csv};
+    \node[anchor=north, color=Navy, font=\fontsize{7.3}{8.4}\selectfont]
+      at (axis cs:7.5, 96) {power spread over all 16 tones};
+  \end{axis}
+
+  \begin{axis}[
+    name=envB,
+    at={(5.95cm, 0.00cm)},
+    env axis,
+    yticklabels={},
+  ]
+    \addplot[draw=none, fill=Navy!12]
+      table[col sep=comma, x=t_us, y=env_mrt_mV]{data/fig2_envelopes.csv} \closedcycle;
+    \addplot[color=Navy, line width=0.95pt]
+      table[col sep=comma, x=t_us, y=env_mrt_mV]{data/fig2_envelopes.csv};
+    \fill[Navy] (axis cs:0.8, 139.525) circle (1.4pt);
+    \node[anchor=west, color=Navy, font=\fontsize{7.2}{8.2}\selectfont, align=left]
+      at (axis cs:0.93, 125) {$139.5\text{ mV}$\\[-1pt]{\fontsize{6.8}{7.8}\selectfont main peak}};
+  \end{axis}
+
+  % Summary card under Column (b)
+  \draw[draw=Navy!40, fill=Navy!5, rounded corners=1.2pt, line width=0.45pt]
+    (5.82cm, -1.64cm) rectangle (11.02cm, -0.78cm);
+  \node[anchor=center, color=Ink, font=\fontsize{6.8}{8.4}\selectfont, align=center]
+    at (8.42cm, -1.21cm) {RF: {\color{Crimson}$-15.81\text{ dBm}$ (89.1\%)},\; Peak: $139.5\text{ mV}$\\
+    {\color{Navy}Modeled DC: $52.41\text{ nW}$ (inferior max)}};
+
+  % ==========================================================================
+  % COLUMN (c): PAIR-STARTED 4-TONE CONCENTRATED LOCAL MAX (53.06 nW)
+  % ==========================================================================
+  \begin{axis}[
+    name=specC,
+    at={(11.85cm, 2.75cm)},
+    spec axis,
+    yticklabels={},
+    title={(c) Pair-started (4-tone concentrated)},
+  ]
+    \addplot[draw=Teal, fill=Teal!85, line width=0.45pt]
+      table[col sep=comma, x=j, y=p_pair_pct]{data/fig2_spectra.csv};
+    \node[anchor=north, color=Teal, font=\fontsize{7.3}{8.4}\selectfont]
+      at (axis cs:7.5, 96) {concentrated on $\{0, 5, 10, 15\}$};
+  \end{axis}
+
+  \begin{axis}[
+    name=envC,
+    at={(11.85cm, 0.00cm)},
+    env axis,
+    yticklabels={},
+  ]
+    \addplot[draw=none, fill=Teal!13]
+      table[col sep=comma, x=t_us, y=env_pair_mV]{data/fig2_envelopes.csv} \closedcycle;
+    \addplot[color=Teal, line width=0.95pt]
+      table[col sep=comma, x=t_us, y=env_pair_mV]{data/fig2_envelopes.csv};
+    % Mark all five equal 108.133 mV periodic peaks cleanly
+    \fill[Teal] (axis cs:0.16, 108.133) circle (1.35pt);
+    \fill[Teal] (axis cs:0.48, 108.133) circle (1.35pt);
+    \fill[Teal] (axis cs:0.80, 108.133) circle (1.35pt);
+    \fill[Teal] (axis cs:1.12, 108.133) circle (1.35pt);
+    \fill[Teal] (axis cs:1.44, 108.133) circle (1.35pt);
+    \node[anchor=south, color=Teal, font=\fontsize{7.3}{8.4}\selectfont]
+      at (axis cs:0.8, 120) {five $108.1\text{ mV}$ excursions per period};
+  \end{axis}
+
+  % Summary card under Column (c)
+  \draw[draw=Teal!65, fill=Teal!7, rounded corners=1.2pt, line width=0.55pt]
+    (11.72cm, -1.64cm) rectangle (16.92cm, -0.78cm);
+  \node[anchor=center, color=Ink, font=\fontsize{6.8}{8.4}\selectfont, align=center]
+    at (14.32cm, -1.21cm) {RF: $-15.30\text{ dBm}$ (100\%),\; Peak: $108.1\text{ mV}$\\
+    {\color{Teal}Modeled DC: $53.06\text{ nW}$ (higher max)}};
+
+\end{tikzpicture}
+\end{document}

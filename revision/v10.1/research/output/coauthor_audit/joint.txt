@@ -1,0 +1,6 @@
+uniform_cells.csv 608 cells for 68 shapes
+max curvature ratio 0.9993599954186559
+simulated 48 H15 5.828125 -6.013066451217726
+archived 14 A01 6.515625 -5.044521987916327
+constructed 6 E 8.15625 -3.0938330273462347
+Verified every interval using the full degree-196 evaluator. Max ratio 0.9993599954201315

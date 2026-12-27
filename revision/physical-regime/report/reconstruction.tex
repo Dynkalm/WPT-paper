@@ -1,0 +1,212 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,xcolor,graphicx,fancyhdr,hyperref}
+\definecolor{navy}{HTML}{12334B}
+\definecolor{teal}{HTML}{006C73}
+\definecolor{rust}{HTML}{A0431D}
+\definecolor{wash}{HTML}{EAF4F3}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,
+pdftitle={From High-Drive Asymptotics to Physical Operating Regimes: A Reconstruction Plan for Rectenna-Aware Multisine WPT}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{teal}WPT RESEARCH \quad / \quad R4.1}
+\fancyhead[R]{\small\sffamily\color{navy}Physical operating regimes}
+\fancyfoot[L]{\footnotesize\sffamily\color{navy}TCOM-TPS-26-3198 \quad / \quad Reconstruction study \quad / \quad 14 December 2026}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.16}
+\renewcommand{\headrulewidth}{.4pt}
+\newcommand{\lead}[1]{\par\medskip{\large\bfseries\sffamily\color{teal}#1}\par}
+\newcommand{\callout}[1]{\par\medskip\noindent\begingroup\setlength{\fboxsep}{9pt}\colorbox{wash}{\parbox{\dimexpr\linewidth-18pt}{\color{navy}#1}}\endgroup\par}
+\newcommand{\avg}[1]{\left\langle #1\right\rangle}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\R}{\mathbb R}
+\newcommand{\mrt}{\mathrm{MRT}}
+\newcommand{\rf}{\mathrm{RF,in}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\repo}[2]{\href{https://github.com/Dynkalm/WPT-paper/blob/codex/r4-1-physical-regime/revision/physical-regime/#1}{#2}}
+\raggedbottom
+\makeatletter
+\let\inputrows\@@input
+\makeatother
+\begin{document}
+\renewcommand{\baselinestretch}{1.09}\normalsize
+{\color{teal}\sffamily\bfseries RESEARCH NOTE \quad / \quad THEORY AND PILOT EVIDENCE}
+
+{\fontsize{23}{27}\selectfont\bfseries\sffamily\color{navy}
+From High-Drive Asymptotics to Physical Operating Regimes: A Reconstruction Plan for Rectenna-Aware Multisine WPT\par}
+\medskip
+{\large\itshape What can be claimed when the power at the rectenna changes?}
+
+\callout{\textbf{Recommendation.} Keep the submitted conditional uniqueness theorem as a high-drive result. Lead the revision with a power-dependent local stability test and a physical counterexample. Evaluate maximum-ratio transmission (MRT) separately as a waveform and as an initializer.}
+
+\lead{What survives the change of scale}
+The matched-input model, the monotone ideal DC mapping and the conditional high-drive proof remain useful. The archived normalized workbook passes the sampled certificate on 36 of 36 rows. The same test passes on zero of 498 physical design points. At these drives even the \emph{continuous} $0.95S$ superlevel is empty. Finer sampling alone cannot repair that threshold.
+
+\lead{What changes the interpretation}
+A strict local maximum can be inferior. At a $-15$ dBm ceiling on workbook shape W13, the strongest tone is locally stable while MRT already scores higher. Three optimizers started from MRT improve further. A different sufficient bound identifies eight strongly concentrated cases where the strongest tone is globally optimal under the model.
+
+In the prespecified pilot, MRT starts matched the best validated value in all 228 solver--case pairs. Uniform starts did too. At the lowest ceiling, however, several best solutions are sparse and far from MRT. A warm start can succeed where its unoptimized waveform loses appreciable objective value.
+
+\lead{How to use this report}
+Sections 1--4 reconstruct the physical scale, assess the theorem and derive the new tests. Sections 5--7 describe verification, results and matched comparisons. Section 8 maps the submitted equations and exhibits to replacement evidence. Section 9 sets the next decision points. The \repo{README.md}{collaborator guide} connects the report to the frozen inputs, row keys and executable checks.
+
+{\small\color{rust}\textbf{Scope.} This is a model-based pilot. Workbook calibration, phase alignment, physical DC output and full-campaign prevalence remain open. The live record is \href{https://github.com/Dynkalm/WPT-paper/issues/2}{Issue 2}.}
+
+\clearpage
+\section{The link budget comes before optimization}
+Use $k_n=1456+n$ for $n=1,\ldots,16$ and $f_n=k_n\Delta f$, with $\Delta f=625$ kHz. The tones span 910.625--920 MHz and share a $1.6\,\mu$s period. Let $\tau=2\pi\Delta f\,t$ and let brackets denote the uniform period average. The nonnegative $h_n$ include any link scaling. Transmit amplitudes are $s=\sqrt{P_T}u$ in $\sqrt{\rm W}$, $u\ge0$, $\norm{u}_2\le1$.
+
+\lead{Three quantities that must travel with every result}
+With $R_s=50\,\Omega$, $\eta=1.05$, $V_T=25.86$ mV, set $v_0=\eta V_T=27.153$ mV and $\alpha=\sqrt{2R_s}/v_0$. Ideal phase cancellation aligns all tones at $\tau=0$. Orthogonality gives
+\begin{align*}
+ v(\tau)&=\sqrt{2R_s P_T}\sum_n h_nu_n\cos(k_n\tau),\\
+ P_{\rf}&=\avg{v^2}/R_s=P_T\sum_n h_n^2u_n^2,\qquad
+ V_{\rm in,pk}=\sqrt{2R_sP_T}\,h^\top u,\\
+ b_n&=\alpha\sqrt{P_T}h_n,\qquad A=b^\top u=V_{\rm in,pk}/v_0,\qquad S=\norm b_2.
+\end{align*}
+The factor $1/2$ in the mean square cancels the two in the voltage conversion. $A$ is the achieved exponent, $S$ the maximum attainable exponent. MRT, $u=b/S$, attains $S$. The strongest tone attains the maximum average RF power $p_{\max}=P_T\max_n h_n^2$.
+
+\lead{One model, two link experiments}
+At ceiling $d$ dBm set $p=10^{(d-30)/10}$ W and $h=c h^{\rm raw}$ with $c=\sqrt{p/P_T}/\max h^{\rm raw}$. Use $P_T=1$ W as a normalization convention. Freeze $c$ before all starts. This isolates shape. In the fixed-transmit design $c=1$ and $P_T$ takes 5, 20, 80 and 200 mW. Actual received power varies by waveform in both designs.
+
+Cauchy--Schwarz gives $V_{\rm in,pk}\le\sqrt{2R_s\,16P_{\rf}}\le\sqrt{1600p_{\max}}$. At $-3$ dBm the bound is $0.896$ V. At 0 dBm it is $1.265$ V. Thus $S\le46.585$ at the largest controlled ceiling. A 1 V split is a reporting convention, independent of breakdown or device ratings.
+
+\lead{Where the DC figures come from}
+Write $X=v/v_0$, $F=\avg{e^X}$ and $L=\log F$. In the paper's ideal low-ripple model the nonnegative root $v_d$ satisfies
+\[
+ v_d/v_0+\log(1+v_d/(R_L I_s))=L,\qquad P_{\rm dc}=v_d^2/R_L .
+\]
+The left side increases strictly. We use $R_L=1.6$ k$\Omega$ and $I_s=5\,\mu$A. Model DC depends on the load and diode assumptions. RF power, $F$ and DC power have different units and different relative losses.
+
+\clearpage
+\section{Where the submitted theorem applies}
+\lead{Reconstructing the original scale}
+The \href{https://github.com/Dynkalm/WPT-paper/blob/codex/r4-1-physical-regime/revision/physical-parameter-audit.md}{physical audit} holds 2,484 waveform allocations fixed. Row normalization raises the median modeled peak from 1.186 to 24.84 V at 1 W transmit power. The median power increase is 26.27 dB. Feasible Step 2 returns have a median peak of 11.50 V. The 10 W correction replay reaches a median 72.73 V. These are high-drive numerical regimes.
+
+\lead{Recomputing every condition of Eq. (32)}
+For a uniform RF grid containing the aligned peak, define $v=b/S$, $D_q=1-\cos(k\tau_q)$ componentwise, $z_q=b\odot D_q$, $a_q=v^\top z_q$ and $r_q=\norm{z_q-a_qv}$. In the cap $v^\top u\ge\theta$ bound each softmax weight by
+\[
+ m_q=[\theta a_q-\sqrt{1-\theta^2}\,r_q]_+,\quad
+ w_q^+=\min\{1,e^{-m_q}/\textstyle\sum_\ell e^{-\norm{z_\ell}}\}.
+\]
+Let $\ell_n=1-\sum_q D_{nq}w_q^+$ and $\bar u_n=\theta v_n+\sqrt{(1-\theta^2)(1-v_n^2)}$ for $v_n<\theta$, and 1 otherwise. The three gates are
+\[
+ S\ge\frac{\log Q}{1-\theta},\qquad \min_n\ell_n>0,\qquad
+ \chi=\sum_n\frac{b_n\bar u_n}{\ell_n}\sum_q D_{nq}^2w_q^+<1 .
+\]
+The aligned MRT sample ensures $L_Q\ge S-\log Q$ at MRT. Positivity rules out inactive tones at qualifying optima. The curvature test controls the positive covariance contribution against the negative diagonal term after the power-variable transformation. Keep the theorem's domain and hypotheses when citing uniqueness. A failed gate is inconclusive.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Cohort at $\theta=.95$ & $Q$ & $S$ range & min $\ell$ & max $\chi$ & Pass\\\midrule
+\inputrows generated/history.tex
+\bottomrule\end{tabular}
+\end{center}
+{\small Step 1 and both correction recipes are seeded reconstructions. The adversarial and normalized matrices are archived. Stored rows assume linear amplitude gain at 1 W. The two Step 1 grid choices use the same rows. The correction recipes agree at displayed precision.}
+
+\callout{At $Q=400{,}000$ the original drive requirement is $S\ge257.98$. Of 498 physical rows, 207 pass positivity and just one passes the curvature gate. No row passes all three. The workbook result changes when normalization changes the link.}
+
+\clearpage
+\subsection{A continuous-time obstruction}
+For $A>0$, set $w_n=b_nu_n/A$. These nonnegative weights sum to one. Convexity of the exponential gives, pointwise,
+\[
+ e^{X(\tau)}\le \sum_n w_n e^{A\cos(k_n\tau)} .
+\]
+Each carrier completes an integer number of cycles. Its average is $I_0(A)$, using the \href{https://dlmf.nist.gov/10.32}{NIST integral representations, Eqs. 10.32.1 and 10.32.3}. Thus
+\[
+ L(u)\le\log I_0(A)\le\log I_0(S).
+\]
+The $A=0$ case is immediate. The function $g(x)=\log I_0(x)$ is convex, since $g''$ is a variance under exponential tilting. With $g(0)=0$, $g(x)/x$ is increasing for $x>0$. A useful analytic check avoids relying on the last decimal of a numerical Bessel value.
+
+On $[0,\pi]$, $\sin(t/2)\ge t/\pi$ by concavity. Hence $\cos t\le1-2t^2/\pi^2$. Integrating the resulting Gaussian on the half-line gives
+\[
+ I_0(x)\le e^x\sqrt{\frac{\pi}{8x}},\qquad
+ \frac{g(46.59)}{46.59}\le 1+\frac{\log(\pi/(8\cdot46.59))}{2\cdot46.59}
+ <0.94875.
+\]
+Direct evaluation gives 0.939109. Therefore $L(u)<0.95S$ for \emph{every} feasible waveform and $0<S\le46.59$. The revised paper should state the strict positive-drive qualifier. At $S=0$ the entire objective is constant.
+
+\lead{Can an attainable threshold rescue the proof?}
+A discrete RF average can alias. For example a carrier sampled only at aligned peaks has average $e^A$, larger than $I_0(A)$. The continuous bound by itself makes no arbitrary-grid assertion. We independently evaluate the actual sampled criterion on each grid.
+
+Replace the sufficient drive gate by the attained lower bound $\theta_{\rm inc}S=\max\{L_Q(v),L_Q(e_i)\}$ for a strongest index $i$. Every global maximizer is above that value, hence in the corresponding cap because $L_Q(u)\le b^\top u$. Recompute the other gates on the enlarged cap. Among 498 rows, only one has a positive lower bound and none passes both. On the flat 0 dBm row $\chi$ rises from about 0.872 to 13.46. Attainment trades away curvature control.
+
+\callout{The original proof has a well-defined high-drive role. Two separate obstacles prevent its direct reuse here. The continuous target is unattainable, and broadening the cap destroys the current sufficient bounds. Neither observation alone establishes multiple maxima.}
+
+\clearpage
+\section{A stability threshold for each channel shape}
+With this narrow harmonic band there is no cubic resonance. Expanding at weak drive uniformly over the feasible ball yields
+\[
+ L=\tfrac14\sum_n b_n^2u_n^2+O(S^4)
+   =\tfrac{\alpha^2}{4}\sum_n h_n^2s_n^2+O(S^4).
+\]
+A unique strongest tone maximizes the leading term. At the opposite extreme, hold shape fixed and let $S$ grow. The compact-period Laplace limit gives $L/S\to v^\top u$. Indeed $X/S$ is uniformly Lipschitz in time, so a fixed neighborhood of zero lies within any prescribed error of the peak uniformly in $u$. Integrating there and taking logs proves uniform convergence. The unique limiting peak direction is MRT. Neither limit fixes the transition at finite drive.
+
+\lead{Exact local test at the strongest tone}
+Let $i$ be a strongest index, $x=b_i>0$, $u=e_i$. Tilt the period average by $e^{x\cos(k_i\tau)}/I_0(x)$. The log gradient equals the tilted cosine mean times $b$, and the Hessian is the tilted covariance multiplied on both sides by $\diag(b)$. Only harmonics of $k_i$ occur in the tilt. Unused gradients vanish. The normal gradient is $\lambda=x I_1(x)/I_0(x)>0$.
+
+For $j,\ell\ne i$, each diagonal cosine square contributes $1/2$. The difference frequency of two distinct unused tones cannot be a nonzero multiple of $k_i$. The sum can equal $2k_i$ exactly when $j+\ell=2i$. Product-to-sum then gives the unused block
+\[
+ M_{jj}=\frac{b_j^2}{2},\qquad M_{j\ell}=
+ \frac{b_jb_\ell}{2}\frac{I_2(x)}{I_0(x)}\,\mathbf1_{\{j+\ell=2i\}}\quad(j\ne\ell).
+\]
+For a nonnegative unit vector $d$ supported off $i$, take $u(t)=\sqrt{1-t^2}e_i+td$. The second derivative at zero is $d^\top(M-\lambda I)d$. The largest unconstrained eigenvalue $\rho$ of $M$ is attainable with $d\ge0$ since replacing components by absolute values cannot lower the quadratic form.
+
+\begin{itemize}
+\item $\lambda>\rho$ implies a strict local maximum on the sphere and ball. The inward derivative is strictly negative, and nearby nonzero points improve under radial expansion by convexity of the log moment along a ray.
+\item $\lambda<\rho$ gives a feasible direction of improvement even though the first-order residual vanishes. Equality needs higher-order analysis.
+\end{itemize}
+The reflection term matters for central leaders. Omitting it tests isolated directions and can miss a two-tone escape.
+
+\clearpage
+\subsection{Exactly one loss of local stability}
+For a unique strongest tone write $r_j=b_j/x$ and $f(x)=I_1(x)/(x I_0(x))$. The \href{https://dlmf.nist.gov/10.29}{Bessel recurrence} gives $I_2/I_0=1-2f$. Dividing by $x^2$ reduces the test to positive definiteness of $f I-M/x^2$. Reflection partitions the unused tones into singletons and disjoint pairs.
+
+A singleton with $a=r_j^2$ requires $f>a/2$. For a pair with $a=r_j^2$, $c=r_\ell^2$, four times its determinant equals
+\[
+ (2f-a)(2f-c)-ac(1-2f)^2=2f\{2f(1-ac)-a-c+2ac\}.
+\]
+Because $a,c<1$, the pair threshold dominates both individual diagonal tests. Thus with empty pair sets omitted define
+\[
+ T_h=\max\left\{\max_{j\ne i}\frac{r_j^2}{2},\
+ \max_{\substack{j<\ell,\ j+\ell=2i\\ j,\ell\ne i}}
+ \frac{a+c-2ac}{2(1-ac)}\right\}.
+\]
+Strict stability holds for $f>T_h$ and an improving direction exists for $f<T_h$. The \href{https://dlmf.nist.gov/10.25}{positive series for $I_\nu$} expresses $f$ as the mean of $1/(2m+2)$ with weights proportional to $(x/2)^{2m}/(m!)^2$. Differentiation in $\log x$ gives twice its covariance with $m$, strictly negative. Also $f(0^+)=1/2$ and $0<f(x)<1/x$. For at least one nonzero residual tone, $0<T_h<1/2$, so there is exactly one positive crossing. A tied strongest tone is unstable at every $x>0$ by its competitor's diagonal alone. A sole nonzero channel remains optimal.
+
+\lead{Reading a physical threshold}
+Solve $f(x_*)=T_h$ by bisection on $(0,1/T_h)$ and convert $p_*=(x_*/\alpha)^2$ W. Examples in dBm are A17 $-15.11$, W07 $-17.28$, W29 $-17.33$ and W13 $-14.80$. Of 59 shapes, 58 have a unique leader. The scalar prediction agrees with all 498 eigenvalue labels. Each of 996 direct RF sphere perturbations at $10^{-3}$ and $10^{-4}$ agrees in sign with the quadratic prediction.
+
+\callout{\textbf{W13 at a $-15$ dBm ceiling.} The local margin is $1.468549-1.449888=0.018661>0$, yet $L(e_1)=0.873948< L(\mrt)=0.955464$. This proves a strict nonglobal local maximum for the modeled shape. All three methods from MRT reach $0.969714$. The exact vertex and the nearby start return to its lower neighborhood. These nine post-screening solves are separate from the pilot.}
+
+\clearpage
+\section{A sufficient global test for the strongest tone}
+A strict local maximum need not win. Compare $F$ itself at a unique strongest index $i$ with every feasible vector having $t=u_i<1$. Write $x=b_i$, $B=\norm{b_{-i}}_2$, $X=xt\cos(k_i\tau)+Y$, and $Y=\sum_{j\ne i}b_ju_j\cos(k_j\tau)$. Then $|Y|\le B\sqrt{1-t^2}$, and orthogonality gives $\avg{e^{xt\cos(k_i\tau)}Y}=0$.
+
+Define $C(z)=(e^z-1-z)/z^2$, $C(0)=1/2$. Its integral form $\int_0^1(1-s)e^{sz}\,ds$ increases in $z$. For $|y|\le z$, $e^y\le1+y+C(z)y^2$. Let $A(t)=I_0(xt) M(t)$, where $M(t)$ uses the unused gains from Section 3 with tilt parameter $xt$ in the Bessel ratio. The weighted second moment equals $u_{-i}^\top A(t)u_{-i}$. Consequently
+\[
+ F(u)\le I_0(xt)+(1-t^2)C(B\sqrt{1-t^2})\,\lambda_{\max}(A(t)).
+\]
+It suffices to bound the second factor below the lost leading-tone value per unit residual power,
+\[
+ D(t)=\frac{I_0(x)-I_0(xt)}{1-t^2}
+ =\sum_{m\ge1}\frac{(x/2)^{2m}}{(m!)^2}\sum_{j=0}^{m-1}t^{2j}.
+\]
+$D$ increases from $I_0(x)-1$ to $xI_1(x)/2$. The nonnegative matrix $A(t)$ increases entrywise by the positive series for $I_0,I_2$, so its largest eigenvalue increases weakly. These facts yield two sufficient tests.
+
+\lead{One bound or 256 intervals}
+The closed test is $C(B)\lambda_{\max}(A(1))<D(0)$. On each covering interval $[a,c]\subset[0,1]$, the sharper test is
+\[
+ C(B\sqrt{1-a^2})\,\lambda_{\max}(A(c))<D(a).
+\]
+If all intervals pass, every $t<1$ loses strictly. Feasibility at $t=1$ leaves only $e_i$. This is a whole-interval argument. The code compares ratios to $1-10^{-10}$ in double precision. Formal machine certification would require outward rounding.
+
+\lead{Coverage is the limiting factor}
+The closed bound certifies all six dominant controls. The interval version adds W01 and W18 at $-20$ dBm, with worst ratios about 0.810 and 0.936. It covers 8 of 498 cases versus 61 locally stable vertices. Reflection blocks cost linear work per cell after indexing. Median additional times were about 6 and 192 $\mu$s, respectively. Independent mixed and sparse challenges found no violation. Retain the result as a narrow sufficient condition pending external proof review.
+
+\input{pilot}
+\renewcommand{\baselinestretch}{1.06}\normalsize
+\input{migration}
+\input{handoff}
+\end{document}

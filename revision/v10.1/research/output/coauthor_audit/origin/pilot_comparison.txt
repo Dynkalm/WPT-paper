@@ -1,0 +1,25 @@
+cases 498 498 differences by field {}
+historical 1164 1164 differences by field {}
+theory 498 498 differences by field {'closedSec': 497, 'intervalSec': 498}
+witness 9 9 differences by field {'seconds': 9}
+probes 996 996 differences by field {}
+rf_reference 2355 2355 differences by field {}
+transitions 59 59 differences by field {}
+endpoints 2346 2346
+L max change 0.0 above 1e-9 0
+rf_W max change 0.0 above 1e-9 0
+dc_W max change 0.0 above 1e-9 0
+peak_V max change 0.0 above 1e-9 0
+pg max change 0.0 above 1e-9 0
+kkt max change 0.0 above 1e-9 0
+stationary max change 0.0 above 1e-9 0
+matched max change 0.0 above 1e-9 0
+class max change 0.0 above 1e-9 0
+iterations max change 0.0 above 1e-9 0
+flag max change 0.0 above 1e-9 0
+primary 1824 passed 1818
+zero stationary [('116', 'two', 'SQP'), ('175', 'perturbed', 'SQP')]
+('MRT', 'uniform', 'random1', 'random2') 912 Counter({('1', '1'): 912})
+('strongest',) 228 Counter({('2', '0'): 198, ('1', '1'): 30})
+leader behavior Counter({('improve', '0'): 198, ('strict', '1'): 30})
+KKT-check count for MRT under 1e-6 149

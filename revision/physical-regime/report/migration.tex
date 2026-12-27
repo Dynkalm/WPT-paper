@@ -1,0 +1,201 @@
+% All cross-references refer to the submitted paper, not this report.
+\clearpage
+\section{How to revise the submitted paper}
+\begingroup
+\small
+All numbers on these four pages refer to the \textbf{submitted} twelve-page paper.
+This is a guide for the next manuscript pass. The pilot tests the proposed
+methods on a subset of the original problems.
+
+\medskip
+\noindent\textbf{Title, abstract and Section I (pp.\ 1--2).}
+Lead with the dependence on received power and channel shape. State the
+single-user, phase-aligned scope. Attribute MRT and SCP to the prior work in
+reference [4]. Present the contribution as identifying where guarantees
+hold, where a boundary point can improve and where evidence is numerical.
+Replace blanket claims of one dominant class and accelerated convergence
+with cohort sizes, power definitions and matched-quality outcomes. Explicitly
+identify simulated DC and the source of the channel magnitudes.
+
+\medskip
+\noindent\textbf{Sections II.A--C (pp.\ 2--4).}
+Write the physical model before the numerical normalization. Use $I_s$ for
+reverse saturation current to distinguish it from the Bessel function $I_0$.
+
+\medskip
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}p{18mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Equation & Revision and reason\\
+\midrule
+(1) & Separate complex transmission, its magnitude and the assumed link scale. Give both reference planes if confirmed.\\
+(2) & Express the superposition as a time signal. Distinct carriers cannot be collapsed into one time-independent phasor.\\
+(3) & Make perfect phase cancellation an assumption. Retain a residual phase term for the sensitivity study.\\
+(4) & Convert $y(t)$ to input volts via $\sqrt{2R_s}$. Derive average RF power by orthogonality and the aligned peak at $t=0$.\\
+(5) & Specify $s_n$ in $\sqrt{\mathrm W}$, $u_n$ dimensionless and $s_n=\sqrt{P_T}u_n$. Label the budget in watts.\\
+(6) & Identify the ideal diode and separate its voltage from the antenna input.\\
+(7) & Show the low-ripple period average, monotonicity at fixed load and the numerical inversion for predicted $v_{\rm out}^2/R_L$.\\
+(8) & Expose $\alpha=\sqrt{2R_s}/(\eta V_T)$ and the continuous-time target.\\
+(9) & Label $Q$ as RF samples per period. State the time origin and distinguish the envelope grid from this sum.\\
+(10) & Replace the amplitude budget by $u\geq0,\ \|u\|_2\leq1$. Keep per-amplifier limits as a separate constrained problem.\\
+\midrule
+(11) & Retain the shifted log mean. Test equality of objective ordering.\\
+(12) & Apply the chain rule, $\partial L/\partial u_n=b_n\phi_n$.\\
+(13) & Keep the common normalized weights and check their sum.\\
+(14)--(16) & In (14) use the unit ball, in (15) check the sign of the lower-bound multiplier and in (16) retain $+\mu^\top u$.\\
+(17)--(19) & Differentiate in $u$ in (17), impose stationarity in (18) and restrict (19) to positive components. Check all inactive inequalities.\\
+(20) & Retain both exponentials as submitted. Use $2\lambda u_n=b_n\phi_n$ with the multiplier for $\|u\|_2^2-1$.\\
+(21) & State the positive multiplier assumption. Proportionality on the support alone supplies no full-support guarantee.\\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\clearpage
+\subsection{Proof, algorithms and class labels}
+\begingroup
+\small
+\noindent\textbf{Section II.D (pp.\ 5--6).}
+Preserve the sampled theorem with its hypotheses. Move the statement about
+all channels to a table of outcomes indexed by gain scale, grid and power.
+Add the continuous bound, the local test and the candidate strongest-tone
+certificates in distinct subsections with separate conclusions.
+
+\medskip
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}p{18mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Equation & Changes needed to carry the argument into normalized coordinates\\
+\midrule
+(22) & Label $L_Q(u)$ explicitly. Check positive gains and an aligned sample before invoking Theorem 1.\\
+(23) & Rename the original channel direction $v=h/\|h\|_2$, reserving $u$ for the decision variable. Use $S=\|b\|_2$.\\
+(24) & Set $p_n=u_n^2$, $\sum p_n\leq1$ and $v^\top\sqrt p\geq\vartheta$. The cap contains the superlevel set and can be larger.\\
+(25) & Keep $S-\log Q$ for an aligned RF grid. A feasible incumbent can supply another lower bound on the same objective.\\
+(26)--(28) & In (26) use $z_q=b\odot(1-c_q)$. In (27) project along $v$ with radius one. In (28) sum the denominator on that same grid.\\
+(29) & Distinguish $\underline{\phi}_n$ from the actual correction. Publish the minimum across tones, including failed cases.\\
+(30) & Compute the cap bound $\bar u_n$ using $v_n$ with radius one.\\
+(31) & Substitute $b_n\bar u_n$ for $\alpha h_n\bar s_n$. Leave $\chi$ undefined if any correction lower bound is nonpositive.\\
+(32) & Report each condition separately. For an incumbent threshold, replace the first argument explicitly and retest both curvature conditions.\\
+(33) & Use $\mathrm{diag}(b)$ on both sides of the weighted covariance.\\
+(34) & Differentiate $J(p)=L_Q(\sqrt p)$ on the positive coordinates.\\
+(35) & Derive the weight ratio using $u^\top z_q$ and the same $Q$.\\
+(36) & Preserve the outer product $d_qd_q^\top$ already printed on p.\ 5.\\
+(37) & Use $b_n\underline{\phi}_n/\bar u_n$ on the diagonal. Check strict positivity.\\
+(38) & Retain the trace bound, justify boundary faces on their nonzero coordinates, then exclude zeros by a feasible perturbation.\\
+\midrule
+(39)--(41) & Shift exponentials in (39), normalize the weighted gradient in (40) and use its positive part in (41). Handle a zero update explicitly.\\
+(42), (43) & Keep the uniform $1/\sqrt{N}$ and MRT $v$ starts. Add the strongest tone, a perturbed version and simple controls.\\
+(44) & Compare to a fixed representative $r$ with $|L-L_r|/\max(|L_r|,10^{-12})\leq10^{-4}$ and $\|u-u_r\|_2\leq10^{-2}$. Preserve solver-specific labels alongside the pilot's pooled case labels. Vary both tolerances.\\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\noindent\textbf{Sections II.E--F (pp.\ 6--7).}
+Separate solver termination, first-order accuracy and objective quality.
+A class reached from an MRT start may differ from the raw MRT direction.
+Test whether that class is competitive before using it as the reference for
+a speed comparison.
+\endgroup
+
+\clearpage
+\subsection{Evidence required for each figure and table}
+\begingroup
+\small
+\noindent\textbf{Sections III.A--D and IV.A--B (pp.\ 7--9).}
+For (45), keep the $[0.001,0.5]$ Latin hypercube as a source of shapes.
+Report the distinct $[0.001,1]$ correction cohort separately. For (46), compute
+$\phi_n$ on the same objective as the endpoint. For (47), distinguish the
+printed full-vector cosine from the code's active-only cosine.
+
+For an exact nonzero KKT point with positive multiplier and support $A$,
+write $\gamma_{\phi,A}=\cos(h_A,h_A\odot\phi_A)$. Restricting the numerator
+of $\cos(u,h)$ to $A$ and applying (21) gives
+\[
+ \cos(u,h)=\frac{\|h_A\|_2}{\|h\|_2}\gamma_{\phi,A}
+ \ \geq\ \frac{\|h_A\|_2}{\|h\|_2}
+ \frac{2\sqrt{mM}}{m+M},\qquad 0<m\leq\phi_n\leq M\quad(n\in A).
+\]
+The last factor is the classical positive-operator angle bound
+(\href{https://doi.org/10.1090/S0002-9904-1968-11974-3}{Gustafson, 1968}).
+Average $\phi_n^2\leq(m+M)\phi_n-mM$ with weights
+$h_n^2/\|h_A\|_2^2$ and minimize the resulting cosine bound over the
+weighted mean. A singleton can have zero correction spread and still be far
+from full MRT. For thresholded supports, measure the angle directly.
+
+\medskip
+\renewcommand{\arraystretch}{1.07}
+\begin{tabularx}{\linewidth}{@{}p{24mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Exhibit & Replacement evidence and interpretation\\
+\midrule
+Fig.\ 1 & Put scale and regime tests before optimization. Show enumeration, validation, transfer and timing in that order.\\
+Fig.\ 2 & Mark the assumed matched input, reference planes, tone mapping and the modeled rectifier.\\
+Fig.\ 3 & Use common grids. Split all returns from validated returns. Investigate channel 25 before explaining the 0.72933 cosine.\\
+Fig.\ 4 & Plot the 58 omitted and 28 retained historical classes. Give new alternatives a separate panel. Mark residuals and transfers.\\
+Fig.\ 5 & Mask inactive tones. Pair the heat map with MRT angle, retained channel energy and singleton frequency versus power.\\
+Fig.\ 6 & Reconcile photos with feed records, VNA switching, inactive ports, distances and the $6\times6$ receiver grid.\\
+Fig.\ 7 & Plot per-position gaps and angle errors. Identify rows 7, 19 and 29. Add strongest-to-second gain ratio beside dynamic range.\\
+\midrule
+Tables I, II & Replace I's custom QP loop with actual SQP options. In II give native status, budgets, feasibility, normalized PG and KKT checks.\\
+Table III & Count runs and distinct classes separately. Include all feasible classes before labeling reachability or gaps.\\
+Table IV & Show each transfer direction, reference match, residual and quality. Vary the historical relative-gap cutoff of $10^{-3}$.\\
+Table V & Keep the verified worst CV $6.57\times10^{-4}$ as historical context. Split the new 500-channel statistics by support.\\
+Table VI & Pair all three solvers by case and start. Show failures, calls, elapsed time and comparable-quality pair counts.\\
+Table VII & Retain the 0.99 cosine test alongside accuracy and loss for both workbook sweeps. Give per-position denominators.\\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\noindent\textbf{Sections V.A--C and VI (pp.\ 9--12).}
+Identify which quantities came from the VNA and which were computed. Limit
+the conclusion to validated regimes. Reconcile the abstract, roadmap and
+response letter against the final PDF.
+\endgroup
+
+\clearpage
+\subsection{Code migration and full-study accounting}
+\begingroup
+\small
+The archive stays immutable. The table maps its workflows to follow-up
+work after the pilot. See \texttt{MIGRATION.md} for source filenames,
+start indices, join keys and checks for collaborators.
+
+\medskip
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}p{34mm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+Original workflow & Next experiment and the question it answers\\
+\midrule
+Step 1, Test 1 and Step 1.5 plot & Regenerate the 36 seed-1 shapes. Share 20 saved directions across levels and solvers. Replace embedded summary arrays with endpoint-derived concentration and failure counts.\\
+Step 1, Tests 2--3 & Separate perturbation timing near a reference from a deployable start. Recompute the predictor from the initial objective. The old scatter uses the final SCP objective.\\
+Step 2 & Freeze all 167 starts on each of 20 archived shapes. Store true support, duplicates and family labels. Compute one additional MRT reference per solver and case.\\
+Step 3, both versions & Join raw class IDs to saved vectors. Replay all 86 historical nonsparse SQP alternatives at $Q=2{,}000$, $P_T=1$ W. Transfer every new nonsparse class, including near ties, to both other solvers on its own problem.\\
+Step 3.5 & Keep the old 14-case diagnostic for provenance. Recompute feasibility, PG and KKT for every source and destination.\\
+Prefactor and $\phi$ analyses & Preserve the two seed-1, 500-row generation recipes. Recheck the prefactor at high drive and report support, correction spread, angular error and certificate coverage by level.\\
+Grid and theory bundles & Use the grid scripts for RF refinement, including reoptimization. Test the two independent 32-row approximation studies separately. Check the angle bound on the exact support.\\
+Table VI benchmark & Recover the paired 20-channel inputs or label a new cohort. Compare MRT, uniform, strongest and random starts with randomized timing order and common accuracy gates.\\
+Antenna Experiments 1 and 5 & Reuse the 23 starts at each of 36 positions. Vary the RF ceiling and then use common transmit powers. Analyze per-position sensitivity to shape and absolute gain.\\
+\bottomrule
+\end{tabularx}
+
+\medskip
+\noindent\textbf{What counts as an adversarial start?}
+The 167 slots comprise 16 basis vectors, one inverse-gain direction, five
+perturbations, one below-median mask, 40 two-tone splits, four weakest-$K$
+splits, 50 Sobol samples, 20 gradient-based shifts and 30 perturbed random
+starts. The archived \emph{antipodal} direction uses the mask. The nominal
+gradient opposition \emph{adds} a component orthogonal to MRT. Record
+these constructions and any repeated vectors. Classify actual sparsity
+separately from the original labels.
+
+\medskip
+\noindent\textbf{Cost boundary.}
+Six controlled levels and three solvers imply
+\[
+ 6\cdot3\bigl(36\cdot20+20\cdot167+36\cdot23\bigr)
+ =12{,}960+60{,}120+14{,}904=87{,}984
+\]
+primary solves. Add $6\cdot3\cdot20=360$ adversarial MRT references and
+$4\cdot3\cdot36\cdot23=9{,}936$ fixed-transmit solves. Cost the correction
+studies, repeat timings, refinement and transfers separately. The 86 historical
+classes alone require 172 destination solves for one representative each.
+\endgroup

@@ -1,0 +1,76 @@
+\section{Numerical Evaluation}\label{sec:evidence}
+\begin{figure*}[!t]
+\figsrc{misses}
+\caption{Different decisions fail at different powers. Each row denotes one of the 23 simulated links with at least one marked event. Circles show observed losses above 1\% from an MRT-started solve. Filled circles also have a continuation certificate after 16 steps. Squares identify a locally attractive strongest tone with a proved loss above 1\%. The dashed line marks $-15$~dBm, the interior sample of the coarse grid. Link numbers alternate between the two sides. Blank locations carry no guarantee.}\label{fig:misses}
+\end{figure*}
+\subsection{When solvers agree}
+We first study physically scaled channels over six RF ceilings of $-20,-15,-10,-5,-3$ and 0~dBm. Ten shapes comprise three synthetic channels, four measured profiles and flat, near-tied and dominant controls. The same four measured profiles are also evaluated at fixed nominal transmit powers of 5, 20, 80 and 200~mW using the stored gains. These 16 cases are sensitivity calculations conditional on the workbook scale.
+
+For the resulting 76 cases, SCP-QCLP, projected gradient ascent (PGA) and sequential quadratic programming (SQP) used the same eight starts in MATLAB R2025b. We required feasibility error at most $10^{-8}$ and normalized projected-gradient residual at most $10^{-6}$. A match also required $|L-L_{\rm best}|\le10^{-6}\max(1,|L_{\rm best}|)$ relative to the best validated value found. Independent KKT residuals use a different normalization.
+
+Of 1,824 primary returns, 1,818 passed the first-order and feasibility checks and 1,531 matched. All 912 returns from MRT, equal power and two seeded random directions matched. In contrast, all 228 strongest-tone starts passed the first-order checks but only 30 matched. The remaining 198 correspond to 66 cases in which \eqref{eq:stability} gives an improving direction. Treating every stationary endpoint as a competing maximum would fundamentally change the interpretation of this experiment.
+
+\begin{table}[!ht]
+\caption{Three distinct guarantees on 74 pilot inputs}\label{tab:pilot}
+\small
+\begin{tabularx}{\linewidth}{@{}Xrrr@{}}
+\toprule
+Claim & Proved & Disproved & Open\\ \midrule
+Raw MRT within 1\% & 32 & 38 & 4\\
+Finite SCP output from MRT within 1\% & 65 & 0 & 9\\
+Exact iteration from MRT reaches global optimum & 38 & 0 & 36\\
+\bottomrule
+\end{tabularx}
+\tabnote{Each row uses the same 74 nominal inputs. Two fixed-power cases had ceilings below $-20$~dBm. The first two rows compare DC with its global optimum. The last concerns a limit.}
+\end{table}
+
+Table~\ref{tab:pilot} puts this agreement in context. On the near-tied control at $-20$~dBm, the raw MRT loss lies between 61.455\% and 61.606\%. The waveform optimized from that start is certified within 0.389\% of global DC. Tightening the bound on $P^\star$ raised the number of certified outputs from 44 to 65 without changing the waveforms.
+
+\subsection{Coverage of the structural results}
+On 68 specified nominal profiles the joint entry and uniqueness test covers a continuum of RF ceilings. The sufficient intervals extend through 0~dBm from $-6$~dBm for 48 simulated shapes, $-5$~dBm for 14 archived shapes and $-3$~dBm for six constructed shapes. The interval result concerns exact iteration under the adopted model. It does not assert global accuracy for raw MRT. At 0~dBm the raw MRT gap against the pilot reference ranges from 0.0124\% on the flat control to 5.28\% on the dominant control.
+
+All 68 profiles pass an all-allocation 1~V peak screen at $-3$~dBm. At 0~dBm ten require a waveform-specific check. This screen is a modeling precaution. Diode breakdown and impedance variation require a circuit model \cite{abey}. We keep the 68-profile result separate from pointwise guarantees in Table~\ref{tab:pilot}.
+
+
+
+\subsection{What did coarse sampling miss?}
+A separate experiment holds each of 96 simulated ten-path links fixed over 101 ceilings from $-20$ to $-10$~dBm at 0.1~dB spacing. One delay is zero and the remaining nine are uniform on $[0,900]$~ns, with independent complex Gaussian path coefficients. Peak voltage stays below 0.32~V. The reference $B$ includes the tested candidates and 130 more searches at each point. These start from equal power, four random directions, all 120 equal pairs and five perturbed pairs. We retained feasible outputs of capped runs without asserting stationarity. Of 1,260,480 supplementary searches, 3,011 reached the cap.
+
+On this set, \eqref{eq:weaktest} certifies 513 points and its scalar refinement certifies 711. At $-20$~dBm the refined condition applies to 33 of the 96 links. The remaining points require other evidence.
+
+Subsampling these same links at $-20,-15,-10$~dBm gives no empirical gap above 1\% in 288 trials. At 1~dB spacing six of 1,056 trials exceed that tolerance. At 0.1~dB, 39 of 9,696 points on 22 links do. The worst observed gap is 5.642\%. Equal power and MRT miss the same 39 points. Increasing the number of starts in a single family can therefore leave the important exceptions hidden.
+
+The 16-step test in Proposition~4 proves 12 of those 39 failures using the strongest tone or an equal split on the leading pair as rivals. Its largest certified loss floor is 4.747\%. It leaves 27 undetected. In contrast, 411 unfinished waveforms at step 16 already trail one of the simple rivals by over 1\%. Many improve with further iteration. An early shortfall alone would trigger too many interventions.
+
+Figure~\ref{fig:misses} also shows 58 points on eight links where retaining a locally attractive strongest tone provably costs over 1\%. None coincides with the 39 observed MRT-started misses, yet seven links exhibit both effects at different powers. Detecting competition alone cannot identify which waveform to change. These point counts depend on sampling resolution and the channel generator. Nearby samples share a channel, so neither point nor link fractions estimate a field outage probability.
+
+\begin{figure*}[!t]
+\figsrc{reliability}
+\caption{Tolerance dependence from archived outputs. (a) Percentage of simulated points with $1-P/B>\epsilon$ as alternatives are retained successively. The vertical scale emphasizes rare events. (b) Percentage of the 74 pilot inputs certified within $\epsilon$ by the stored global upper bounds. Some bounds were tightened specifically for 1\%, producing a step there. The curves start at 0.05\%. A lower empirical gap and a higher certification rate have different meanings.}\label{fig:curves}
+\end{figure*}
+
+\subsection{How much is recovered?}
+\begin{table}[!ht]
+\caption{Cumulative recovery on 9,696 simulated points}\label{tab:recovery}
+\small
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+Candidates retained & Gap $>1\%$ & Worst gap\\\midrule
+SCP from MRT &39&5.642\%\\
+Also strongest tone &8&3.067\%\\
+Also optimized split &2&1.635\%\\
+Also up to eight updates &0&0.352\%\\
+\bottomrule
+\end{tabularx}
+\tabnote{Every gap is relative to the best feasible comparison $B$. The last row gives no universal guarantee on $\ell$.}
+\end{table}
+
+Table~\ref{tab:recovery} and Fig.~\ref{fig:curves} show the incremental value of the alternatives. On link 50 at $-11.5$~dBm a single tone recovers 8.71~nW. On link 69 at $-15.7$~dBm, moving to one tone hurts, whereas optimizing the split raises 21.697 to 22.383~nW. On link 87 at $-15.9$~dBm both concentrated choices initially hurt. Allowing additional tones to enter raises 19.805 to 20.124~nW, close to the best observed 20.135~nW.
+
+In seven rounds of numerical CPU timing, the median split computation cost $4.60\,\mu$s per point against $1{,}421\,\mu$s for the MRT-started solve. This 0.32\% ratio covers the split alone. Full scoring, the extra iterations, proof arithmetic, channel acquisition and hardware switching have distinct costs. The results support testing the split cheaply under these conditions.
+
+A second timing experiment shows when additional search can be wasteful. It used 48 simulated profiles with five or twelve paths and eight power levels each. On these 384 inputs, 125 additional starts per case exposed no shortfall above 1\% for the refined MRT-started solution. A separate global bound certified that tolerance for 237 outputs. Median search costs for the baseline, cumulative short rule and cumulative full restart were 95.4, 170.1 and 294.6~$\mu$s, with 15, 26 and 47 joint evaluations, respectively. These are single-thread kernel timings at 256 envelope nodes, excluding final reference scoring and verification. They have a different denominator from the split-only comparison.
+
+Thus the cheap split and the cost of routinely refining it have different implications. Even eight updates can be expensive when the original search already terminates quickly.
+
+\pending{Fix the policy before a separate matched-cost comparison with truncated MRT, scaled matched filtering and a generic restart. Measure complete runtime and evaluations at comparable DC quality. Check selected failures and successes across all regimes with PGA and SQP. The pilot supplies cross-solver evidence on its own 76 cases. The fine sweep uses the primary iteration.}

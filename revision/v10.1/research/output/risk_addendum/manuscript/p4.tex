@@ -1,0 +1,61 @@
+
+\sheet{4}{Evidence, complexity and interpretation}
+\plotstart
+\node[anchor=west] at (0,56){\bfseries (a) Locations of the 39 observed shortfalls};
+\foreach \p in {0,2,4,6,8,10}{\node[below] at (12+9*\p,8){$\the\numexpr\p-20\relax$};}
+\foreach \p in {1,2,3,4,5,6}{
+ \draw[black!18] (12,{9+7.6*(\p-1)})--(102,{9+7.6*(\p-1)});
+ \node[left] at (12,{9+7.6*(\p-1)}){\p};}
+\node[rotate=90] at (2,28){DC shortfall (\%)};
+\node at (57,.5){RF ceiling (dBm)};
+@SCATTER@
+\fill (17,51) circle(.82);\node[anchor=west] at (19,51){Proved after 16 steps};
+\draw[fill=white] (62,51) circle(.82);\node[anchor=west] at (64,51){Unresolved};
+\node[anchor=west] at (110,56){\bfseries (b) What a short run can establish};
+\foreach \p/\label/\q/\r in {44/0/5542/0,29/8/1811/2,14/16/411/12}{
+\node[anchor=west] at (110,\p){\label{} steps};
+\fill[black!18] (128,\p-2) rectangle (160,\p+2);
+\fill[black] (128,\p-2) rectangle (128+32*\r/39,\p+2);
+\node[anchor=west] at (161,\p){\r/39};
+\node[anchor=west,font=\tinyplot] at (110,\p-5.7){\q{} below target at this step};}
+\plotend
+\figcap{2}{(a) The numerical shortfall is measured relative to the best feasible comparison on each sampled link. Filled dots carry a separate proof against a simple rival. Some dots overlap. (b) The bar counts proved failures among the 39 observed misses. Text below each bar counts the unfinished waveforms already losing more than 1\% to the tone or equal pair across all 9,696 inputs. Many recover without intervention.}
+
+\columns{
+\sect{IV. How Much Prediction Is Useful?}
+\sub{A. Coverage on the existing fine sweep}
+We used the same 96 simulated ten-path profiles at 101 RF ceilings from $-20$ to $-10$ dBm. The original comparison included 130 supplementary searches per operating point. A DC deficit above 1\% was observed on 39 points across 22 links. The best waveform found may still be suboptimal.
+
+The early test used the strongest tone and equal power on the two largest gains. With zero updates it proved no material failure of MRT. After eight steps it proved two, and after sixteen it proved twelve on seven links. Integer enclosures confirmed all twelve for the continuous RF model. The largest loss floor was 4.747\%. Twenty-seven observed misses escaped detection. At the saved endpoints, only 31 misses exceeded 1\% relative to either of these simple rivals.
+
+Optimizing the power split between the two strongest tones changes this comparison. Keeping the better of that split and the local solution leaves two misses, with a worst observed loss of 1.635\%. Up to eight additional steps from the leading pair reduce the worst loss to 0.352\% in the companion study.
+
+On eight links we proved that an attractive strongest tone loses over 1\% at 58 points. None coincided with an observed MRT miss. Seven links exhibited both problems at different powers. An indicator that simply detects competition would not tell the transmitter which solution to keep.
+
+\sub{B. When can we skip sparse comparisons?}
+Let $a_j=b_j u_{{\rm M},j}$ and $A=\sum_j a_j^2$. For the fourth moment $C=A^2+2\sum_{d>0}(\sum_j a_j a_{j+d})^2$, we have
+\begin{equation}
+ F_x(u_{\rm M})\ge 1+\frac{A^2}{C}
+ \left[I_0\!\left(\sqrt{C/A}\right)-1\right].
+\end{equation}
+These are the first two moments of the squared envelope. Apply Jensen's inequality to the convex function $(I_0(\sqrt z)-1)/z$ under probability weights proportional to $z$. The omitted RF terms are nonnegative.
+}{
+An upper bound for all one- and two-tone outputs follows from the two largest $b_j$ and the concave log score of their power split. The Appendix gives the comparison. The resulting channel-only test excludes a loss above 1\% to any such allocation on 2,599 of 9,696 points. It does so on 311 of 384 separate simulated inputs.
+
+The exclusion is relative to raw MRT, so it holds after any monotone improvement from MRT. A competing multitone solution remains possible. On constructed link B the test rules out a material loss to sparse alternatives, yet the local solution trails another multitone waveform by 1.220\% numerically.
+
+\sub{C. Compare the cost of testing with the cost of acting}
+\tabname{III}{Median time per input in microseconds}
+{\sfont\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Sample & Screen & Split & Conditional split & Solve\\\midrule
+9,696 points & 0.72 & 4.60 & 3.42 & 1,421\\
+384 points & 0.44 & 3.71 & 0.78 & 170\\\bottomrule
+\end{tabular*}\par}
+\note{Seven timing rounds of numerical CPU kernels. Conditional split includes screening plus split evaluation when needed. Solve uses numerical MRT-started ascent. The table excludes integer proof arithmetic, channel acquisition and hardware switching.}
+The split uses the balanced carrier average. On the fine sweep it costs about 0.32\% of the time of the full local solve. Screening saves roughly another microsecond. A transmitter may reasonably evaluate that alternative every time. The sixteen-step proof is valuable for explaining why a run cannot recover, but it requires curvature information and verified arithmetic. Its real-time cost remains open.
+
+\sect{V. Engineering Conclusion}
+Use a direct waveform when it is certified. Otherwise compare inexpensive alternatives and keep the best delivered DC. If convergence accuracy is in doubt, the early bound can show when more iterations on the same path are futile. For a guarantee, compare the retained DC with a valid upper bound on the global optimum.
+}
+\closepage

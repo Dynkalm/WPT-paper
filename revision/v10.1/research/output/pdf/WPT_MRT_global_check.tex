@@ -1,0 +1,263 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=22mm,bottom=23mm,footskip=11mm]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,amsthm,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={When Can a Multisine Transmitter Stop at MRT?},pdfsubject={Global bounds for SISO wireless power transfer}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{2.4pt}
+\setlength{\parindent}{1.1em}
+\renewcommand{\arraystretch}{1.11}
+\renewcommand{\baselinestretch}{1.035}
+\raggedbottom
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\dc}{P_{\rm dc}}
+\newcommand{\opt}{F^\star}
+\newcommand{\eps}{\varepsilon}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\definecolor{ink}{RGB}{23,76,103}
+\definecolor{rust}{RGB}{153,67,25}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries When Can a Multisine Transmitter\\[3pt] Stop at MRT?\par}
+\vspace{5pt}
+{\large A global performance bound for rectenna-aware SISO waveforms\par}
+\vspace{5pt}
+{\small Research note for coauthor review \qquad 16 December 2026}
+\end{center}
+
+\begin{abstract}
+Maximum-ratio transmission (MRT) maximizes the aligned RF peak. How much harvested power can it leave on the table? We bound the best possible DC output over \emph{all} nonnegative allocations and compare it with both raw MRT and a saved waveform obtained by local ascent from MRT. Raw MRT is strictly improvable in all 74 cases, yet 32 are provably within 1\% of optimal. After local ascent, 44 are within 1\%, including all 30 controlled cases at $-5$, $-3$ and $0$ dBm. The bound leaves 30 cases open. A separate channel illustrates how a pair of tones can guide the solver to a better four-tone waveform.
+\end{abstract}
+
+\section{The decision is how much DC remains available}
+Let $F$ denote the average exponential in the rectifier model and $\dc(F)$ its increasing DC power response. For a feasible allocation $v$ define
+\[
+ {\cal R}(v)=1-\frac{\dc(F(v))}{\dc(\opt)},\qquad
+ \opt=\max_{u\ge0,\,\norm u_2=1}F(u).
+\]
+A better feasible waveform puts a \emph{floor} on the loss. An upper bound on $\opt$ puts a \emph{ceiling} on it. An engineer can stop when the ceiling falls below the chosen tolerance. Here we use 1\% of optimal modeled DC power as a working target.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& &\multicolumn{3}{c}{Raw MRT}&\multicolumn{2}{c}{After ascent from MRT}\\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+RF ceiling & Cases & Within 1\% & Over 1\% & Open & Within 1\% & Open\\
+\midrule
+$-20$ dBm &10&0&10&0&4&6\\
+$-15$ dBm &10&0&10&0&2&8\\
+$-10$ dBm &10&0&8&2&1&9\\
+$-5$ dBm &10&8&2&0&10&0\\
+$-3$ dBm &10&9&1&0&10&0\\
+$0$ dBm &10&9&1&0&10&0\\
+Fixed transmit power &14&6&6&2&7&7\\
+\midrule
+Total &74&32&38&4&44&30\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Why the last column matters.}
+Agreement among local solvers cannot exclude a missed basin. The upper bound can cover even a basin that no start visited. An open entry means that the remaining possible gain is too large to certify. None of the 30 open entries establishes that ascent failed.
+
+\smallskip
+\noindent\textbf{What changes for the paper.}
+The defensible claim is conditional. Give a waveform and a bound on its loss for the specified link. The claim survives multiple local maxima and requires no universal basin count.
+
+
+\clearpage
+\section{How a two-tone start can beat every two-tone design}
+The original pilot included the strongest tone and an equal split between the two strongest tones. Both were initial conditions for an optimization over all 16 amplitudes. A constraint on the final number of tones answers a different engineering question.
+
+For a concrete example take the provisional channel shape W23 at an attainable RF ceiling of $-17.25$ dBm. This is an additional example outside the table. Index tones by $j=0,\ldots,15$ and put $k_j=1457+j$, with tone spacing 625 kHz. The strongest offsets are 11 and 7. Their harmonics have greatest common divisor four.
+
+\begin{center}
+\begin{tikzpicture}[x=.9cm,y=1cm,>=stealth]
+\draw[gray] (-.28,0)--(15.28,0);
+\foreach \j in {0,...,15}{
+ \draw[gray] (\j,0)--(\j,-.07);
+ \node[below,font=\footnotesize] at (\j,-.09) {\j};
+}
+\foreach \j/\h/\v/\c in {3/0.10/1/rust,7/0.8/8/ink,11/1.8/18/ink,15/0.40/4/rust}{
+ \fill[\c] (\j-.23,0) rectangle (\j+.23,\h);
+ \node[above,font=\small,text=\c] at (\j,\h){\v};
+}
+\draw[->,rust,semithick] (6.6,1.05) to[bend right=18] node[above,font=\footnotesize] {$2(7)-11$} (3.15,.56);
+\draw[->,rust,semithick] (11.38,1.80) to[bend left=15] node[above,font=\footnotesize] {$2(11)-7$} (14.86,.91);
+\node[anchor=west,font=\footnotesize,text=ink] at (-.2,1.96){Starting pair};
+\node[anchor=west,font=\footnotesize,text=rust] at (-.2,1.59){Additional tones};
+\node[font=\small] at (7.5,-.83) {Tone offset $j$};
+\end{tikzpicture}
+
+{\small A feasible waveform with amplitudes proportional to $(1,8,18,4)$ at the four marked offsets. The bars represent amplitudes before normalization.}
+\end{center}
+\noindent\textbf{Why four tones appear.}
+The derivative in a missing tone is proportional to the Fourier coefficient of the exponential at its harmonic. The power series has nonnegative coefficients. With active harmonics 1464 and 1468, every integer combination occurs with positive weight, using positive and negative frequencies. Thus a normalized gradient step can populate exactly the multiples of four in this band. The lowest-order new terms come from $2k_7-k_{11}=k_3$ and $2k_{11}-k_7=k_{15}$. A pure single tone cannot generate a different harmonic in this band.
+
+\begin{center}\small
+\begin{tabular}{@{}llr@{}}
+\toprule
+Comparison on W23 & Evidence & $\log F$\\
+\midrule
+Any allocation on at most two tones & Upper bound & $\le 0.558914$\\
+Local ascent from MRT & Earlier numerical result & $0.564344$\\
+Explicit four-tone allocation & Lower bound & $\ge 0.565134$\\
+Local ascent from the equal pair & Earlier numerical result & $0.565169$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent\textbf{Proof of the support comparison.}
+For two distinct tones, balanced terms of the exponential give $I_0(b_i\sqrt{1-p})I_0(b_j\sqrt p)$, since equal-length sums can match only with equal multiplicities. The unbalanced remainder is below $10^{-34}$ by Section~3. Monotonicity selects the two largest gains. On each of 16,384 equal intervals in $p$, bound each factor at its larger endpoint value. A positive series gives the four-tone lower bound. Every pair loses at least \textbf{2.51\%} relative to this feasible allocation. Its peak is only 62 mV. Global optimality of the four-tone waveform remains open.
+
+\medskip
+\noindent\textbf{How much does the extra start buy?}
+On W23 the earlier pair-started solution gives 10.524 nW versus 10.488 nW from MRT, a gap of only 0.34\% relative to the better solution. On the archived synthetic shape A12 at $-13.75$ dBm the corresponding numbers are 66.549 and 65.046 nW. The strongest tone gives only 53.417 nW. There the MRT-started result falls 2.26\% short even against a feasible competitor. These earlier comparisons illustrate the risk of relying on local ascent. Neither supplies an upper bound on global performance.
+
+\clearpage
+\section{A bound that includes unseen waveforms}
+Use the aligned, matched-input exponential model [1] with $R_s=50\,\Omega$, $V_0=\eta V_T=27.153$ mV, $R_L=1600\,\Omega$ and $I_s=5\,\mu$A. With $s=\sqrt{P_T}u$, $u\ge0$, $\norm u_2\le1$, define
+\[
+ b_j=\frac{\sqrt{2R_sP_T}}{V_0}h_j,\quad a_j=b_ju_j,\quad
+ F_b(u)=\frac1{2\pi}\int_0^{2\pi}\exp\!\left(\sum_j a_j\cos k_j t\right)dt .
+\]
+All $h_j$ are positive magnitudes. The positive power series implies that increasing the norm along a nonzero ray increases $F_b$. Hence a maximizer has unit norm. Raw MRT is $m=b/\norm b_2$. The DC conversion and the two RF power quantities are
+\begin{align*}
+ F&=(1+3.394125\,y)e^y,\qquad \dc(F)=(V_0y)^2/R_L,\\
+ p_{\max}&=P_T\max_j h_j^2,\qquad P_{\rm in}(u)=P_T\sum_j h_j^2u_j^2 .
+\end{align*}
+
+\subsection*{An upper model that keeps the frequency structure}
+For odd $M$ define the envelope average
+\[
+ G(u)=\frac1M\sum_{r=0}^{M-1} I_0\!\left(\left|\sum_{j=0}^{15} a_j e^{2\pi {\rm i}jr/M}\right|\right)
+     =\sum_{n\ge0}c_n,\qquad
+ c_n=\frac{\norm{a^{*n}}_2^2}{4^n(n!)^2}.
+\]
+Here $*$ is circular convolution modulo $M$ and the zeroth power is a unit impulse. Expand the RF exponential in positive and negative harmonics. The terms with $n$ factors of each sign give the same formula with \emph{linear} convolution. Wrapping the sums adds nonnegative cross terms. If the two counts differ, cancellation requires at least 197 factors, because $97\cdot15<1457$. For $\norm b_2\le47$ this proves
+\[
+ F_b(u)\le G(u)+\delta,\qquad
+ \sum_{k\ge197}47^k/k! <3.32\,10^{-39}<\delta=10^{-34}.
+\]
+The upper model may overcount balanced terms. This only loosens the bound. A feasible lower bound uses the unwrapped series and discards positive terms.
+
+\begin{theorem}[Global loss bound]
+Let $x$ maximize $G$, let $g=\nabla\log G$ and suppose $\norm{g(x)}_2\le B$. If $\norm{x-v}_2^2\le d^2$ for a unit candidate $v$, then
+\[
+ \opt\le G(v)\exp(Bd^2/2)+\delta=:U,\qquad
+ {\cal R}(v)\le1-\dc(f)/\dc(U)\quad\text{for }f\le F_b(v).
+\]
+\end{theorem}
+\noindent\emph{Proof.} $G$ is a moment generating function. Its log is convex and its gradient is entrywise nonnegative. At an optimum every unused derivative must vanish, since introducing a missing amplitude has only second-order norm cost. Thus $g(x)=\mu x$ for $\mu=\norm{g(x)}_2$. Convexity at $x$ gives
+$\log G(x)-\log G(v)\le\mu x^\top(x-v)=\mu\norm{x-v}_2^2/2$.
+Apply the RF bound and the increasing DC conversion. \hfill\rule{4pt}{4pt}
+
+\medskip
+\noindent\textbf{Interpretation.}
+A box may contain an optimum that differs from the candidate in many coordinates. The theorem charges only the \emph{squared} distance to it. Halving the worst possible distance quarters the log-objective allowance at fixed $B$. The bound becomes useful as soon as all potentially better waveforms are confined near the candidate, even if their exact number remains unknown.
+
+\clearpage
+\section{Locating the unknown maximizer without picking a basin}
+Two gradient evaluations can shrink a whole box, even when both corners are infeasible.
+
+\begin{lemma}[Order of the gradient]
+For nonnegative vectors $\ell\le h$ componentwise,
+$0\le g(\ell)\le g(h)\le b$.
+\end{lemma}
+\noindent\emph{Proof.}
+Write $C_j(A)=\cos(\theta+2\pi jr/M)$ for uniform $A=(\theta,r)$ on the circle times $\mathbb Z_M$. Then $G=\E\exp(\sum_j a_j C_j)$. The mixed second derivative of $\log G$ is $b_i b_j$ times the covariance of $C_i,C_j$ under exponential weighting. To see its sign, use the two-copy argument of [2]. If $A,B$ are independent uniform draws, $A+B,A-B$ are independent uniform draws too. The map is onto because $M$ is odd and doubling on the circle is onto. Write $S_j$ for the corresponding sine. The product of cosine differences is $4S_i(A)S_j(A)S_i(B)S_j(B)$. The joint weight is
+\[
+ \exp\!\left(2\sum_j a_j C_j(A)C_j(B)\right).
+\]
+Expansion gives a sum of squares of real integrals with nonnegative weights. The covariance is therefore nonnegative. Use $g(0)=0$ and $C_j\le1$ for the other bounds. \hfill\rule{4pt}{4pt}
+
+\subsection*{Starting the box}
+For any unit allocation, Cauchy--Schwarz on tuples of equal modular sum gives
+\[
+ c_n\le q_n=\frac{\max_s[(b^2)^{*n}]_s}{4^n(n!)^2}.
+\]
+Indeed the companion weights $(u^2)^{*n}$ sum to one. The squares are componentwise. Take $F_0\le G(x)$ from a feasible candidate. Euler's identity for the homogeneous terms yields
+\[
+ \mu=\frac{\sum_n 2n c_n}{G(x)}
+ \ \ge\ 2k-\frac{\sum_{n<k}2(k-n)q_n}{F_0}.
+\]
+Maximize this lower bound over $k$. Thus $x_j\le \min(1,b_j/\mu_{\rm lo})$ when $\mu_{\rm lo}>0$. Replacing $b_j$ by zero in $\sum_n q_n$ gives an upper bound $U_{-j}$ without tone $j$. Since $G(x)\le e^{b_jx_j}U_{-j}$, we also have $x_j\ge[\log(F_0/U_{-j})]_+/b_j$.
+
+\subsection*{Shrinking and splitting}
+In $[\ell,h]$, intersect each coordinate with the unit-sphere limits from the other coordinates. Bound $\mu$ by $\norm{g(\ell)}_2$ and $\norm{g(h)}_2$, tightening further with $g_j(\ell)/h_j$ and $g_j(h)/\ell_j$ for positive denominators. Then intersect with
+\[
+ g_j(\ell)/\mu_{\rm hi}\le x_j\le g_j(h)/\mu_{\rm lo}.
+\]
+An empty intersection removes the box. Otherwise sum the squared farthest coordinate distances to $v$ for $d^2$. Take the smallest upper bound from Theorem 1, $G(h)+\delta$ and $\sum q_n+\delta$. If necessary, bisect the widest coordinate in the box with the largest bound. The largest surviving bound covers the global value.
+
+
+\smallskip
+\noindent\textbf{An additional cut used during subdivision.}
+For $x_j>0$, the lemma gives $\mu x_j\ge b_jR(b_jx_j)$ with $R(t)=I_1(t)/I_0(t)$. Weight integers $n$ by the normalized $I_0(t)$ series. Then $\E n=tR(t)/2$ and $R(t)=(t/2)\E[1/(n+1)]\ge t/(2+tR(t))$ by Jensen's inequality. Hence $\mu^2 x_j^2\ge b_j^2-2\mu$. If $x_j=0$, the one-sided second-order test gives $\mu\ge b_j^2\E_{\rm tilted} C_j^2\ge b_j^2/2$ since the doubled cosine has nonnegative weighted mean. The same cut therefore holds on the boundary.
+
+\clearpage
+\section{What the bounds establish on physical channel shapes}
+
+The data are the saved primary sequential convex programming (SCP) outputs initialized at MRT. SCP normalizes the positive part of the objective gradient. We reuse the stored directions after clipping and normalization. No new local optimization enters the pilot comparison. The 60 controlled cases use three archived synthetic shapes, workbook rows 7, 19, 29 and 33, and three controls. Of 16 fixed-transmit cases at 5, 20, 80 and 200 mW, two have $p_{\max}$ below $-20$ dBm and are excluded.
+
+\subsection*{Why a power threshold alone is unreliable}
+For the four workbook shapes at the three highest controlled levels, raw MRT loses at most 0.466\% in every case. On the dominant control, one gain is unity and the other fifteen are 0.05. Raw MRT spends $15(0.05)^2/(1+15(0.05)^2)=3.61\%$ of transmit power on weak tones. Its loss still exceeds 5.28\% at 0 dBm. The near-tie control has adjacent leaders 1 and 0.995, with other gains 0.35.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Shape & $p_{\max}$ (dBm) & Raw MRT loss (\%) & After ascent, at most (\%)\\
+\midrule
+Near tie & $-20$ & $[61.455,61.606]$ & $0.389$\\
+Near tie & $-5$ & $[1.303,1.304]$ & $0.000006$\\
+Near tie & $0$ & $[0.227,0.228]$ & $0.000006$\\
+Dominant & $0$ & $[5.283,5.284]$ & $0.000006$\\
+Flat & $0$ & $[0.012,0.013]$ & $0.000006$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All 30 optimized cases at the top three levels have a loss ceiling below $0.000006\%$. This precision describes the numerical model. The flat case at 0 dBm reaches 1.265 V. Omitting it leaves 29 of 29 optimized and 25 of 29 raw cases within 1\% in these levels. The RF ceiling is an attainable maximum. Actual input falls below $-20$ dBm by more than $10^{-8}$ dB for five saved solutions and ten raw waveforms. Channel calibration and the physical interpretation of the workbook columns remain provisional.
+
+\subsection*{How much work the certificate did}
+The first pass used $M=243$ and up to 28 box updates. It certified 38 optimized cases. For the 36 others we used a separate upper model with $M=49$ and up to 24 splits per case. Six additional cases closed in 1 to 20 splits. We retained the smaller global upper value for each case. Each model bounds the RF optimum independently. Its maximizer can change with $M$.
+
+A lower bound on raw loss is $1-\dc(U_{\rm raw})/\dc(f)$, where $U_{\rm raw}$ bounds the raw waveform and $f$ is feasible. It is positive in all 74 cases. A proof of suboptimality can thus coexist with a useful approximation guarantee. The counts describe these chosen channels. They do not estimate the probability of success on a new link.
+
+
+\smallskip
+\noindent\textbf{Reproducibility.}
+The checker treats the stored decimal gains and powers as exact inputs. It rounds the gains upward for the entire upper problem and downward for feasible lower evaluations. Integer convolution and bisection enclose the objective and DC response. A separate direct RF Taylor calculation checked all 74 candidate values. The companion files include the input directions, both upper bounds where available and every unresolved case.
+
+\clearpage
+\section{A stopping rule and a complete fallback}
+
+\noindent\textbf{1. Start with the waveform already available.}
+Evaluate raw MRT. A global ceiling can clear it immediately. If necessary, run ascent from MRT and update the lower bound with the best feasible waveform. Compare the strongest tone and allow the existing pair start to activate other tones when resonance makes this useful. An upper bound obtained with a stronger candidate also applies when assessing the cheaper raw waveform.
+
+\noindent\textbf{2. Return a bound with the waveform.}
+For a requested relative loss $\eps$, stop if $\dc(f)\ge(1-\eps)\dc(U)$. Otherwise refine the box with the greatest remaining potential. Under a compute limit return the incumbent, the current gap and an open status. A stationary point alone provides no global stopping test.
+
+\noindent\textbf{3. If a guarantee is mandatory, switch to direct RF.}
+A fixed envelope grid may retain aliasing even as boxes shrink. The following slower method restarts on the full nonnegative sphere. It can inherit a valid upper \emph{value} from Section~4. It must not inherit a restriction to the envelope maximizer's location.
+
+\begin{theorem}[Arbitrary positive accuracy]
+For fixed positive channel magnitudes with $\norm b_2\le47$, direct RF subdivision terminates for every $\eps>0$ given unbounded resources and increasing arithmetic precision.
+\end{theorem}
+\noindent\emph{Proof.}
+Start with $[0,1]^{16}$, discard boxes disjoint from the unit sphere and bisect a longest side of the surviving box with highest upper bound. For a box of diameter $d$, normalize its midpoint to $v$. Any feasible point in that box lies within $d$ of $v$ by the triangle inequality. Theorem 1's convexity argument applies directly to $\log F_b$ since its gradient is nonnegative and has norm at most 47. Thus if the box contains a global maximizer,
+\[
+ \opt\le \frac{F_b(v)}{1-47d^2/2}\qquad(47d^2/2<1).
+\]
+Use a parent bound until the denominator is positive. Direct Taylor expansion with positive Fourier coefficients gives enclosing values at $v$ converging uniformly as the precision and degree increase. Keep the best feasible lower value. Every sufficiently deep box then has a vanishing gap to its own candidate. There are finitely many boxes at any bounded depth, and $\dc$ is continuous with positive optimum. The worst remaining gap must clear the target. \hfill\rule{4pt}{4pt}
+
+\noindent\textbf{Research implication.}
+The complete method can be exponential in dimension. Its convergence does not close the 30 unresolved pilot cases. For resubmission, measure how often the fast test succeeds on held-out channels, and report the full cost of certification separately from ascent. A reliable claim about MRT needs both its achieved DC output and a bound on what another waveform could gain.
+
+\smallskip
+\noindent{\small\textbf{References}\par}
+{\footnotesize\noindent
+[1] M. R. Vedady Moghadam, Y. Zeng and R. Zhang, \href{https://arxiv.org/abs/1703.04006}{Waveform Optimization for Radio-Frequency Wireless Power Transfer}, 2017, arXiv:1703.04006.\par
+\noindent[2] J. Ginibre, \href{https://doi.org/10.1007/BF01646537}{General formulation of Griffiths' inequalities}, Communications in Mathematical Physics, vol. 16, pp. 310--328, 1970.}
+\end{document}

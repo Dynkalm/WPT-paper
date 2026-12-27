@@ -1,0 +1,96 @@
+\section{How Received Power Changes the Landscape}\label{sec:land}
+\begin{figure*}[!t]
+\figsrc{exchange}
+\caption{Competing allocations. (a) On the constructed Triplet channel the preferred allocation jumps at the global tie. The strongest tone remains locally optimal to the right of the tie. The heavy and light curves distinguish the better and worse maxima, and the dashed curve gives the intervening saddle. (b) Signed advantage $100(1-P_{\rm tone}/P_{\rm multi})$ of the new maximum over the tone. The DC gap vanishes at the allocation jump. (c) At $-15.303$~dBm on channel B, two strict local maxima distribute power over several tones. Both beat every one- and two-tone waveform.}\label{fig:exchange}
+\end{figure*}
+
+\subsection{When is the strongest tone sufficient?}
+Let $i$ be the unique strongest tone. For small $x$, orthogonality and the absence of third-order matches on this grid give
+\begin{equation}
+ F_x(u)=1+\frac{x^2}{4}\sum_j q_j u_j^2+O(x^4),\quad q_j=r_j^2 .
+ \label{eq:weak}
+\end{equation}
+The leading term favors $e_i$. The practical difficulty is that an arbitrarily small transfer of power incurs an arbitrarily small penalty. A fixed bound on the neglected terms cannot establish optimality against every such transfer. Instead we compare the nonlinear reward with the fractional RF loss
+\begin{equation}
+ D=\sum_j(1-q_j)u_j^2=1-\RFin(u)/\pmax .
+\end{equation}
+
+\claim{Proposition 1}{A sufficient condition for a single local maximum.}
+Suppose $S\le47$ and $i$ is unique. Write $a_0=x^2/4$ and $f(z)=\sum_{n=0}^{98}(a_0z)^n/(n!)^2$. Compute $C_0$ from the products of gains at each frequency separation and $\xi$ from the omitted RF tail as in Appendix~\ref{app:weak}. If
+\begin{equation}
+ C_0\frac{f'(R^2)-f'(1)}{a_0(R^2-1)}+\xi<1,
+ \label{eq:weaktest}
+\end{equation}
+then $e_i$ is the only local maximum and hence the unique global maximizer. Iteration \eqref{eq:T} converges to it from any nonnegative unit start with $u_i>0$.
+
+The test compares the marginal gain from all other frequencies with the marginal gain available on $i$. Both MRT and equal power satisfy the starting condition. A different pure tone can remain fixed under \eqref{eq:T} even if it admits an improving perturbation. This distinction between a stationary point and a maximum will matter in the numerical study.
+
+\subsection{When do small transfers of power help?}
+Consider a transmitter following the strongest tone as its budget increases. At first, introducing a small amount of power on a weaker tone costs RF energy. Whether voltage variation compensates for this loss depends also on which frequencies can be excited together.
+
+For $j\ne i$ let $k=2i-j$, and set $q_k=0$ when $k$ is outside the band. With $I_\nu$ denoting a modified Bessel function, define
+\begin{equation}
+ \eta_x=\frac{2I_1(x)}{xI_0(x)},\qquad
+ \tau_i=\max_{j\ne i}\frac{q_j+q_k-2q_jq_k}{1-q_jq_k}.
+ \label{eq:stability}
+\end{equation}
+If $\eta_x>\tau_i$, $e_i$ is a strict local maximum. If $\eta_x<\tau_i$, a feasible direction improves it. Equality requires higher-order analysis.
+
+To see the frequency dependence, eliminate $u_i$ using the budget and use $r_j u_j$ as transverse coordinates. At $e_i$ the constrained Hessian of $F$, divided by $x^2I_0(x)/2$, has diagonal $1-\eta_x/q_j$. Its only nonzero off-diagonal elements are $1-\eta_x$ between reflected tones $j+k=2i$. Indeed the tilted density at $e_i$ contains only multiples of $k_i$, and the cosine product on such a pair contributes the second harmonic. The Bessel recurrence $I_0-I_2=2I_1/x$ gives the stated entries. Testing each scalar or two-dimensional block gives \eqref{eq:stability}. A leading eigenvector of a coupled block can be chosen nonnegative, making the positive-curvature direction feasible.
+
+For example, put gain one at offset 7, gain 0.8 at offsets 6 and 8, and 0.36 elsewhere. At $x=1.65$, $\eta_x\approx0.765$. Each of the two neighboring tones alone fails to offset the energy cost. Together they give $\tau_i=32/41$ and an improvement. Channel gains sorted by magnitude lose this information.
+
+\subsection{When should the transmitter have switched?}
+A local test indicates when a small transfer helps. The answer can come too late for a transmitter seeking the largest output. Figure~\ref{fig:exchange}(a) gives a computer-assisted example in the full exponential model. Set $r_1=1$, $r_7=r_{13}=\sqrt{3/4}$, and all other gains to 0.08. Three events occur as the RF ceiling rises.
+
+\textit{Appearance.} Near $-17.307$~dBm a multitone local maximum appears together with a saddle. The new maximum initially delivers less than the strongest tone.
+
+\textit{Global exchange.} At about $-17.227$~dBm exactly two allocations tie globally. One places 13.02\% of the budget outside tone 1. The allocation maximizing DC changes discontinuously, whereas the best attainable DC is continuous.
+
+\textit{Instability.} Only at about $-16.583$~dBm does the strongest tone lose local stability, 0.644~dB after the exchange. Appendix~\ref{app:checks} describes the reduction and the verification behind this example.
+
+The power consequences vary through the interval. Figure~\ref{fig:exchange}(b) plots the DC advantage between the two branches. At $x=1.595$, MRT and equal-power starts reach the distributed solution, which loses at least 0.0545\% relative to the tone. At $x=1.700$, retaining the tone instead loses at least 1.143\% relative to the distributed solution. A large difference between allocations can correspond to a negligible loss near the tie.
+
+\subsection{Can a single search represent all multitone solutions?}
+Write $z=r\odot u$ and let $*$ denote linear convolution. The first terms beyond \eqref{eq:weak} give
+\begin{equation}
+ F_x(u)=1+\frac{x^2}{4}\norm z_2^2+
+ \frac{x^4}{64}\norm{z*z}_2^2+O(x^6).
+ \label{eq:quartic}
+\end{equation}
+Products of amplitudes with equal frequency sums add before squaring. Several weaker tones can thus cooperate. This expansion explains where another competitive allocation might arise. On the Triplet channel, truncating at fourth order places the tie about 1.2~dB too high, so we retain \eqref{eq:F} for the decisions.
+
+Profile B has unit gains at offsets $0,5,10,15$ and gains 0.543 elsewhere. Three paths with delays 0, 320 and 640~ns can realize this shape. At $x=2$, the two maxima in Fig.~\ref{fig:exchange}(c) deliver 52.409 and 53.056~nW. Both exceed an upper bound of 41.244~nW on \emph{all} waveforms using at most two tones. MRT, equal power and sixteen ordinary random starts returned the lower maximum. Starting near a pair reached the higher maximum in 84 of 120 trials.
+
+Increase the transmit budget by 10.25\%, so $x=2.1$. Both maxima persist at this second power, but the broad waveform now wins, 70.012 against 68.452~nW. This establishes a reversal between two local maxima. Global optimality of either would require excluding every other competitor.
+
+\begin{figure*}[!t]
+\figsrc{bands}
+\caption{Channel-dependent sufficient tests over continuous RF ceilings. Black upper strips establish global strongest-tone optimality by a value bound. Gray lower strips establish access to a unique optimum from MRT and equal power. Outlined intervals identify a locally stable but inferior tone. Light gray remains undecided by the corresponding test. W labels denote measured profiles, A12 and H45 are simulated, and the last three are controls. The flat profile stops at its all-waveform 1~V screen. The single-tone value test here is weaker in conclusion than Proposition~1.}\label{fig:bands}
+\end{figure*}
+
+\subsection{Why can one solution dominate at higher drive?}
+As $x$ increases, the largest excursions increasingly influence \eqref{eq:F}. Let $\E_u$ denote expectation under the density proportional to $e^{A^\top u}$. At a stationary maximum,
+\begin{equation}
+ g_j=b_j\E_u\cos(k_j\theta),\qquad g(u)=\mu_u u .
+ \label{eq:kkt}
+\end{equation}
+For an omitted tone the one-sided derivative must be nonpositive. Since $g_j\ge0$, it must vanish. The multiplier $\mu_u$ is positive by radial increase. If the tilted cosine averages are similar across tones, the allocation resembles MRT. This observation alone gives no guarantee of uniqueness.
+
+An earlier sufficient test used $L\ge0.95S$. For $a=\sum_j b_j u_j>0$, Jensen's inequality applied with weights $b_ju_j/a$ gives
+\begin{equation}
+ F_x(u)\le I_0(a)\le I_0(S).
+\end{equation}
+The ratio $\log I_0(S)/S$ increases by log-convexity of $I_0$. At the upper end of our 16-tone range, $\pmax\le0$~dBm implies $S<46.59$, where the ratio is below 0.94. Thus no waveform satisfies the old score threshold in this continuous model. The original finite-grid theorem has separate hypotheses. Refining quadrature cannot close this physical gap.
+
+\claim{Proposition 2}{Uniqueness above a reachable score.}
+Choose $f_0>1$ no higher than the score of a known feasible waveform. Suppose every solution of \eqref{eq:kkt} with $F\ge f_0$ lies in a box $l\le u\le z$ and satisfies $\mu_u\ge m_0>0$. Put $M(u)=\nabla^2 F(u)/F(u)$. If there exists $v>0$ such that, componentwise,
+\begin{equation}
+ [M(z)-g(l)g(l)^\top]v<m_0 v,
+ \label{eq:high}
+\end{equation}
+then the global maximizer is unique. Every sequence \eqref{eq:T} entering $F\ge f_0$ converges to it.
+
+In essence, two stationary solutions would require the gradient to change along their chord faster than the curvature bound allows. Appendix~\ref{app:high} gives the proof and construction. Taking a score floor below both $F(\mrt)$ and $F(T\uni)$ verifies entry for both starts. Other maxima below the floor may persist.
+
+Figure~\ref{fig:bands} shows why the three physical mechanisms need channel-specific interpretation. On the dominant control (one unit gain and fifteen gains of 0.05) a single tone wins throughout, even where both distributed starts provably recover it. On the flat control there is no unique strongest tone. The guarantees can overlap or leave gaps. They do not partition all channels at two fixed power thresholds.

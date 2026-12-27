@@ -1,0 +1,88 @@
+\section{How Much Can Local Optimization Lose?}\label{sec:loss}
+The engineering issue is whether the specified rule can select an inferior waveform and how much DC a different choice can recover.
+
+\subsection{A bound for the waveform in hand}
+Suppose the best of the feasible candidates, including the current output $P$, delivers $B$. A valid upper bound $U$ on globally attainable power gives
+\begin{equation}
+ 1-\frac{P}{B}\ \le\ \ell\ \le\ 1-\frac{P}{U}.
+ \label{eq:bracket}
+\end{equation}
+Each inequality supports a different decision. A better candidate can reveal a consequential loss without identifying the optimum. Conversely, if $P\ge(1-\epsilon)U$, the transmitter can stop even with several competing maxima. A small gap to $B$ alone leaves open the possibility of a much better waveform.
+
+\begin{table}[!t]
+\caption{What a successful test establishes}\label{tab:test}
+\small
+\begin{tabularx}{\linewidth}{@{}p{.37\linewidth}X@{}}
+\toprule
+Information & Decision justified\\ \midrule
+$\eta_x>\tau_i$ & Small moves from the strongest tone hurt. Compare distant rivals.\\
+$P<(1-\epsilon)B$ & The current output loses more than $\epsilon$ of global DC.\\
+$U_{\rm run}<(1-\epsilon)B$ & Even continuing this particular search cannot meet the target.\\
+$P\ge(1-\epsilon)U$ & No feasible alternative can recover more than the allowed fraction.\\
+\bottomrule
+\end{tabularx}
+\tabnote{A failed sufficient test generally leaves the question open. Only the last row uses an upper bound on the global optimum.}
+\end{table}
+
+\subsection{A warning before starting the search}
+Suppose the transmitter is tracking the strongest tone. To find an interval where it is both attractive and inferior, keep a trial waveform $w$ fixed and define
+\begin{align}
+ Y_w(\theta)&=\left|\sum_j r_j w_j e^{\iunit j\theta}\right|^2,\nonumber\\
+ \mathcal B_w(x)&=\E_\theta I_0(x\sqrt{Y_w})\le F_x(w).
+ \label{eq:balanced}
+\end{align}
+This average keeps terms with equal counts of positive and negative harmonics. The omitted constant terms are nonnegative.
+
+\claim{Proposition 3}{A material loss at a locally stable tone.}
+Let $c=(1-\epsilon)^{-1/2}$. If at some $x_0>0$
+\begin{equation}
+ \mathcal B_w(x_0)>I_0(cx_0),
+ \label{eq:warning}
+\end{equation}
+then $P(e_i)<(1-\epsilon)\gmax$ at every $x\ge x_0$ within the model. Wherever \eqref{eq:stability} also gives $\eta_x>\tau_i$, the tone remains a strict local maximum.
+
+\textit{Proof.} The coefficients of $x^{2n}$ in the difference between the two sides of \eqref{eq:warning} have the signs of $\E Y_w^n-c^{2n}$. Power means increase with $n$, so the signs can change only from negative to positive. Once positive, the series stays positive as $x$ increases. Convexity gives $\log I_0(cx)\ge c\log I_0(x)$. The inverse of $y\mapsto y+\log(1+\gamma y)$ is increasing, convex and zero at zero. The output voltage of $w$ therefore exceeds $c$ times that of the tone. Squaring proves the claim.\qed
+
+The test grants the tone a factor $1/(1-\epsilon)$ in RF power before comparison. On simulated link 38 the certified loss of the stable tone exceeds 20\% from $-11.73$ to $-11.60$~dBm. Whether an MRT start selects this tone is a separate question.
+
+\subsection{A bound on continuing the same search}
+A slow search and a trapped search can both trail a rival early on. A bound on the score around the current iterate can distinguish them.
+
+At a unit iterate $u$ let $\Pi=I-uu^\top$, $H=\nabla^2 F(u)$ and $G=\nabla F(u)$. Compute
+\begin{align}
+ m&=u^\top G,\quad e=\norm{\Pi G}_2,\quad
+ a=\lambda_{\max}(\Pi H\Pi),\nonumber\\
+ h&=\norm{\Pi H u}_2,\qquad d=u^\top H u .
+ \label{eq:derivs}
+\end{align}
+Here $e$ measures the available tangent slope, while $m$ accounts for the power taken from the present waveform when moving away from it. For $0<\rho<3/S$ put
+\begin{equation}
+ D_\rho=m-\frac{a+\rho h+\rho^2d/4}{1-S\rho/3}.
+ \label{eq:radius}
+\end{equation}
+
+\claim{Proposition 4}{A ceiling on all subsequent iterates.}
+If $\rho D_\rho>2e$, the present and every later output under \eqref{eq:T} satisfy
+\begin{equation}
+ P\le U_{\rm run}=\mathcal P\left(F(u)+\frac{e^2}{2D_\rho}\right).
+ \label{eq:run}
+\end{equation}
+Consequently $U_{\rm run}<(1-\epsilon)B$ proves that no iteration along the same trajectory can meet the prescribed tolerance.
+
+\textit{Proof.} For another feasible unit vector $w$ put $t=\norm{w-u}_2\le\rho$. Write $w-u=z-t^2u/2$ with $z\perp u$ and $\norm z_2\le t$. The linear term is at most $et-mt^2/2$. The Hessian quadratic form is bounded above by $t^2(a+th+t^2d/4)$. Since $|A^\top(w-u)|\le St$, the exponential remainder satisfies
+\[
+ e^s-1-s\le\frac{s^2}{2(1-|s|/3)},\quad |s|<3 .
+\]
+Apply this pointwise in \eqref{eq:F} to obtain
+\begin{equation}
+ F(w)-F(u)\le et-\tfrac12 D_\rho t^2 .
+ \label{eq:barrier}
+\end{equation}
+At $t=\rho$ the right side is negative. Everywhere inside it is at most $e^2/(2D_\rho)$.
+
+Could a discrete update jump over the boundary? From any iterate $v$, convexity and the linear maximization in \eqref{eq:T} give $F((1-\alpha)v+\alpha T(v))\ge F(v)$ for $0\le\alpha\le1$. Normalizing along this segment can only raise its score. Thus each step admits a continuous feasible path above its starting score. No such path from $u$ can cross the boundary of \eqref{eq:barrier}. Earlier scores were no larger by ascent.\qed
+
+\subsection{The decision on link 15}
+At $-11$~dBm, six MRT-started updates and $\rho=0.06$ give $U_{\rm run}\le191.6690$~nW. Tone 8 alone supplies at least 195.1743~nW. The entire trajectory loses at least 1.796\% of globally attainable DC. A tighter stopping tolerance cannot repair a 1\% loss here.
+
+At $-10.5$~dBm, the tone supplies at most 246.4734~nW. One update from MRT gives at least 262.7735~nW. Keeping the tone now costs at least 6.203\%, even though the exact map returns to it for initial reallocations of up to 0.193\% of transmit power (Appendix~\ref{app:checks}). Neither decision requires knowledge of the global optimizer. The bounds in Table~\ref{tab:test} show why evidence against one choice need not certify the other.

@@ -1,0 +1,870 @@
+\documentclass[10.5pt,a4paper]{article}
+
+% ============================================================================
+% PACKAGES & CLASSIC ACADEMIC TYPOGRAPHY
+% ============================================================================
+\usepackage[margin=0.9in, headheight=14pt]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.12}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,patterns,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black]{hyperref}
+
+% ============================================================================
+% MINIMALIST MONOCHROME PALETTE + ONE SPARING EMPHASIS ACCENT
+% ============================================================================
+\definecolor{Ink}{HTML}{111111}
+\definecolor{DarkGray}{HTML}{3F3F46}
+\definecolor{MidGray}{HTML}{71717A}
+\definecolor{RuleGray}{HTML}{D4D4D8}
+\definecolor{FillGray}{HTML}{F4F4F5}
+\definecolor{Accent}{HTML}{9B1C1C}       % Sparing academic crimson for emphasis
+\definecolor{AccentTint}{HTML}{FDF2F2}   % Barely-there tint for highlighted trap regions
+
+% ============================================================================
+% CLASSIC RESEARCH PAPER HEADERS, FOOTERS & SECTIONS
+% ============================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape Global Optimality and MRT Initialization in Multisine WPT}
+\fancyhead[R]{\footnotesize\scshape TCOM Revision Synthesis}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{MidGray}\leaders\hrule height \headrulewidth\hfill}}
+
+\titleformat{\section}
+  {\large\bfseries\color{Ink}}
+  {\thesection.}{0.5em}{}[\vspace{1.5pt}{\color{RuleGray}\titlerule[0.5pt]}]
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{Ink}}
+  {\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}
+  {\normalsize\itshape\color{Ink}}
+  {\thesubsubsection}{0.5em}{}
+
+\captionsetup{
+  font=small,
+  labelfont=bf,
+  margin=8pt
+}
+
+% ============================================================================
+% MINIMALIST ACADEMIC CALLOUT BOXES (BLACK/GRAY + SPARING ACCENT)
+% ============================================================================
+\newtcolorbox{summarybox}[1][]{
+  enhanced, breakable,
+  colback=FillGray!70, colframe=Ink,
+  boxrule=0pt, leftrule=2pt, toprule=0.4pt, bottomrule=0.4pt, rightrule=0.4pt,
+  borderline north={0.4pt}{0pt}{RuleGray},
+  borderline south={0.4pt}{0pt}{RuleGray},
+  borderline east={0.4pt}{0pt}{RuleGray},
+  arc=0pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  #1
+}
+
+\newtcolorbox{emphasisbox}[1][]{
+  enhanced, breakable,
+  colback=white, colframe=Accent,
+  boxrule=0pt, leftrule=2.2pt,
+  borderline north={0.4pt}{0pt}{RuleGray},
+  borderline south={0.4pt}{0pt}{RuleGray},
+  borderline east={0.4pt}{0pt}{RuleGray},
+  arc=0pt,
+  left=10pt, right=10pt, top=7pt, bottom=7pt,
+  #1
+}
+
+% ============================================================================
+% DOCUMENT START
+% ============================================================================
+\begin{document}
+\thispagestyle{plain}
+
+% --- CLASSIC RESEARCH PAPER TITLE BLOCK ---
+\begin{center}
+  {\footnotesize\scshape\color{MidGray} Research Synthesis \quad\textbar\quad IEEE TCOM Revision \quad\textbar\quad Human-Readable Edition}\\[6pt]
+  \rule{\textwidth}{0.9pt}\\[9pt]
+  {\Large\bfseries Global Optimality and the Reliability of MRT Initialization\\in Rectenna-Aware Multisine Wireless Power Transfer}\\[7pt]
+  {\normalsize\itshape\color{DarkGray} A self-contained explanation of the post-submission scaling audit, physical-power findings,\\the two-threshold failure mechanism, global loss bounds, and publication strategy}\\[8pt]
+  \rule{\textwidth}{0.4pt}
+\end{center}
+
+\vspace{4pt}
+
+% --- EXECUTIVE ABSTRACT / SUMMARY ---
+\begin{summarybox}
+\textbf{Executive Summary.} \emph{Can a wireless power transmitter start a local optimizer at Maximum-Ratio Transmission (MRT) and trust the resulting waveform?} \textbf{Often in the cases studied, but not unconditionally.} Counting stationary points---or observing that several starts converge to the same point---cannot bound how much extra DC power an unvisited feasible waveform could deliver.
+
+\vspace{4pt}
+\noindent\textbf{Three findings reshape the submitted paper (\texttt{ver 3}):}
+\begin{enumerate}[leftmargin=1.4em, itemsep=2pt, topsep=2pt]
+  \item \textbf{An accidental scaling bug inflated the original paper's drive.} Normalizing channel gains while holding transmit power fixed pushed modeled diode peak voltages from $\sim 1.2\text{ V}$ up to $25\text{--}73\text{ V}$. Restoring physical RF power levels ($-20$ to $0\text{ dBm}$) removes Theorem~1's uniqueness guarantee completely (\textcolor{Accent}{\textbf{0/498}} physical diagnostic cases pass).
+  \item \textbf{Central discovery---two distinct power thresholds ($x_g < x_{\text{loc}}$).} As RF power rises, the single strongest tone loses the \emph{global} comparison to a multi-tone waveform ($x_g$) \emph{before} small local perturbations off the single tone begin to help ($x_{\text{loc}}$). \textcolor{Accent}{\textbf{Between $x_g$ and $x_{\text{loc}}$, a local solver can be locally optimal yet operationally trapped in the wrong basin.}}
+  \item \textbf{Simple heuristics help, but can still miss $>2\%$ DC.} Comparing MRT-ascent against the strongest tone is provably exact on one restricted channel family, yet on synthetic shape \texttt{A12} a resonant two-tone start beats both by \textcolor{Accent}{\textbf{2.26\% DC}}---breaking a universal 1\% guarantee. Only a \textbf{global upper bound} can rigorously justify stopping.
+\end{enumerate}
+\end{summarybox}
+
+\vspace{6pt}
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.20}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.6cm} X}
+\toprule
+Engineering Decision & \textbf{What the Existing Evidence Supports} \\
+\midrule
+Transmit raw MRT directly & A better waveform exists in \textbf{all 74/74} physical-range comparisons. At $-20\text{ dBm}$, raw MRT gives up nearly half of optimal DC (median 44.5\% loss). At higher power ($-5$ to $0\text{ dBm}$), raw MRT stays within 1\% DC loss in \textbf{32/74} cases overall. \\
+\addlinespace[3pt]
+Optimize locally from MRT & All \textbf{228/228} pilot MRT starts matched the best observed value (as did uniform starts). A global upper bound certifies \textbf{44/74} saved MRT-started SCP solutions within \textbf{1\%} of the true global optimum; \textbf{30/74} lower-power cases remain mathematically open (no pilot failures seen). \\
+\addlinespace[3pt]
+Trust one start (or two) everywhere & \textcolor{Accent}{\textbf{Not universally safe.}} On measured link \texttt{W36}, MRT-started SCP lost slightly ($0.079\%$) to the strongest tone. On synthetic shape \texttt{A12}, even the better of MRT-ascent and the strongest tone fell \textcolor{Accent}{\textbf{2.26\%}} short of a feasible pair-started waveform. \\
+\addlinespace[3pt]
+Guarantee global recovery & One restricted family admits an exact two-candidate rule. More generally, a \textbf{global upper bound} justifies stopping once worst-case loss falls below tolerance. Direct branch-and-bound subdivision can close any positive tolerance in principle, at potentially exponential cost. \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of engineering decisions supported by the combined audit, pilot, and theoretical results.}
+\label{tab:decisions}
+\end{table}
+
+\clearpage
+
+% ============================================================================
+% GLOSSARY & PHYSICAL INTUITION
+% ============================================================================
+\section*{Notation and Plain-English Glossary}
+\addcontentsline{toc}{section}{Notation and Plain-English Glossary}
+
+The internal synthesis draws on seven technical documents (\texttt{[S, R, P, O, T, C, G]}). Table~\ref{tab:glossary} defines every recurring term, symbol, and channel identifier used below.
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.16}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.9cm} X}
+\toprule
+Term / Symbol / Code & \textbf{Plain-English Meaning} \\
+\midrule
+Multisine WPT & Wireless power transmission over $N=16$ evenly spaced tones near 915~MHz, with transmit phases aligned so all tones add coherently at the receiver's nonlinear diode. \\
+MRT ($v_M = r/\|r\|_2$) & \emph{Maximum-Ratio Transmission}: tone amplitudes proportional to channel gains $h_j$. Requires no iteration; maximizes \textbf{aligned peak RF voltage} $V_{\text{pk}}$. \\
+Strongest Tone (``Singleton'', $e_i$) & Placing 100\% of transmit power on the single tone with the largest gain. Maximizes \textbf{average RF input power} $P_{\text{in}}$. \\
+RF Ceiling ($p$) & Maximum average RF power any allocation can deliver to the receiver (attained by $e_i$). Quoted in dBm to compare links on a fair physical power scale. \\
+Drive Strength ($x$ or $S$) & Dimensionless measure of RF voltage relative to the diode's thermal scale $V_0 = \eta V_T = 27.153\text{ mV}$. Low $S$: quadratic diode regime; huge $S$: extreme peak-detector regime. \\
+Local Solver (SCP, PGA, SQP) & Iterative hill-climbing solvers that move uphill from an initial guess to a local peak (stationary point). \\
+Basin of Attraction & Set of starting points converging to the same local peak. Coexisting peaks create multiple basins and initialization traps. \\
+Global Upper Bound ($U$) & Certified ceiling on the objective achievable by \emph{any} feasible waveform, including hidden basins no local solver visited. \\
+\texttt{W07, W13, W23, W36...} & Real indoor channels (``workbook'' data) measured at 36 floor positions with a Vector Network Analyzer (VNA) on a $4\times 4$ distributed testbed. \\
+\texttt{A01, A08, A12, A17...} & Synthetic 16-tone channel shapes from the archived simulation suite. \\
+\bottomrule
+\end{tabularx}
+\caption{Plain-English definitions of recurring terminology, symbols, and channel identifiers.}
+\label{tab:glossary}
+\end{table}
+
+% --- FIGURE 1: MONOCHROME + SPARING ACCENT ---
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[font=\small]
+  % LEFT PANEL: STRONGEST TONE
+  \begin{scope}[shift={(0,0)}]
+    \draw[fill=white, draw=DarkGray, line width=0.6pt] (-0.25,-1.20) rectangle (7.45,3.85);
+    \node[anchor=north west, font=\footnotesize\bfseries] at (-0.10,3.72) {(a) Strongest Tone (Singleton $e_i$)};
+    \node[anchor=north west, font=\scriptsize\color{DarkGray}] at (-0.10,3.32) {100\% power on 1 tone $\rightarrow$ max \textbf{avg.\ RF power} $P_{\text{in}}$};
+
+    % Axes
+    \draw[->, color=MidGray] (0.2,1.15) -- (7.05,1.15) node[right, font=\scriptsize, color=Ink] {$t$};
+    \draw[->, color=MidGray] (0.2,0.08) -- (0.2,2.50) node[right, font=\scriptsize, color=Ink] {$v_{\text{in}}(t)$};
+
+    % Sine wave
+    \draw[color=DarkGray, line width=1.15pt, domain=0.25:6.85, samples=140]
+      plot (\x, {1.15 + 0.66*cos(deg(4.1*(\x-3.55)))});
+
+    % Peak annotation
+    \draw[dashed, color=MidGray] (0.2,1.81) -- (6.8,1.81);
+    \node[anchor=south east, font=\scriptsize\color{DarkGray}] at (6.85,1.86) {Moderate peak $V_{\text{pk}}$};
+
+    % Bottom caption band
+    \draw[color=RuleGray] (-0.25,-0.15) -- (7.45,-0.15);
+    \node[text width=7.2cm, align=center, font=\scriptsize\color{DarkGray}] at (3.60,-0.68)
+      {\textbf{Wins at low RF power ($-20\text{ dBm}$):} diode acts nearly quadratically ($e^y \approx 1 + y + \frac{1}{2}y^2$), rewarding average power.};
+  \end{scope}
+
+  % RIGHT PANEL: MRT
+  \begin{scope}[shift={(8.15,0)}]
+    \draw[fill=white, draw=DarkGray, line width=0.6pt] (-0.25,-1.20) rectangle (7.45,3.85);
+    \node[anchor=north west, font=\footnotesize\bfseries] at (-0.10,3.72) {(b) Maximum-Ratio Transmission (MRT $v_M$)};
+    \node[anchor=north west, font=\scriptsize\color{DarkGray}] at (-0.10,3.32) {Power across 16 tones $\rightarrow$ maximizes \textbf{coherent peak} $V_{\text{pk}}$};
+
+    % Axes
+    \draw[->, color=MidGray] (0.2,1.15) -- (7.05,1.15) node[right, font=\scriptsize, color=Ink] {$t$};
+    \draw[->, color=MidGray] (0.2,0.08) -- (0.2,2.50) node[right, font=\scriptsize, color=Ink] {$v_{\text{in}}(t)$};
+
+    % Coherent multisine pulse
+    \draw[color=Ink, line width=1.2pt, domain=0.25:6.85, samples=260]
+      plot (\x, {1.15 + 1.10*( (abs(\x-3.55)<0.001) ? 1 : (sin(deg(3.1*(\x-3.55)))/(3.1*(\x-3.55))) )*cos(deg(10.0*(\x-3.55)))});
+
+    % Peak annotation (sparing crimson emphasis!)
+    \draw[dashed, color=Accent, line width=0.8pt] (0.2,2.25) -- (6.8,2.25);
+    \node[anchor=south east, font=\scriptsize\bfseries\color{Accent}] at (6.85,2.28) {Sharp tall peak $V_{\text{pk}}$};
+
+    % Bottom caption band
+    \draw[color=RuleGray] (-0.25,-0.15) -- (7.45,-0.15);
+    \node[text width=7.2cm, align=center, font=\scriptsize\color{DarkGray}] at (3.60,-0.68)
+      {\textbf{Wins at high RF power ($\ge -5\text{ dBm}$):} exponential diode response explodes at voltage spikes, outweighing lower average power.};
+  \end{scope}
+\end{tikzpicture}
+\caption{Physical trade-off in rectenna-aware multisine WPT. Under the same transmit power budget, concentrating power on one tone maximizes average received power (a), whereas spreading power across all 16 tones in phase maximizes peak voltage (b).}
+\label{fig:tradeoff}
+\end{figure}
+
+% ============================================================================
+% SECTION 1
+% ============================================================================
+\section{Background: Why One Dominant Basin Looked Plausible}
+
+In a frequency-selective wireless link, maximizing harvested DC power across 16 tones is a \textbf{non-convex} optimization problem: it maximizes a convex average of exponentials over a convex power sphere. Local solvers are therefore guaranteed only to reach stationary points. The submitted paper (\texttt{[S]}) investigated whether competing high-performing local optima actually force transmitters to run slow multi-start searches.
+
+Three observations supported the original ``one dominant MRT basin'' interpretation:
+\begin{enumerate}[leftmargin=1.5em, itemsep=3pt]
+  \item \textbf{Independent starts clustered.} Across 36 synthetic channels with 20 random starts each (720 runs), corrected Projected Gradient Ascent (PGA) produced nearly identical directions on every channel. \emph{(However, 481 of 720 runs met the $10^{-6}$ stationarity tolerance while 239 hit line-search or iteration limits, showing directional agreement alone does not prove strict convergence.)}
+  \item \textbf{Adversarial searches rarely found persistent rivals.} Across 20 channels using 3,340 stress-test starts per solver, the MRT-associated endpoint class captured \textbf{87.6\%} (SCP-QCLP), \textbf{90.9\%} (PGA), and \textbf{95.1\%} (SQP) of returns. All 28 selected nonsparse SQP alternatives returned to the MRT class under both SCP-QCLP and PGA. On the 36 VNA-measured positions, all 828 runs per solver for SCP-QCLP and PGA landed in the MRT class.
+  \item \textbf{Stationarity explained the alignment.} On every active tone, the KKT equations give
+  \begin{equation}
+    s_j^\star \propto h_j \, \phi_j(s^\star), \qquad \phi_j(s) = \sum_{q} w_q(s)\cos(k_j \tau_q).
+  \end{equation}
+  The softmax weights $w_q(s)$ emphasize the largest voltage samples, where all aligned cosines sit near $1$. Consequently, the correction factors $\phi_j$ varied by at most $2.05\times 10^{-3}$ across 500 historical channel shapes, keeping $s^\star$ closely aligned with MRT.
+\end{enumerate}
+
+\textbf{What Theorem~1 added:} Submitted Theorem~1 proved a unique full-support global maximizer (and excluded all other KKT points above $\vartheta S$ for $\vartheta = 0.95$) whenever three explicit sampled conditions hold. Separately, a 20-channel warm-start benchmark reported iteration reductions from \textbf{2.1 $\to$ 1.0} (SCP-QCLP) and \textbf{46.5 $\to$ 1.9} (SQP) when switching from a generic start to MRT.
+
+\begin{emphasisbox}
+\textbf{\textcolor{Accent}{Archive Correction (28 vs.\ 86 SQP Alternatives).}} A post-submission audit (\texttt{[R]}) revealed that the 28 cross-solver SQP transfers came from a gap-filtered subset. Another \textbf{58} nonsparse SQP representatives were omitted by the gap screen (86 total). Their large projected-gradient residuals provide no evidence of competing stationary optima, but because they did not undergo the transfer test, the revised manuscript must report this scope accurately.
+\end{emphasisbox}
+
+% ============================================================================
+% SECTION 2
+% ============================================================================
+\section{The Scaling Audit: Restoring Physical Operating Power}
+
+\subsection{Separating Link Scale from Channel Shape}
+Consider $N = 16$ evenly spaced tones ($j = 0,\dots,15$, harmonic indices $k_j = 1457 + j$, frequencies $f_j = k_j \times 625\text{ kHz}$ around 915~MHz) with aligned phases. \emph{(The amplitude equations are identical for a single-antenna multisine link and a 16-antenna distributed link, though variable equivalence alone does not settle experimental antenna-to-frequency calibration.)}
+
+Writing $s = \sqrt{P_T}\,u$ ($u \ge 0$, $\|u\|_2 \le 1$), $R_s = 50\,\Omega$, and $V_0 = \eta V_T = 27.153\text{ mV}$, we factor the link into a physical power ceiling and a normalized shape:
+\begin{equation}
+  p = P_T \max_j h_j^2, \qquad r_j = \frac{h_j}{\max_\ell h_\ell} \in (0,1], \qquad x = \frac{\sqrt{2 R_s p}}{V_0}, \qquad b = x r, \qquad S = \|b\|_2.
+\end{equation}
+For fixed RF ceiling $p$, average received power and aligned peak voltage (Fig.~\ref{fig:tradeoff}) are
+\begin{equation}
+  P_{\text{in}}(u) = p \sum_j r_j^2 u_j^2 \quad (\text{max at } e_i), \qquad\qquad V_{\text{pk}}(u) = V_0 b^\top u \quad (\text{max at } v_M = r/\|r\|_2).
+\end{equation}
+The single-diode rectifier integrates the entire waveform via $F_x(u) = \mathbb{E}_\tau \exp\!\big(\sum_j b_j u_j \cos(k_j \tau)\big)$ and $L_x(u) = \log F_x(u)$. Converting to DC power ($R_L = 1600\,\Omega$, $I_s = 5\,\mu\text{A}$) solves $F = (1 + 3.394125 y)e^y$ for $y \ge 0$ and sets $P_{\text{dc}}(F) = (V_0 y)^2 / R_L$. These strictly increasing transforms preserve the exact optimizer, but \textbf{percentage gains in $F$, $L$, and DC power differ substantially}.
+
+\subsection{Why the Original High-Drive Scale Masked the Physics}
+Auditing the archived runs (\texttt{[R, O]}) uncovered a critical scaling artifact: \textbf{normalizing channel gain vectors while holding $P_T$ fixed at 1~W (or 10~W) changed the physical operating regime.} Holding 2,484 workbook allocations fixed, the median modeled peak RF voltage was \textbf{1.186~V} with raw stored gains, jumped to \textbf{24.84~V} after normalization, and reached \textbf{72.73~V} in the 10~W correction-factor replay.
+
+% --- FIGURE 2: SCALE AUDIT (BLACK/GRAY + SPARING ACCENT) ---
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xmode=log,
+  width=0.66\textwidth, height=5.1cm,
+  xmin=10, xmax=2600,
+  ymin=0.4, ymax=4.7,
+  ytick={1,2,3,4},
+  yticklabels={
+    {\scriptsize\textbf{Physical Diagnostics} ($-20\text{--}0\text{ dBm}$)},
+    {\scriptsize\textbf{Stored Workbook} (1~W, unnormalized)},
+    {\scriptsize\textbf{Old Adversarial} (normalized)},
+    {\scriptsize\textbf{Old Workbook} (normalized)}
+  },
+  xlabel={\small Dimensionless Drive Strength $S = \|b\|_2$ (log scale)},
+  xtick={10, 20, 50, 100, 258, 500, 1000, 2000},
+  xticklabels={10, 20, 50, 100, \textbf{258}, 500, 1000, 2000},
+  grid=major, major grid style={draw=RuleGray, dotted},
+  axis lines*=left,
+  tick label style={font=\scriptsize},
+  clip=false
+]
+  % Subtle monochrome shading for realistic zone vs faint accent for high-drive zone
+  \fill[FillGray] (axis cs:10,0.4) rectangle (axis cs:46.59,4.7);
+  \fill[AccentTint] (axis cs:257.98,0.4) rectangle (axis cs:2600,4.7);
+
+  % Vertical boundary lines
+  \draw[DarkGray, thick, dashed] (axis cs:46.59,0.4) -- (axis cs:46.59,4.7);
+  \node[anchor=south, font=\scriptsize\bfseries\color{Ink}, align=center] at (axis cs:21,4.75) {Physical Regime\\($S \le 46.59$)};
+
+  \draw[Accent, thick, dashed] (axis cs:257.98,0.4) -- (axis cs:257.98,4.7);
+  \node[anchor=south, font=\scriptsize\bfseries\color{Accent}, align=center] at (axis cs:800,4.75) {Submitted Paper's High-Drive Zone\\(Grid needs $S \ge 258$ for $\vartheta=0.95$)};
+
+  % Bars
+  \draw[line width=8pt, Ink] (axis cs:10.5,1) -- (axis cs:46.59,1);
+  \node[anchor=west, font=\scriptsize\bfseries\color{Accent}, fill=white, inner sep=1.2pt] at (axis cs:54,1) {0 / 498 pass Theorem 1};
+
+  \draw[line width=8pt, DarkGray] (axis cs:28.3,2) -- (axis cs:50.0,2);
+  \node[anchor=west, font=\scriptsize\color{DarkGray}, fill=white, inner sep=1.2pt] at (axis cs:58,2) {\textbf{\color{Accent}0 / 36 pass} ($V_{\text{pk}} = 1.19\text{ V}$)};
+
+  \draw[line width=8pt, MidGray] (axis cs:296.2,3) -- (axis cs:557.3,3);
+  \node[anchor=west, font=\scriptsize\bfseries\color{Ink}] at (axis cs:620,3) {20 / 20 pass};
+
+  \draw[line width=8pt, Ink] (axis cs:655.4,4) -- (axis cs:1031.6,4);
+  \node[anchor=east, font=\scriptsize\color{DarkGray}, align=right] at (axis cs:605,4) {\textbf{\color{Ink}36 / 36 pass}\\($V_{\text{pk}} = 24.84\text{ V}$)};
+\end{axis}
+\end{tikzpicture}
+\caption{Effect of restoring physical power levels. Normalizing gains shifted the original benchmarks an order of magnitude above realistic RF power, where Theorem~1 passes effortlessly; in the physical regime ($S \le 46.59$), 0/498 cases pass.}
+\label{fig:scale_audit}
+\end{figure}
+
+At physical RF ceilings ($-20$ to $0\text{ dBm}$), $S \le 46.59$. In continuous time, convexity proves that every feasible waveform satisfies
+\begin{equation}
+  L_x(u) \le \log I_0(S) < 0.94875\,S < 0.95\,S,
+\end{equation}
+so Theorem~1's $\vartheta = 0.95$ high-objective region is \textbf{mathematically empty}. Even after lowering the threshold on a $Q = 400{,}000$ grid, \textbf{0 of 498} physical diagnostic designs pass the remaining curvature tests. \emph{(Note: Absolute VNA calibration, reference planes, and column mapping remain unresolved; all DC figures are diode-model predictions.)}
+
+% ============================================================================
+% SECTION 3
+% ============================================================================
+\section{Empirical Behavior and Global Bounds at Physical Power}
+
+To test realistic power levels, a \textbf{76-case physical pilot} (\texttt{[P]}) evaluated 10 representative channel shapes (3 synthetic \texttt{A01, A08, A17}; 4 measured \texttt{W07, W19, W29, W33}; and 3 synthetic controls: flat, near-tie, dominant-tone) across 6 RF ceilings ($-20$ to $0\text{ dBm}$, giving 60 controlled cases), plus 16 fixed-transmit-power cases.
+
+\subsection{A Poor Transmit Waveform Can Still Be a Strong Initializer}
+At $-20\text{ dBm}$, the optimal waveform concentrates power on a few strong tones (median \textbf{4 active tones}). Transmitting raw MRT directly wastes nearly half of available DC power (median \textbf{44.47\%} loss; \textbf{61.46\%--61.61\%} on the near-tie control). Yet initializing an optimizer at that same MRT vector matched the best observed solution on \textbf{all 228/228} pilot runs (76 cases $\times$ 3 solvers)---and on the near-tie control at $-20\text{ dBm}$, the MRT-started SCP solution is certified within \textbf{0.389\%} of the true global optimum.
+
+% --- FIGURE 3: PILOT SUMMARY (MONOCHROME + SPARING ACCENT) ---
+\begin{figure}[h!]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\textwidth, height=5.2cm,
+  xlabel={\footnotesize RF Ceiling $p$ (dBm)},
+  ylabel={\footnotesize Median Raw MRT DC Loss (\%)},
+  xtick={-20,-15,-10,-5,-3,0},
+  ymin=0, ymax=52,
+  grid=major, major grid style={draw=RuleGray, dotted},
+  axis lines*=left,
+  tick label style={font=\scriptsize},
+  title={\footnotesize\bfseries (a) Raw MRT DC Power Loss vs.\ RF Power}
+]
+  % 1% tolerance line (sparing accent!)
+  \draw[Accent, dashed, thick] (axis cs:-21,1) -- (axis cs:1,1);
+  \node[anchor=south east, font=\tiny\bfseries\color{Accent}] at (axis cs:0.9,1.2) {1\% tolerance};
+
+  % Data curve in crisp black
+  \addplot[color=Ink, line width=1.35pt, mark=*, mark options={fill=Ink, scale=0.8}] coordinates {
+    (-20, 44.47)
+    (-15, 15.90)
+    (-10, 1.70)
+    (-5, 0.26)
+    (-3, 0.13)
+    (0, 0.06)
+  };
+  % Highlight worst point in accent
+  \addplot[only marks, mark=*, mark options={fill=Accent, draw=Accent, scale=0.95}] coordinates {(-20, 44.47)};
+
+  \node[anchor=west, font=\tiny\bfseries\color{Accent}] at (axis cs:-19.4, 45.5) {44.5\% (4 active tones)};
+  \node[anchor=west, font=\tiny\color{DarkGray}] at (axis cs:-14.4, 17.5) {15.9\% (16 tones)};
+  \node[anchor=south, font=\tiny\color{DarkGray}] at (axis cs:-10, 4.3) {1.70\%};
+  \node[anchor=south, font=\tiny\color{DarkGray}] at (axis cs:-3.8, 4.3) {$\le 0.26\%$};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar stacked,
+  width=\textwidth, height=5.2cm,
+  bar width=28pt,
+  ymin=0, ymax=84,
+  ylabel={\footnotesize Number of Cases (out of 74)},
+  symbolic x coords={Raw MRT, MRT + SCP},
+  xtick=data,
+  enlarge x limits=0.42,
+  grid=major, ymajorgrids=true, xmajorgrids=false,
+  major grid style={draw=RuleGray, dotted},
+  axis lines*=left,
+  tick label style={font=\scriptsize},
+  legend style={font=\tiny, at={(0.5,0.99)}, anchor=north, legend columns=3, draw=RuleGray, fill=white},
+  title={\footnotesize\bfseries (b) Global Certification at 1\% DC Tolerance}
+]
+  \addplot+[ybar, fill=DarkGray, draw=Ink] coordinates {(Raw MRT, 32) (MRT + SCP, 44)};
+  \addplot+[ybar, fill=FillGray, draw=MidGray] coordinates {(Raw MRT, 4) (MRT + SCP, 30)};
+  \addplot+[ybar, fill=Accent, draw=Accent] coordinates {(Raw MRT, 38) (MRT + SCP, 0)};
+  \legend{Certified $\le 1\%$, Open bound, Proven $>1\%$}
+
+  \node[font=\scriptsize\bfseries\color{white}] at (axis cs:Raw MRT, 16) {32};
+  \node[font=\scriptsize\bfseries\color{white}] at (axis cs:Raw MRT, 55) {38};
+  \node[font=\scriptsize\bfseries\color{white}] at (axis cs:MRT + SCP, 22) {44};
+  \node[font=\scriptsize\bfseries\color{Ink}] at (axis cs:MRT + SCP, 59) {30};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Physical-regime pilot summary. (a) Transmitting raw MRT loses substantial DC power below $-10\text{ dBm}$. (b) Optimizing via SCP from MRT removes all 38 proven $>1\%$ losses (accent) and certifies 44/74 cases globally within 1\%, leaving 30 lower-power bounds open.}
+\label{fig:pilot_summary}
+\end{figure}
+
+\subsection{Is MRT Uniquely Advantageous as an Initializer?}
+Not within the pilot. \textbf{Uniform (equal-power) starts also matched 228/228}---as did both seeded random starts. Even excluding MRT, uniform, and replay runs from the reference pool left MRT at 228/228. Speed gains over uniform at physical power were modest (Table~\ref{tab:pilot_speed}): across the 74 in-range SCP cases, MRT and uniform reached the same endpoint class on every case and used \textbf{3,118 vs.\ 3,163 total iterations} (a \textbf{1.42\%} saving). Adding a strict $10^{-6}$ KKT residual requirement leaves \textbf{149/228} MRT returns.
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.14}
+\small
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Median Objective Calls}} & \multicolumn{2}{c}{\textbf{Median Time (ms)}} & \textbf{MRT Used} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+\textbf{Solver} & MRT & Uniform & MRT & Uniform & \textbf{Fewer Calls} \\
+\midrule
+SCP & \textbf{6} & 6.5 & 12.5 & \textbf{11.2} & 45 / 76 \\
+PGA & \textbf{15} & 17 & \textbf{21.6} & 24.6 & 52 / 76 \\
+SQP & \textbf{23} & 33 & \textbf{41.5} & 54.9 & 66 / 76 \\
+\bottomrule
+\end{tabular}
+\caption{Physical-regime warm-start comparison across all 76 pilot cases. MRT saves calls most consistently for SQP; for SCP, median wall-clock time slightly favored uniform initialization.}
+\label{tab:pilot_speed}
+\end{table}
+
+\subsection{Global Certification Against Unvisited Waveforms}
+Agreement across local starts cannot rule out an unvisited superior basin. For a feasible waveform $v$, define the unharvested DC fraction $\mathcal{R}(v) = 1 - P_{\text{dc}}(F_x(v))/P_{\text{dc}}(F^\star)$. A valid global upper bound $U \ge F^\star$ and lower evaluation $f \le F_x(v)$ certify $\mathcal{R}(v) \le 1 - P_{\text{dc}}(f)/P_{\text{dc}}(U)$ against \emph{every} feasible waveform.
+
+Table~\ref{tab:global_bounds} evaluates the 74 in-range pilot cases (excluding two fixed-power links below $-20\text{ dBm}$) at a 1\% DC loss benchmark (\texttt{[G]}). At $-5, -3, 0\text{ dBm}$, \textbf{all 30/30 MRT-started SCP solutions} have a proven DC loss ceiling below \textbf{0.000006\%}. \emph{(Power alone still cannot pick raw MRT: at $0\text{ dBm}$, the flat control lost 0.0124\% while the dominant-tone control lost 5.28\%.)} The 30 open cases sit at lower power ($-20$ to $-10\text{ dBm}$ plus 7 fixed-power links) where the upper bound is too loose to decide; none is a demonstrated failure.
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.14}
+\small
+\begin{tabular}{lccccccc}
+\toprule
+ & & \multicolumn{3}{c}{\textbf{Transmit Raw MRT}} & \multicolumn{2}{c}{\textbf{After SCP from MRT}} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-7}
+\textbf{RF Ceiling} & \textbf{Cases} & Within 1\% & Over 1\% & Open & \textbf{Within 1\%} & Open \\
+\midrule
+$-20\text{ dBm}$ & 10 & 0 & 10 & 0 & 4 & 6 \\
+$-15\text{ dBm}$ & 10 & 0 & 10 & 0 & 2 & 8 \\
+$-10\text{ dBm}$ & 10 & 0 & 8 & 2 & 1 & 9 \\
+$-5\text{ dBm}$ & 10 & 8 & 2 & 0 & \textbf{10} & 0 \\
+$-3\text{ dBm}$ & 10 & 9 & 1 & 0 & \textbf{10} & 0 \\
+$0\text{ dBm}$ & 10 & 9 & 1 & 0 & \textbf{10} & 0 \\
+Fixed transmit power & 14 & 6 & 6 & 2 & 7 & 7 \\
+\midrule
+\textbf{Total} & \textbf{74} & \textbf{32} & \textbf{38} & \textbf{4} & \textbf{44} & \textbf{30} \\
+\bottomrule
+\end{tabular}
+\caption{Global DC loss certification across 74 in-range pilot cases (38 certified by the initial enclosure + 6 via limited subdivision). None of the 30 open cases is a demonstrated failure.}
+\label{tab:global_bounds}
+\end{table}
+
+% ============================================================================
+% SECTION 4
+% ============================================================================
+\newpage
+\section{The Central Discovery: Why Local Search Can Fail}
+
+\subsection{Two Distinct Power Thresholds ($x_g < x_{\text{loc}}$)}
+As RF drive $x$ rises from low power (where average RF power favors the strongest tone) to high power (where coherent peaks favor multi-tone waveforms), two distinct thresholds govern the strongest tone:
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Global threshold ($x_g$):} The drive level where \emph{some} feasible multi-tone waveform first beats the strongest tone. \emph{(Proven: for a unique leader, once a rival wins, it stays ahead through $x = 12$.)}
+  \item \textbf{Local stability threshold ($x_{\text{loc}}$):} The drive level where a \emph{sufficiently small} redistribution of power off the strongest tone first begins to help rather than hurt (determined by constrained curvature).
+\end{itemize}
+
+Whenever $x_g < x_{\text{loc}}$, the globally optimal waveform \textbf{jumps discontinuously} (a first-order transition), producing a double-well landscape in which two attracting local maxima coexist (Fig.~\ref{fig:two_thresholds}).
+
+% --- FIGURE 4: CENTERPIECE TWO-THRESHOLD TRAP (MONOCHROME + SPARING ACCENT) ---
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[font=\small]
+  % ===== TOP PART: W13 NUMBER LINE =====
+  \node[anchor=west, font=\small\bfseries] at (-0.1, 5.75) {(a) Proven Threshold Separation on Measured Channel \texttt{W13}};
+
+  % Segments (monochrome except AccentTint on TRAPPED!)
+  \fill[FillGray!60] (0, 4.15) rectangle (3.1, 4.78);
+  \fill[white] (3.1, 4.15) rectangle (8.1, 4.78);
+  \fill[AccentTint] (8.1, 4.15) rectangle (11.3, 4.78);
+  \fill[FillGray] (11.3, 4.15) rectangle (14.6, 4.78);
+
+  \draw[RuleGray] (0,4.78) -- (14.6,4.78);
+  \draw[->, thick, color=Ink] (0, 4.15) -- (15.0, 4.15) node[right, font=\footnotesize\bfseries] {$x$};
+  \draw[thick, color=DarkGray] (3.1, 4.00) -- (3.1, 4.78);
+  \node[below, font=\scriptsize] at (3.1, 3.98) {$1.25$};
+  \draw[thick, color=Accent] (8.1, 4.00) -- (8.1, 4.78);
+  \node[below, font=\scriptsize\bfseries\color{Accent}] at (8.1, 3.98) {$1.90$};
+  \draw[thick, color=Accent] (11.3, 4.00) -- (11.3, 4.78);
+  \node[below, font=\scriptsize\bfseries\color{Accent}] at (11.3, 3.98) {$2.1194$};
+
+  \node[font=\scriptsize\bfseries] at (1.55, 4.46) {Single Tone Wins};
+  \node[font=\scriptsize\color{DarkGray}] at (5.6, 4.46) {Global switch $x_g$ lies here};
+  \node[font=\scriptsize\bfseries\color{Accent}] at (9.7, 4.46) {TRAPPED};
+  \node[font=\scriptsize\bfseries] at (12.95, 4.46) {Can Escape};
+
+  \draw[decorate, decoration={brace, amplitude=4pt}, thick, color=Accent] (8.1, 4.86) -- (11.3, 4.86)
+    node[midway, above=4pt, font=\scriptsize\bfseries\color{Accent}] {Proven overlap ($x_g < x_{\text{loc}}$)};
+
+  % ===== BOTTOM PART: 3 HILL-CLIMBING CARTOONS =====
+  \node[anchor=west, font=\small\bfseries] at (-0.1, 3.35) {(b) Local Hill-Climbing Landscape Across the Three Regimes};
+
+  % --- Panel 1 ---
+  \begin{scope}[shift={(0, 0)}]
+    \draw[fill=white, draw=DarkGray, line width=0.5pt] (0,0) rectangle (4.6, 3.05);
+    \node[anchor=north, font=\scriptsize\bfseries] at (2.3, 2.95) {1. Below $x_g$ (e.g.\ \texttt{W36} low)};
+    \draw[->, MidGray] (0.35,0.48) -- (4.25,0.48);
+    \draw[->, MidGray] (0.35,0.48) -- (0.35,2.40);
+    \draw[line width=1.2pt, Ink] (0.42,2.08) .. controls (1.02,2.05) and (1.38,0.88) .. (2.10,0.82)
+      .. controls (2.75,0.78) and (3.15,1.42) .. (3.52,1.42) .. controls (3.88,1.42) and (4.08,0.98) .. (4.22,0.78);
+    \fill[Ink] (0.45,2.08) circle (2.1pt);
+    \node[anchor=south west, font=\tiny\bfseries] at (0.45,2.14) {Global max (1 tone)};
+    \fill[Accent] (3.50,1.42) circle (2.2pt);
+    \node[anchor=south, font=\tiny\bfseries\color{Accent}, align=center] at (3.44,1.50) {MRT trapped\\(loses $0.08\%$)};
+    \node[font=\tiny\color{DarkGray}] at (0.98,0.24) {1 tone};
+    \node[font=\tiny\color{DarkGray}] at (3.55,0.24) {Multi-tone};
+  \end{scope}
+
+  % --- Panel 2 (Trap Zone - sparing accent border!) ---
+  \begin{scope}[shift={(5.0, 0)}]
+    \draw[fill=AccentTint!55, draw=Accent, line width=0.9pt] (0,0) rectangle (4.6, 3.05);
+    \node[anchor=north, font=\scriptsize\bfseries\color{Accent}] at (2.3, 2.95) {2. Trap Zone $x_g < x < x_{\text{loc}}$ (\texttt{W13})};
+    \draw[->, MidGray] (0.35,0.48) -- (4.25,0.48);
+    \draw[->, MidGray] (0.35,0.48) -- (0.35,2.40);
+    \draw[line width=1.2pt, Ink] (0.42,1.38) .. controls (0.98,1.36) and (1.32,0.76) .. (1.92,0.76)
+      .. controls (2.55,0.76) and (3.05,2.02) .. (3.52,2.02) .. controls (3.92,2.02) and (4.10,1.20) .. (4.22,0.90);
+    \fill[Accent] (0.45,1.38) circle (2.2pt);
+    \node[anchor=south west, font=\tiny\bfseries\color{Accent}, align=left] at (0.42,1.45) {Local peak!\\(29.6 nW, stuck)};
+    \fill[Ink] (3.52,2.02) circle (2.1pt);
+    \node[anchor=south, font=\tiny\bfseries, align=center] at (3.40,2.08) {Global max (38.2 nW)};
+    \draw[<->, MidGray] (1.92,0.80) -- (1.92,1.34);
+    \node[anchor=west, font=\tiny\color{DarkGray}, fill=AccentTint!55, inner sep=0.8pt] at (2.00,1.06) {barrier};
+    \node[font=\tiny\color{DarkGray}] at (0.98,0.24) {1 tone};
+    \node[font=\tiny\color{DarkGray}] at (3.55,0.24) {Multi-tone};
+  \end{scope}
+
+  % --- Panel 3 ---
+  \begin{scope}[shift={(10.0, 0)}]
+    \draw[fill=white, draw=DarkGray, line width=0.5pt] (0,0) rectangle (4.6, 3.05);
+    \node[anchor=north, font=\scriptsize\bfseries] at (2.3, 2.95) {3. Above $x_{\text{loc}}$ (High Drive)};
+    \draw[->, MidGray] (0.35,0.48) -- (4.25,0.48);
+    \draw[->, MidGray] (0.35,0.48) -- (0.35,2.40);
+    \draw[line width=1.2pt, Ink] (0.42,0.76) .. controls (1.28,0.80) and (2.35,2.04) .. (3.48,2.04)
+      .. controls (3.92,2.04) and (4.10,1.24) .. (4.22,0.94);
+    \fill[MidGray] (0.45,0.76) circle (2.1pt);
+    \node[anchor=west, font=\tiny\color{DarkGray}, align=left] at (0.45,1.90) {Unstable\\(rolls uphill)};
+    \draw[->, thick, DarkGray] (0.85,1.00) -- (1.82,1.52);
+    \fill[Ink] (3.48,2.04) circle (2.1pt);
+    \node[anchor=south, font=\tiny\bfseries] at (3.38,2.10) {Unique peak};
+    \node[font=\tiny\color{DarkGray}] at (0.98,0.24) {1 tone};
+    \node[font=\tiny\color{DarkGray}] at (3.55,0.24) {Multi-tone};
+  \end{scope}
+\end{tikzpicture}
+\caption{The two-threshold mechanism. (a) On real channel \texttt{W13}, the global switch ($1.25 < x_g < 1.90$) precedes local instability ($x_{\text{loc}} \approx 2.1194$). (b) Intuitive hill-climbing sketch showing how a double-well barrier traps solvers (highlighted in crimson) on either side of the global switch.}
+\label{fig:two_thresholds}
+\end{figure}
+
+\textbf{Real-channel evidence:}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{\texttt{W13} at $-15\text{ dBm}$:} The strongest tone gives \textbf{29.58~nW} and is strictly locally optimal, trapping all three solvers started near it. Raw MRT already yields \textbf{36.83~nW} and climbs to \textbf{38.21~nW}---delivering 29\% more DC power even though average RF input power \emph{fell} to $-16.96\text{ dBm}$, because the aligned peak rose from 56~mV to 140~mV.
+  \item \textbf{\texttt{W36} reverses the ranking:} At $-14.8793\text{ dBm}$, MRT-started SCP \textcolor{Accent}{\textbf{lost by 0.079\%}} to tone~16 alone. Just $0.245\text{ dB}$ higher ($-14.6346\text{ dBm}$), it beat tone~16 by \textbf{0.645\%}. Both points lie below tone~16's local stability threshold, showing how a coarse pilot grid can step cleanly over a narrow failure interval.
+\end{itemize}
+
+\subsection{Physical Origin: Third-Tone Frequency Resonance}
+With only two tones, power shifts off the leader smoothly with \emph{no} jump ($x_g = x_{\text{loc}}$). The jump requires a \textbf{third tone} satisfying the equal-spacing resonance identity $2k_1 = k_0 + k_2$ (inherent to any uniform multisine grid). In the diode's fourth-order mixing term, two pairs share the same sum frequency and add coherently (creating a resonant cross-term $2ab^2c$).
+
+On a restricted channel family ($r_0 = 1$, $r_1^2 = r_2^2 = 1 - \varepsilon^2/8$, weak tail $0 < r_j \le \gamma$ for $j \ge 3$, scaled power $P = x^2/\varepsilon^2$):
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item In the limit, the global switch occurs at relative power $P_g \to \mathbf{0.862936\dots}$ while local instability occurs at $\mathbf{1.0}$---about \textbf{0.64~dB earlier}, jumping \textbf{14.6\%} of transmit power off the leader at once. Weakening the third tone removes the jump entirely.
+  \item \textbf{Exact Two-Candidate Theorem (\texttt{[T]}):} On $6/7 \le P \le 10/9$, both MRT and uniform starts converge to the same multitone limit $w(P)$, and keeping the better of $\{e_0, w(P)\}$ recovers a \textbf{provable global maximizer}:
+  \begin{equation}
+    u_{\text{out}} \in \arg\max_{v \in \{e_0,\, w(P)\}} F_x(v).
+  \end{equation}
+\end{itemize}
+
+\subsection{Beyond Two Candidates: Resonant Pairs, \texttt{W23}, \texttt{A12}, and Three Attractors}
+Outside that restricted family, even the inexpensive ``best of MRT-ascent and strongest tone'' policy can miss a superior multitone basin:
+\begin{enumerate}[leftmargin=1.5em, itemsep=2.5pt]
+  \item \textbf{Analytical counterexample (\texttt{[T]}):} With unequal near-leaders ($r_1^2 = 1 - 1.30 x^2/8$, $r_2^2 = 1 - 0.99 x^2/8$), every MRT iterate scores below the singleton, yet the starting pair $(\sqrt{0.995}, 0, \sqrt{0.005}, 0, \dots)$ beats it and converges to the unique global optimum.
+  \item \textbf{How a pair activates hidden tones (\texttt{W23}):} With aligned phases, a gradient term survives period averaging whenever its frequency combines with active frequencies to sum to zero. On \texttt{W23} at $-17.25\text{ dBm}$, leading offsets 7 and 11 (harmonics 1464 and 1468, $\gcd = 4$) activate reflected tones at $2(7)-11 = 3$ and $2(11)-7 = 15$ (Fig.~\ref{fig:w23_a12}a). An explicit 4-tone waveform with ratio $(1,8,18,4)$ achieves $L \ge 0.565134$, beating \emph{every} 2-tone waveform ($L \le 0.558914$) by at least \textbf{2.51\% DC} (and edging out MRT-ascent by 0.34\%: $10.524$ vs.\ $10.488\text{ nW}$).
+  \item \textbf{A $>2\%$ practical miss (\texttt{A12}):} At $-13.75\text{ dBm}$ (Fig.~\ref{fig:w23_a12}b), the strongest tone yields \textbf{53.417~nW}, MRT-ascent gives \textbf{65.046~nW}, and a pair-started waveform reaches \textbf{66.549~nW}. Taking the better of the first two leaves \textcolor{Accent}{\textbf{2.26\%}} of the pair-started DC power unclaimed---refuting a universal 1\% guarantee for the two-candidate rule.
+  \item \textbf{Three certified attractors (\texttt{[C]}):} On a synthetic channel at $-15.303\text{ dBm}$ ($x = 2$) with two resonant triples sharing offset~0---namely $(0,5,10)$ and $(0,7,14)$---strongest-tone ($F = 2.279585$), uniform ($F = 2.283921$, tones 0, 5, 10), and MRT ($F = 2.284041$, tones 0, 7, 14) converge to \textbf{three certified distinct strict local maxima} (terminal balls of radius $10^{-9}$, centers $>0.31$ apart).
+\end{enumerate}
+
+% --- FIGURE 5: W23 REFLECTIONS & A12 MISS (MONOCHROME + SPARING ACCENT) ---
+\begin{figure}[h!]
+\centering
+\begin{minipage}[t]{0.54\textwidth}
+\centering
+\begin{tikzpicture}[font=\scriptsize, scale=0.88]
+  \node[anchor=west, font=\footnotesize\bfseries] at (-0.3, 3.65) {(a) \texttt{W23}: Pair $(7,11)$ Activates Reflections};
+
+  \draw[thick, DarkGray] (0,0) -- (7.8,0);
+  \foreach \i in {0,...,15} {
+    \draw[MidGray] (\i*0.5, 0) -- (\i*0.5, -0.10);
+    \node[below, font=\tiny\color{DarkGray}] at (\i*0.5, -0.10) {\i};
+  }
+  \node[below, font=\tiny\color{DarkGray}] at (3.75, -0.45) {Tone offset $j$ (in-band multiples of $\gcd=4$: offsets 3, 7, 11, 15)};
+
+  % Bars: initial pair in solid black, activated reflections in sparing crimson
+  \fill[Accent] (3*0.5-0.12, 0) rectangle (3*0.5+0.12, 0.22);
+  \node[above, font=\tiny\bfseries\color{Accent}] at (3*0.5, 0.22) {1};
+
+  \fill[Ink] (7*0.5-0.12, 0) rectangle (7*0.5+0.12, 1.05);
+  \node[above, font=\tiny\bfseries] at (7*0.5, 1.05) {8};
+
+  \fill[Ink] (11*0.5-0.12, 0) rectangle (11*0.5+0.12, 2.25);
+  \node[above, font=\tiny\bfseries] at (11*0.5, 2.25) {18};
+
+  \fill[Accent] (15*0.5-0.12, 0) rectangle (15*0.5+0.12, 0.55);
+  \node[above, font=\tiny\bfseries\color{Accent}] at (15*0.5, 0.55) {4};
+
+  \draw[->, thick, Accent, bend right=28] (7*0.5-0.08, 1.35) to node[above, font=\tiny\bfseries] {$2(7)-11=3$} (3*0.5+0.05, 0.55);
+  \draw[->, thick, Accent, bend left=22] (11*0.5+0.13, 2.18) to node[above right, font=\tiny\bfseries, inner sep=1pt] {$2(11)-7=15$} (15*0.5-0.05, 0.72);
+
+  \fill[Ink] (0.1, 2.85) rectangle (0.35, 3.05); \node[anchor=west, font=\tiny] at (0.42, 2.95) {Initial pair (7, 11)};
+  \fill[Accent] (0.1, 2.50) rectangle (0.35, 2.70); \node[anchor=west, font=\tiny] at (0.42, 2.60) {Activated tones (3, 15)};
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.43\textwidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar,
+  bar shift=0pt,
+  width=\textwidth, height=4.4cm,
+  bar width=22pt,
+  ymin=45, ymax=73,
+  ylabel={\scriptsize Modeled DC Power (nW)},
+  symbolic x coords={1-Tone, MRT+Opt, Pair+Opt},
+  xtick={1-Tone, MRT+Opt, Pair+Opt},
+  enlarge x limits=0.28,
+  grid=major, ymajorgrids=true, xmajorgrids=false,
+  major grid style={draw=RuleGray, dotted},
+  axis lines*=left,
+  tick label style={font=\scriptsize},
+  title={\footnotesize\bfseries (b) \texttt{A12} ($-13.75\text{ dBm}$): 2.26\% Miss}
+]
+  \addplot+[ybar, fill=FillGray, draw=DarkGray] coordinates {(1-Tone, 53.42)};
+  \addplot+[ybar, fill=MidGray, draw=Ink] coordinates {(MRT+Opt, 65.05)};
+  \addplot+[ybar, fill=Ink, draw=Ink] coordinates {(Pair+Opt, 66.55)};
+
+  \node[above, font=\tiny\bfseries\color{DarkGray}] at (axis cs:1-Tone, 53.42) {53.42};
+  \node[above, font=\tiny\bfseries] at (axis cs:MRT+Opt, 65.05) {65.05};
+  \node[above, font=\tiny\bfseries] at (axis cs:Pair+Opt, 66.55) {66.55};
+
+  \draw[Accent, thick, dashed] (axis cs:MRT+Opt, 65.05) -- (axis cs:Pair+Opt, 65.05);
+  \node[font=\tiny\bfseries\color{Accent}, fill=AccentTint, draw=Accent, inner sep=1.8pt] at (axis cs:MRT+Opt, 70.6) {2.26\% DC missed!};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Multi-tone resonance beyond the two-candidate rule. (a) On \texttt{W23}, starting pair $(7,11)$ activates reflected tones $(3,15)$ via fourth-order mixing (accent). (b) On \texttt{A12}, a pair-started waveform beats both single-tone and MRT-started ascent by 2.26\% DC.}
+\label{fig:w23_a12}
+\end{figure}
+
+% ============================================================================
+% SECTION 5
+% ============================================================================
+\section{Engineering Conclusions and Publication Assessment}
+
+\subsection{Separating Candidate Generation from Stopping Certification}
+A transmitter faces two distinct tasks: \textbf{(1) finding a strong feasible waveform}, and \textbf{(2) certifying that further search cannot materially improve DC power.} Figure~\ref{fig:workflow} outlines the combined decision logic, and Table~\ref{tab:toolkit} compares what each existing method proves.
+
+% --- FIGURE 6: DECISION FLOWCHART (MONOCHROME + SPARING ACCENT) ---
+\begin{figure}[h!]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  node distance=0.50cm and 0.55cm,
+  box/.style={rectangle, draw=Ink, fill=white, line width=0.6pt, align=center, minimum height=0.85cm, inner sep=5pt},
+  dec/.style={diamond, aspect=2.3, draw=Ink, fill=FillGray!70, line width=0.6pt, align=center, inner sep=2pt},
+  ok/.style={rectangle, draw=Ink, fill=FillGray, line width=0.9pt, align=center, minimum height=0.85cm, inner sep=5pt},
+  warn/.style={rectangle, draw=Accent, fill=AccentTint!60, line width=0.8pt, align=center, minimum height=0.85cm, inner sep=5pt},
+  arr/.style={->, thick, >=Stealth, color=DarkGray}
+]
+  \node[box, text width=3.0cm] (start) {\textbf{1. Fast Local Solve}\\Start from MRT $\rightarrow v_{\text{MRT}}$};
+  \node[box, right=of start, text width=3.2cm] (two) {\textbf{2. Cheap Safety Check}\\Compare with $I_0(x)$ (1-tone)\\Keep best $v_{\text{best}}$};
+  \node[box, right=of two, text width=3.3cm] (bound) {\textbf{3. Global Upper Bound}\\Compute ceiling $U \ge F^\star$\\Worst-case DC gap $\bar{\mathcal{R}}$};
+  \node[dec, right=of bound, text width=1.85cm] (check) {$\bar{\mathcal{R}} \le 1\%$?};
+
+  \node[ok, below=0.85cm of check, text width=3.5cm] (stop) {\textbf{SAFE TO TRANSMIT}\\Certified within 1\% of true\\global optimum (even unseen)};
+  \node[warn, left=0.85cm of stop, text width=5.3cm] (open) {\textbf{\color{Accent}OPEN GAP (Not Yet Certified)}\\Try resonant-pair starts (cheap heuristic) or\\branch-and-bound subdivision (exact, expensive)};
+
+  \draw[arr] (start) -- (two);
+  \draw[arr] (two) -- (bound);
+  \draw[arr] (bound) -- (check);
+  \draw[arr] (check) -- node[right, font=\tiny\bfseries] {YES} (stop);
+  \draw[arr, color=Accent] (check.south west) -- ++(-0.38,-0.32) -| node[pos=0.18, below=1pt, font=\tiny\bfseries\color{Accent}] {NO} (open.north);
+\end{tikzpicture}
+\caption{Engineering workflow separating \emph{candidate generation} (Steps 1--2) from \emph{global stopping certification} (Step 3). Comparing finite candidates alone cannot bound the loss against an unseen rival such as \texttt{A12}.}
+\label{fig:workflow}
+\end{figure}
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.4cm} X X}
+\toprule
+Existing Method & \textbf{What It Establishes} & \textbf{Conditions and Practical Cost} \\
+\midrule
+Submitted uniqueness test \texttt{[S]} & Unique global max and no other KKT points above $\vartheta S$. & Needs all 3 sampled tests; passes \textbf{0/498} physical cases. Does not locate solver basins. \\
+\addlinespace[2.5pt]
+Strongest-tone bounds \texttt{[O]} & Certifies singleton globally; separate contraction test proves MRT ascent reaches it. & Cheap closed test / 1D split, but narrow coverage (6--8 of 498 passed). Failure proves nothing. \\
+\addlinespace[2.5pt]
+Two-candidate rule \texttt{[T]} & Best of MRT-ascent and strongest tone ($I_0(x)$). Exact on the equal-near-leader family. & Nearly free (1 solve + 1 Bessel eval). Outside family, can miss $>2\%$ (\texttt{A12}). Log-score error $\le \eta_L$ loses at most $2\eta_L$ vs.\ best candidate. \\
+\addlinespace[2.5pt]
+Resonant pair starts \texttt{[T, G]} & Can recover missed multitone basins; global recovery proved on one unequal-gain family. & Extra local solve; pairs can stay on restricted support; no universal pair-selection rule yet. \\
+\addlinespace[2.5pt]
+Global loss bound \texttt{[G]} & Bounds worst-case DC shortfall of \emph{any} waveform (incl.\ raw MRT) vs.\ all rivals. & Requires global value enclosure; certified \textbf{44/74} optimized cases at 1\%. Cost not yet real-time benchmarked. \\
+\addlinespace[2.5pt]
+Direct RF subdivision \texttt{[G]} & Guaranteed to return a feasible waveform within any positive tolerance $\varepsilon > 0$. & Requires unbounded resources/precision in theory; potentially exponential runtime. \\
+\bottomrule
+\end{tabularx}
+\caption{Comparison of existing analytical and computational tools for multisine WPT waveform design.}
+\label{tab:toolkit}
+\end{table}
+
+\clearpage
+
+\subsection{Claim-by-Claim Evidence Scorecard}
+Table~\ref{tab:scorecard} separates general theorems, conditional theorems, computer-assisted proofs, observations, counterexamples, and open questions so every claim in the TCOM resubmission stays strictly calibrated to its evidence.
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{2.8cm} X c}
+\toprule
+Evidence Class & \textbf{Claim and Exact Boundary of Inference} & \textbf{Source} \\
+\midrule
+General Theorem & Log and DC transforms preserve optimizer; active KKT gives gain $\times$ correction; $F_x(u) \le I_0(S)$; exact normalized-gradient ascent converges to a stationary point. & S, O \\
+\addlinespace[2pt]
+Conditional Theorem & (1) Three sampled conditions $\Rightarrow$ high-value uniqueness. (2) Unique leader wins at weak drive and loses globally at most once through $x=12$. (3) Two-candidate rule is exact on the near-tied family. (4) Contraction test certifies global recovery of strongest tone (6 dominant controls passed). (5) Nondegenerate index identity links attractors to stationary points. (6) Direct subdivision converges to any $\varepsilon>0$. & S, O, T, C, G \\
+\addlinespace[2pt]
+Computer-Assisted & (1) \texttt{W13} global switch precedes local instability. (2) Three distinct attractors certified on one finite-drive synthetic link. (3) Explicit \texttt{W23} quartet beats all pairs; 32 raw and 44 optimized pilot rows certified within 1\% DC loss. & O, C, G \\
+\addlinespace[2pt]
+Observation & Historical high-drive concentration \& 28 transfers; 0/498 physical rows pass old test; 228/228 MRT and 228/228 uniform starts matched in physical pilot (cost savings depend on solver/metric). & S, R, O, P \\
+\addlinespace[2pt]
+\textcolor{Accent}{Counterexample} & Unequal-gain family disproves universal two-candidate recovery; \texttt{W36} and \texttt{A12} give numerical misses for 1-candidate and 2-candidate policies respectively. & T, O, G \\
+\addlinespace[2pt]
+Open Question & How often do material ($>1\%$) misses occur on calibrated real-world links? Does a cheap, general recovery strategy exist that always closes the gap? & All \\
+\bottomrule
+\end{tabularx}
+\caption{Claim-by-claim evidence audit. Computer-assisted entries report existing verified numerical bounds.}
+\label{tab:scorecard}
+\end{table}
+
+\subsection{Publication Assessment for IEEE Transactions on Communications}
+
+\begin{summarybox}
+\small
+\textbf{Editorial Verdict: A defensible theory-led paper, not a universal deployment claim.}\\[3pt]
+\textbf{Strongest coherent contribution:} The central IEEE TCOM story is that \emph{the globally best multisine waveform can jump before a local solver has any incentive to move ($x_g < x_{\text{loc}}$).} This separation is provable, driven by multitone resonance, visible at physical power scales, and consequential for initialization. Pairing this mechanism with the restricted global rule, the counterexamples (\texttt{W36}, \texttt{A12}, \texttt{W23}, 3-attractor), and the instance-specific global loss bound turns an analytical observation into a concrete design result.\\[3pt]
+\textbf{Core conceptual distinction:} \emph{Uniqueness}, \emph{basin attraction}, and \emph{useful DC performance} are distinct properties. A certified value bound justifies stopping without counting every stationary point.\\[3pt]
+\textbf{What deserves less emphasis:} Weak-drive rankings alone (merely a baseline), the growing-grid stationary counting construction (does not establish 16-tone reliability), and direct subdivision as a real-time solver.
+\end{summarybox}
+
+\vspace{4pt}
+
+\begin{emphasisbox}
+\small
+\textbf{\textcolor{Accent}{Three Honest Limitations to Acknowledge in Resubmission:}}
+\begin{enumerate}[leftmargin=1.4em, itemsep=1.5pt, topsep=2pt]
+  \item \textbf{30 open gaps remain} in the 74-case physical comparison, and the small selected sample cannot estimate population failure frequency.
+  \item \textbf{Legacy empirical caveats:} Archived gain normalization, the incomplete SQP transfer screen (28 of 86), and mixed termination accuracy limit the earlier empirical interpretation.
+  \item \textbf{No physical DC measurements:} Workbook mapping and absolute calibration remain provisional, and \emph{no delivered DC power was measured}. Real-time certification cost and broader literature novelty also remain unsettled.
+\end{enumerate}
+\textbf{The remaining scientific question:} \emph{Can a transmitter tell cheaply from the channel and operating point when a single MRT-initialized solve deserves trust---at a cost below searching widely?} Existing proofs answer this on particular families; the global bound answers it on individual instances; neither establishes a general low-cost rule.
+\end{emphasisbox}
+
+\clearpage
+
+% ============================================================================
+% APPENDICES
+% ============================================================================
+\appendix
+\section{Plain-English Guide to the Mathematical Appendices}
+
+This appendix translates the technical derivations of Report~3 (Appendices A--E) into concise, self-contained summaries of what each proof establishes and how its mechanism operates.
+
+\subsection{Appendix A: The High-Drive Theorem and Its Physical Limit}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{How Theorem~1 worked:} With $m = b/S$, MRT satisfies $L_Q(m) \ge S - \log Q$, so $S \ge \log Q/(1-\vartheta)$ confines every global maximizer to the spherical cap $m^\top u \ge \vartheta$. In squared power variables $p_j = u_j^2$, the Hessian is congruent to $H - \text{diag}(g_j/u_j)$. Requiring lower gradient bounds $\phi_j^- > 0$ and trace bound $\chi < 1$ makes the objective strictly concave on the convex power cap, proving a unique full-support global maximizer.
+  \item \textbf{Why the guarantee disappears twice at physical power:} (1) In continuous time, convexity yields $F_x(u) \le I_0(A) \le I_0(S)$; at $S = 46.59$, $I_0(S) \le e^S \sqrt{\pi/(8S)}$ gives $\log I_0(S)/S < 0.94875 < 0.95$, so the $\vartheta = 0.95$ cap is empty. (2) On a $Q = 400{,}000$ grid, $\vartheta = 0.95$ requires $S \ge 257.98$; lowering $\vartheta$ restores attainment, yet 0 of 498 physical diagnostics pass the remaining $\phi_j^- > 0$ and $\chi < 1$ checks.
+  \item \textbf{Asymptotic survival:} As $x \to \infty$, $L_x(u)/S \to m^\top u$ uniformly, so optimal directions tend toward MRT---without yielding a finite-power error bound.
+\end{itemize}
+
+\subsection{Appendix B: Strongest-Tone Local Stability and Global Exclusion}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Computing $x_{\text{loc}}$:} Along $u(t) = \sqrt{1-t^2}\,e_i + td$, the constrained second variation is $d_J^\top(M - \lambda I)d_J$ with $\lambda = xI_1(x)/I_0(x)$, $M_{jj} = b_j^2/2$, and $M_{j\ell} = \frac{b_j b_\ell I_2(x)}{2I_0(x)}\mathbf{1}_{\{j+\ell=2i\}}$. Thus unused tones couple only in \textbf{symmetric reflected pairs} around tone $i$. Because $f(x) = I_1(x)/(xI_0(x))$ decreases strictly, checking $1\times 1$ blocks ($f(x) > a_j/2$) and $2\times 2$ blocks ($f(x) > \frac{a_j+a_\ell-2a_ja_\ell}{2(1-a_ja_\ell)}$, $a_j=r_j^2$) gives a unique local crossing $x_{\text{loc}}$. Across 498 diagnostics, 61 were locally stable and 437 could improve.
+  \item \textbf{Global and contraction tests:} A Taylor remainder bound around $u_i e_i$ certifies the singleton globally on 6/498 cases (1 interval) and 8/498 (256 cells). A stricter contraction bound $\kappa = (e^B-1)\rho/(B\lambda) < 1$ guarantees every positive-leader start converges to $e_i$ (passed only by the 6 dominant controls).
+\end{itemize}
+
+\subsection{Appendix C: Threshold Separation, Attraction, and Stationary Counting}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Monotone global advantage:} Letting $Z = \sum_j r_j u_j e^{ik_j\tau}$ and $Y = |Z|^2$, the balanced expansion of $(F_x(u)-I_0(x))/B_0(x)$ is a positively weighted average of $(\mathbb{E}Y^n-1)/n$ whose weights shift monotonically to higher $n$ as $x$ increases (unbalanced terms begin only at degree $\ge 197$ and also grow on $0 < x \le 12$). Hence the singleton loses globally at most once through $x = 12$.
+  \item \textbf{Rigorous \texttt{W13} bracket:} Rational checks prove $\mathbb{E}(Y-1)^2 \le 8.28(1-\mathbb{E}Y)$ at $x=1.25$, certifying a strict deficit for every rival (unbalanced RF tail $< 10^{-260}$). At $x=1.90$, six balanced MRT terms already exceed $2.14745 > I_0(1.90) < 2.12775$, bracketing $1.25 < x_g < 1.90 < x_{\text{loc}} \approx 2.1194$.
+  \item \textbf{Three-tone reduction:} Eliminating the weak tail yields $32(F_x-I_0(x))/x^4 = (ab+bc)^2 + (ac)^2 - C(b^2+c^2) + O(x^2)$ ($C = 1/P$). The resonant cross-term $2ab^2c$ produces a discontinuous jump at $C_* \approx 1/0.862936$; setting $c = 0$ leaves $(1-C)b^2 - b^4$, whose maximizer leaves zero continuously. In the restricted parameter interval, reduced dynamics trap both MRT and uniform starts inside an inward-pointing rectangle containing only the multitone maximum.
+  \item \textbf{Index identity (why stationary counts mislead):} Nonnegative Fourier coefficients force sparse supports to activate only harmonics divisible by their GCD, so singletons remain fixed even when repelling. Topological degree on the simplex gives
+  \begin{equation}
+    n_0 = 1 + n_1 - n_2 + n_3 - \cdots
+  \end{equation}
+  where $n_0$ counts attractors and $n_q$ counts non-missing-improving stationary points with $q$ unstable active eigenvalues. A weak-drive construction with two resonant triples has \textbf{22 stationary allocations} yet only \textbf{3 attractors}.
+\end{itemize}
+
+\subsection{Appendix D: Global Upper Bounds and Direct Subdivision}
+\begin{itemize}[leftmargin=1.5em, itemsep=2pt]
+  \item \textbf{Circular-convolution upper model $G(u)$:} Averaging $I_0$ over $M$ envelope phases (odd $M$) replaces linear convolution with circular convolution modulo $M$: $G(u) = \sum_{n\ge 0} \|(b\odot u)^{*n}\|_2^2/(4^n(n!)^2)$. Wrapping adds only nonnegative cross terms, while for $S \le 47$ the dropped unbalanced RF tail (degree $\ge 197$) is at most $\delta = \sum_{k\ge 197} 47^k/k! < 10^{-34}$, so $F_x(u) \le G(u) + \delta$ everywhere.
+  \item \textbf{Monotonicity and box tightening:} A two-copy uniform symmetry argument (requiring odd $M$) proves $\nabla \log G(u)$ is \textbf{componentwise increasing}. Combined with an Euler-identity lower bound on the multiplier $\mu$, any box $l \le w \le h$ containing the maximizer $w$ of $G$ tightens via $g(l)/\mu_{\text{hi}} \le w \le g(h)/\mu_{\text{lo}}$, and convexity bounds $\log G(w) - \log G(v) \le \frac{\mu}{2}\|w - v\|_2^2$. Outward-rounded integer arithmetic ($M=243$, then $M=49$, $\le 24$ splits) certified \textbf{44/74} cases at 1\%.
+  \item \textbf{Complete fallback:} Because $G$'s maximizer can differ from $F_x$'s, full completeness restarts branch-and-bound on the sphere directly with $F_x$: since $\|\nabla L_x\|_2 \le 47$, a box of diameter $d$ and midpoint $v$ satisfies $F^\star \le F_x(v)/(1 - 47 d^2/2)$, guaranteeing convergence to any positive tolerance without a uniform runtime bound.
+\end{itemize}
+
+\subsection{Appendix E: Data Provenance, Denominators, and Source Key}
+
+\begin{table}[h!]
+\centering
+\renewcommand{\arraystretch}{1.14}
+\footnotesize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{3.0cm} c X}
+\toprule
+Cohort & \textbf{Count} & \textbf{Construction and Exact Scope} \\
+\midrule
+Diagnostics & 498 & 20 synthetic + 36 workbook + 3 controls at 6 ceilings (354), plus 36 workbook rows at 5, 20, 80, 200~mW (144). \\
+Pilot cases & 76 & 10 shapes (\texttt{A01, A08, A17, W07, W19, W29, W33} + 3 controls) at 6 ceilings (60), plus 4 workbook shapes at 4 fixed powers (16). \\
+Primary pilot runs & 1,824 & 76 cases $\times$ 3 solvers $\times$ 8 starts (MRT, uniform, strongest, perturbed strongest, leading pair, inverse gain, 2 random). 1,818 passed feasibility/PG; 1,531 matched best score (201 inferior stationary singletons). \\
+Class replays & 522 & First representative of each of 174 nominal classes rerun with all 3 solvers (all passed PG; 228 matched best score). Tightening clustering tolerances $10\times$ gives 177 classes. \\
+Global value checks & 74 & 76 pilot cases minus 2 fixed-power links (\texttt{ID 373, 387}) below $-20\text{ dBm}$; one saved MRT-started SCP ray per case. \\
+\bottomrule
+\end{tabularx}
+\caption{Denominators reconciled across Report~3. Pilot runs used 2,048 envelope points; direct RF verification on 400k/800k samples across 2,355 returns matched $L$ within $7.19\times 10^{-13}$.}
+\end{table}
+
+\noindent\textbf{Internal Source Key:}
+\texttt{[S]} Submitted TCOM paper (\texttt{ver 3}, Yoo, Cho, and Kim, pp.~1--12);
+\texttt{[R]} Revision review and physical-parameter audit;
+\texttt{[P]} Physical-regime MATLAB R2025b pilot archive;
+\texttt{[O]} \emph{When Does a Single Tone Stop Being Optimal?};
+\texttt{[T]} \emph{Two Power Thresholds in Multisine WPT};
+\texttt{[C]} \emph{How Many Basins Can Multisine Power Transfer Have?};
+\texttt{[G]} \emph{When Can a Multisine Transmitter Stop at MRT?}
+
+\end{document}

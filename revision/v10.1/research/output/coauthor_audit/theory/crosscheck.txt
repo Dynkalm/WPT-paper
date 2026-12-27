@@ -1,0 +1,16 @@
+Finite leader thresholds checked 63 max block error 1.762143111888647e-14 max residual eigenvalue 2.7589366138414317e-12
+birth stationarity 1.1686590000565186e-14 largest curvature 3.916571927886636e-15 F minus leader -0.00039787596026852334
+exchange stationarity 1.2138599615027132e-14 largest curvature -0.031897105105378666 F minus leader -4.440892098500626e-16
+simulated 48 lower endpoint sufficient at -6 dBm
+archived 14 lower endpoint sufficient at -5 dBm
+constructed 6 lower endpoint sufficient at -3 dBm
+W13 rival beats stable leader inside -16.013769247817926 -14.799515057650845 dBm
+W36 rival beats stable leader inside -14.57770561668154 -14.27465452185885 dBm
+H45 rival beats stable leader inside -19.086611950461226 -18.99550802388443 dBm
+Triplet rival beats stable leader inside -17.15669262053599 -16.582995997539786 dBm
+E rival beats stable leader inside -8.84200229225518 -8.420087768283834 dBm
+W19 rival beats stable leader inside -20.4038438347108 -20.39628805919614 dBm
+Rigorous I0(46.59) / exp(0.95*46.59) upper, shown approximately 0.6020474253691228
+log I0(46.59) / 46.59 approx 0.9391088418739355
+Direct threshold matrices 60 largest difference 9.843592607694518e-11
+PASS

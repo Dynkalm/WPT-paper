@@ -1,0 +1,23 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,tikz,geometry,booktabs,tabularx,hyperref}
+\ifdefined\XeTeXversion
+\IfFileExists{times.ttf}{%
+\DeclareFontFamily{TU}{wpttimes}{}
+\DeclareFontShape{TU}{wpttimes}{m}{n}{<->"[times.ttf]"}{}
+\DeclareFontShape{TU}{wpttimes}{m}{it}{<->"[timesi.ttf]"}{}
+\DeclareFontShape{TU}{wpttimes}{b}{n}{<->"[timesbd.ttf]"}{}
+\DeclareFontShape{TU}{wpttimes}{bx}{n}{<->ssub*wpttimes/b/n}{}
+\DeclareFontShape{TU}{wpttimes}{b}{it}{<->"[timesbi.ttf]"}{}
+\DeclareFontShape{TU}{wpttimes}{bx}{it}{<->ssub*wpttimes/b/it}{}
+\DeclareFontFamily{TU}{wpsans}{}
+\DeclareFontShape{TU}{wpsans}{m}{n}{<->"[arial.ttf]"}{}
+\DeclareFontShape{TU}{wpsans}{b}{n}{<->"[arialbd.ttf]"}{}
+\DeclareFontShape{TU}{wpsans}{bx}{n}{<->ssub*wpsans/b/n}{}
+\renewcommand{\rmdefault}{wpttimes}
+\renewcommand{\sfdefault}{wpsans}
+}{}
+\fi
+\begin{document}
+hello \textbf{Why} \textrm{Research Note} \textit{sample}. \textsf{Heading.} $b_i=xr_i$
+\end{document}

@@ -1,0 +1,141 @@
+% Candidate A: Minimal 2D Three-Regime Phase Diagram (IEEE single-column, 3.50 in)
+% Embeddable TikZ/PGFPlots fragment (direct \input inside a LaTeX figure environment).
+% Natively proportioned at 3.50 in total width with strict 8-9 pt print font floor.
+% Uses only cached lmodern regular-weight upright + math fonts (no \bfseries).
+\begingroup
+\providecolor{PMInk}{HTML}{1A1A1A}
+\providecolor{PMMid}{HTML}{595959}
+\providecolor{PMRule}{HTML}{CCCCCC}
+\providecolor{PMBand}{HTML}{F2F2F2}
+\providecolor{PMCrimson}{HTML}{9B1C1C}
+
+\begin{tikzpicture}
+  \begin{axis}[
+    name=pm,
+    width=6.32cm,
+    height=4.85cm,
+    scale only axis=true,
+    xmin=-30, xmax=0,
+    ymin=0.40, ymax=1.00,
+    xtick={-30,-25,-20,-15,-10,-5,0},
+    ytick={0.4,0.5,0.6,0.7,0.8,0.9,1.0},
+    yticklabel style={/pgf/number format/fixed, /pgf/number format/fixed zerofill, /pgf/number format/precision=1},
+    xlabel={\small RF ceiling $p_{\max}$ (dBm)},
+    ylabel={\small Runner-up ratio $r = b_{(2)}/b_{(1)}$},
+    xlabel style={yshift=-1.5pt, color=PMInk},
+    ylabel style={yshift=1.5pt, color=PMInk},
+    tick label style={font=\footnotesize, color=PMInk},
+    axis x line*=bottom,
+    axis y line*=left,
+    axis line style={draw=PMInk, line width=0.55pt},
+    tick style={draw=PMInk, line width=0.45pt},
+    tick align=outside,
+    major tick length=2.5pt,
+    clip=true
+  ]
+    % --- Regime II light-gray band (x_loc^sym to x_high^R6, exact dense coordinates) ---
+    \addplot[draw=none, fill=PMBand] coordinates {
+      (-4.82, 0.4000) (-5.63, 0.4200) (-6.76, 0.4500) (-7.64, 0.4750)
+      (-8.49, 0.5000) (-9.29, 0.5250) (-10.07, 0.5500) (-10.89, 0.5774)
+      (-11.55, 0.6000) (-12.26, 0.6250) (-12.97, 0.6500) (-13.67, 0.6750)
+      (-14.38, 0.7000) (-14.58, 0.7071) (-15.10, 0.7250) (-15.83, 0.7500)
+      (-16.60, 0.7750) (-17.40, 0.8000) (-18.25, 0.8250) (-19.18, 0.8500)
+      (-20.22, 0.8750) (-21.43, 0.9000) (-22.58, 0.9200) (-23.62, 0.9350)
+      (-24.89, 0.9500) (-25.94, 0.9600) (-26.57, 0.9650) (-27.28, 0.9700)
+      (-28.11, 0.9750) (-29.12, 0.9800) (-30.00, 0.9836)
+      (-30.00, 1.0000) (-11.09, 1.0000) (-11.08, 0.9990) (-11.04, 0.9950)
+      (-11.00, 0.9900) (-10.91, 0.9800) (-10.86, 0.9750) (-10.81, 0.9700)
+      (-10.77, 0.9650) (-10.72, 0.9600) (-10.63, 0.9500) (-10.48, 0.9350)
+      (-10.33, 0.9200) (-10.12, 0.9000) (-9.84, 0.8750) (-9.55, 0.8500)
+      (-9.25, 0.8250) (-8.92, 0.8000) (-8.57, 0.7750) (-8.21, 0.7500)
+      (-7.82, 0.7250) (-7.52, 0.7071) (-7.40, 0.7000) (-6.97, 0.6750)
+      (-6.50, 0.6500) (-6.00, 0.6250) (-5.48, 0.6000) (-4.97, 0.5774)
+      (-4.32, 0.5500) (-3.68, 0.5250) (-3.01, 0.5000) (-2.28, 0.4750)
+      (-1.50, 0.4500) (-0.49, 0.4200) (0.00, 0.4073) (0.00, 0.4000)
+    } -- cycle;
+
+    % --- Subtle hairline marking the physical upper limit r = 1 ---
+    \draw[PMRule, line width=0.4pt] (axis cs:-30, 1.00) -- (axis cs:0, 1.00);
+
+    % --- Boundary 1: Theorem B2 analytic certificate x_B2^sym (worst-case sym) ---
+    \addplot[color=PMMid, line width=0.5pt, dash pattern=on 2.5pt off 1.8pt] coordinates {
+      (-7.01, 0.4000) (-7.72, 0.4200) (-8.71, 0.4500) (-9.50, 0.4750)
+      (-10.25, 0.5000) (-10.98, 0.5250) (-11.68, 0.5500) (-12.43, 0.5774)
+      (-13.04, 0.6000) (-13.71, 0.6250) (-14.37, 0.6500) (-15.04, 0.6750)
+      (-15.72, 0.7000) (-15.91, 0.7071) (-16.41, 0.7250) (-17.12, 0.7500)
+      (-17.86, 0.7750) (-18.65, 0.8000) (-19.49, 0.8250) (-20.41, 0.8500)
+      (-21.45, 0.8750) (-22.65, 0.9000) (-23.80, 0.9200) (-24.83, 0.9350)
+      (-26.10, 0.9500) (-27.16, 0.9600) (-27.78, 0.9650) (-28.49, 0.9700)
+      (-29.32, 0.9750) (-30.33, 0.9800)
+    };
+
+    % --- Boundary 2: Theorem A exact local stability exit x_loc^sym ---
+    \addplot[color=PMInk, line width=0.7pt] coordinates {
+      (-4.82, 0.4000) (-5.63, 0.4200) (-6.76, 0.4500) (-7.64, 0.4750)
+      (-8.49, 0.5000) (-9.29, 0.5250) (-10.07, 0.5500) (-10.89, 0.5774)
+      (-11.55, 0.6000) (-12.26, 0.6250) (-12.97, 0.6500) (-13.67, 0.6750)
+      (-14.38, 0.7000) (-14.58, 0.7071) (-15.10, 0.7250) (-15.83, 0.7500)
+      (-16.60, 0.7750) (-17.40, 0.8000) (-18.25, 0.8250) (-19.18, 0.8500)
+      (-20.22, 0.8750) (-21.43, 0.9000) (-22.58, 0.9200) (-23.62, 0.9350)
+      (-24.89, 0.9500) (-25.94, 0.9600) (-26.57, 0.9650) (-27.28, 0.9700)
+      (-28.11, 0.9750) (-29.12, 0.9800) (-30.00, 0.9836)
+    };
+
+    % --- Boundary 3: Report 6 high-drive contraction boundary x_high^R6 ---
+    \addplot[color=PMInk, line width=0.7pt] coordinates {
+      (0.28, 0.4000) (-0.49, 0.4200) (-1.50, 0.4500) (-2.28, 0.4750)
+      (-3.01, 0.5000) (-3.68, 0.5250) (-4.32, 0.5500) (-4.97, 0.5774)
+      (-5.48, 0.6000) (-6.00, 0.6250) (-6.50, 0.6500) (-6.97, 0.6750)
+      (-7.40, 0.7000) (-7.52, 0.7071) (-7.82, 0.7250) (-8.21, 0.7500)
+      (-8.57, 0.7750) (-8.92, 0.8000) (-9.25, 0.8250) (-9.55, 0.8500)
+      (-9.84, 0.8750) (-10.12, 0.9000) (-10.33, 0.9200) (-10.48, 0.9350)
+      (-10.63, 0.9500) (-10.72, 0.9600) (-10.77, 0.9650) (-10.81, 0.9700)
+      (-10.86, 0.9750) (-10.91, 0.9800) (-11.00, 0.9900) (-11.04, 0.9950)
+      (-11.08, 0.9990) (-11.09, 1.0000)
+    };
+
+    % --- Save anchor coordinates for unclipped overlays ---
+    \coordinate (cRegI)    at (axis cs:-22.5,  0.535);
+    \coordinate (cRegII)   at (axis cs:-15.0,  0.912);
+    \coordinate (cRegIII)  at (axis cs:-4.1,   0.855);
+
+    \coordinate (cLblB2)   at (axis cs:-17.90, 0.742);
+    \coordinate (cLblXloc) at (axis cs:-7.45,  0.488);
+    \coordinate (cLblXR6)  at (axis cs:-4.55,  0.590);
+
+    \coordinate (cCaseD)   at (axis cs:-19.04, 0.9992);
+    \coordinate (cCaseB)   at (axis cs:-15.30, 1.0000);
+    \coordinate (cR5)      at (axis cs:-12.30, 0.7610);
+    \coordinate (cCaseE)   at (axis cs:-8.80,  0.6304);
+  \end{axis}
+
+  % --- Region labels directly inside regions (regular weight, 8-9 pt, crimson ONLY on Regime II) ---
+  \node[font=\small, color=PMInk, align=center] at (cRegI)
+    {I\\[-0.5pt]{\footnotesize single-tone}\\[-1.5pt]{\footnotesize optimum}};
+
+  \node[font=\small, color=PMCrimson, align=center] at (cRegII)
+    {II\\[-0.5pt]{\footnotesize multiple}\\[-1.5pt]{\footnotesize local optima}};
+
+  \node[font=\small, color=PMInk, align=center] at (cRegIII)
+    {III\\[-0.5pt]{\footnotesize unique}\\[-1.5pt]{\footnotesize multitone}\\[-1.5pt]{\footnotesize optimum}};
+
+  % --- Direct horizontal labels beside the three boundaries (consistent x notation, 8 pt) ---
+  \node[font=\footnotesize, color=PMMid, anchor=east] at (cLblB2)
+    {$x_{\mathrm{B2}}^{\mathrm{sym}}$ (cert.)};
+
+  \node[font=\footnotesize, color=PMInk, anchor=west] at (cLblXloc)
+    {$x_{\mathrm{loc}}^{\mathrm{sym}}$};
+
+  \node[font=\footnotesize, color=PMInk, anchor=west] at (cLblXR6)
+    {$x_{\mathrm{high}}^{\mathrm{R6}}$};
+
+  % --- Four concrete Regime II landmarks (small open circles, 8 pt direct labels) ---
+  \foreach \pt in {cCaseD, cCaseB, cR5, cCaseE} {
+    \draw[PMInk, fill=white, line width=0.55pt] (\pt) circle (1.5pt);
+  }
+  \node[font=\footnotesize, color=PMInk, anchor=south east, xshift=6pt,  yshift=2.5pt] at (cCaseD) {Case D};
+  \node[font=\footnotesize, color=PMInk, anchor=south west, xshift=-6pt, yshift=2.5pt] at (cCaseB) {Case B};
+  \node[font=\footnotesize, color=PMInk, anchor=south, yshift=2.5pt]                   at (cR5)    {7-path};
+  \node[font=\footnotesize, color=PMInk, anchor=south, xshift=-6.5pt, yshift=2.5pt]    at (cCaseE) {Case E};
+\end{tikzpicture}
+\endgroup
