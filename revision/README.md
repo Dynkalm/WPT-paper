@@ -1,5 +1,7 @@
 # TCOM revision workspace
 
+**[Response v11](response-v11/README.md)** tracks the new evidence, 42 replies and supplementary package. The paper remains v10.1.
+
 **Current revision** · [v10.1 paper, source, research files and reproducibility guide](v10.1/README.md). Start there for the 96-link sweep, 39 missed operating points, 384 timing cases, high-drive intervals, hardware sensitivities and seven-path example. [Physical-regime](physical-regime/) holds the original 76-case MATLAB pilot underlying the revised solver tables. The review below refers to the earlier submission.
 
 Use the [research review](research-review.md) to trace the submission back to the experiments. The [reviewer checklist in issue #2](https://github.com/Dynkalm/WPT-paper/issues/2) is the shared record of progress.

@@ -1,6 +1,6 @@
 # WPT-paper
 
-**Current coauthor draft · 27 December 2026**
+**Manuscript v10.1 · [Response v11 and numerical supplement](revision/response-v11/README.md) · 27 December 2026**
 
 [Warm-Start Reliability and Multi-Basin Structure in Rectenna-Aware Multisine Wireless Power Transfer](revision/v10.1/paper/1227ver10_1.pdf)
 
