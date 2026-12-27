@@ -1,0 +1,216 @@
+% Fig. 4: Subcritical Global Switch and 1D Spherical DC Barriers on Triplet
+% 100% exact Python computation (M=256, verified vs Q=40,000 direct RF to <1e-8 nW).
+% IEEE double-column width: 7.16 in = 18.18 cm
+\documentclass[border=0.5pt]{standalone}
+\input{fig_style.tex}
+
+\begin{document}
+\begin{tikzpicture}[>=Stealth, font=\fontsize{8.3}{9.8}\selectfont]
+
+  % Exact 7.16 in = 18.18 cm outer canvas envelope
+  \path[use as bounding box] (-1.05, -0.96) rectangle (17.13, 5.75);
+
+  % ==========================================================================
+  % PANEL (a): EXACT TRIPLET BIFURCATION DIAGRAM
+  % Exact events:
+  %   x_SN  = 1.5880 (-17.307 dBm, 7.53% off-leader at fold birth)
+  %   x_g   = 1.6026 (-17.227 dBm, 13.02% abrupt global jump)
+  %   x_loc = 1.7260 (-16.583 dBm, Bessel local exit; 0.644 dB hysteresis)
+  % ==========================================================================
+  \node[anchor=south west, color=Ink, font=\fontsize{8.5}{10}\selectfont]
+    at (0.00cm, 5.24cm) {(a) Subcritical bifurcation on Triplet ($0.644\text{ dB}$ hysteresis)};
+
+  \begin{axis}[
+    name=bif,
+    at={(0.05cm, 0.05cm)},
+    width=7.55cm,
+    height=4.15cm,
+    scale only axis=true,
+    tcom axis,
+    xmin=1.56, xmax=1.76,
+    ymin=-1.4, ymax=31.0,
+    xtick={1.56,1.60,1.64,1.68,1.72,1.76},
+    ytick={0,10,20,30},
+    xlabel={Strongest-tone drive $x$},
+    ylabel={Power off strongest tone (\%)},
+    xlabel style={yshift=-1pt},
+    ylabel style={yshift=-1pt},
+  ]
+    % Coexistence shading: pre-tie [x_SN, x_g] in TintGray, hysteresis [x_g, x_loc] in Crimson!7
+    \fill[TintGray]  (axis cs:1.5880, -1.4) rectangle (axis cs:1.6026, 31.0);
+    \fill[Crimson!7] (axis cs:1.6026, -1.4) rectangle (axis cs:1.7260, 31.0);
+
+    % Subtle vertical event lines
+    \draw[MidGray, densely dashed, line width=0.45pt] (axis cs:1.5880, 7.53)  -- (axis cs:1.5880, 28.0);
+    \draw[Navy!65, densely dashed, line width=0.45pt] (axis cs:1.6026, -1.4)  -- (axis cs:1.6026, 28.0);
+    \draw[Crimson!65, densely dashed, line width=0.45pt] (axis cs:1.7260, -1.4) -- (axis cs:1.7260, 28.0);
+
+    % Unstable 1-tone continuation (x > x_loc)
+    \addplot[color=MidGray, densely dotted, line width=0.75pt]
+      table[col sep=comma, x=x, y=pct_unstab_1t]{data/fig4a_triplet_bifurcation.csv};
+
+    % Unstable saddle separatrix
+    \addplot[color=MidGray, densely dashed, line width=0.75pt]
+      table[col sep=comma, x=x, y=pct_saddle]{data/fig4a_triplet_bifurcation.csv};
+
+    % Inferior multitone branch [x_SN, x_g] (Amber)
+    \addplot[color=Amber, line width=1.2pt]
+      table[col sep=comma, x=x, y=pct_inf_mt]{data/fig4a_triplet_bifurcation.csv};
+
+    % Locally stable but inferior 1-tone branch [x_g, x_loc] (Crimson)
+    \addplot[color=Crimson, line width=1.15pt]
+      table[col sep=comma, x=x, y=pct_local_1t]{data/fig4a_triplet_bifurcation.csv};
+
+    % Global optimal branches: 1-tone [1.56, x_g] and multitone [x_g, 1.76] (Navy)
+    \addplot[color=Navy, line width=1.3pt]
+      table[col sep=comma, x=x, y=pct_global_1t]{data/fig4a_triplet_bifurcation.csv};
+    \addplot[color=Navy, line width=1.3pt]
+      table[col sep=comma, x=x, y=pct_global_mt]{data/fig4a_triplet_bifurcation.csv};
+
+    % Jump arrow at global tie x_g = 1.6026 (0% -> 13.02%)
+    \draw[Navy, line width=0.7pt, ->, >={Stealth[length=3pt, width=2.2pt]}]
+      (axis cs:1.6026, 0.8) -- (axis cs:1.6026, 12.1);
+
+    % Event markers
+    \fill[Amber]   (axis cs:1.5880, 7.528)  circle (1.5pt);
+    \fill[Navy]    (axis cs:1.6026, 0.000)  circle (1.4pt);
+    \fill[Navy]    (axis cs:1.6026, 13.024) circle (1.5pt);
+    \draw[Crimson, fill=white, line width=0.75pt] (axis cs:1.7260, 0.000) circle (1.7pt);
+
+    % Clean top event labels
+    \node[anchor=south east, color=Amber, font=\fontsize{7.4}{8.5}\selectfont, inner sep=1pt]
+      at (axis cs:1.5865, 25.8) {Birth};
+    \node[anchor=south west, color=Navy, font=\fontsize{7.4}{8.5}\selectfont, inner sep=1pt]
+      at (axis cs:1.6045, 25.8) {Global tie};
+    \node[anchor=east, color=Crimson, font=\fontsize{7.4}{8.5}\selectfont, inner sep=1pt]
+      at (axis cs:1.7215, 19.6) {Exit $x_{\mathrm{loc}}$};
+
+    % Direct branch annotations
+    \node[anchor=west, color=Navy, font=\fontsize{7.5}{8.6}\selectfont]
+      at (axis cs:1.608, 10.6) {13.02\% jump};
+
+    \node[anchor=north, color=Navy, font=\fontsize{7.6}{8.8}\selectfont]
+      at (axis cs:1.672, 19.6) {Global multitone};
+
+    \node[anchor=south, color=MidGray, font=\fontsize{7.4}{8.5}\selectfont]
+      (sadl) at (axis cs:1.655, 5.2) {Saddle};
+    \draw[MidGray, line width=0.45pt] (sadl.south west) -- (axis cs:1.630, 1.80);
+
+    \node[anchor=south, color=Crimson, font=\fontsize{7.4}{8.5}\selectfont]
+      at (axis cs:1.670, 0.5) {Local $e_1$ ($0.644\text{ dB}$)};
+
+    \node[anchor=south, color=Navy, font=\fontsize{7.3}{8.4}\selectfont, align=center]
+      at (axis cs:1.574, 0.6) {Global\\$e_1$};
+  \end{axis}
+
+  % Secondary top x-axis on Panel (a): RF input ceiling p_max (dBm)
+  \begin{axis}[
+    at={(bif.south west)},
+    anchor=south west,
+    width=7.55cm,
+    height=4.15cm,
+    scale only axis=true,
+    xmin=1.56, xmax=1.76,
+    ymin=-1.4, ymax=31.0,
+    axis x line*=top,
+    axis y line=none,
+    xtick={1.56,1.60,1.64,1.68,1.72,1.76},
+    xticklabels={$-17.46$,$-17.24$,$-17.03$,$-16.82$,$-16.61$,$-16.41$},
+    xlabel={RF input ceiling $p_{\max}$ (dBm)},
+    xlabel style={font=\fontsize{7.8}{9}\selectfont, color=MidGray, yshift=-3pt},
+    tick label style={font=\fontsize{7.3}{8.4}\selectfont, color=MidGray},
+    axis line style={draw=Ink, line width=0.5pt},
+    tick style={draw=Ink, line width=0.45pt},
+    tick align=inside,
+    major tick length=2.2pt,
+    clip=false,
+  ]
+  \end{axis}
+
+  % ==========================================================================
+  % PANEL (b): STACKED EXACT 1D SPHERICAL DC BARRIERS ON TRIPLET
+  % Top: x = 1.595 (-17.27 dBm, pre-tie: e1 10.156 > MT 10.150 nW, 0.055% loss)
+  % Bot: x = 1.700 (-16.71 dBm, post-tie: MT 13.330 > e1 13.178 nW, 1.143% loss)
+  % ==========================================================================
+  \node[anchor=south west, color=Ink, font=\fontsize{8.5}{10}\selectfont]
+    at (9.35cm, 5.24cm) {(b) 1D spherical DC barriers before and after the tie};
+
+  % --- Top sub-axis: x = 1.595 ---
+  \begin{axis}[
+    name=barTop,
+    at={(9.55cm, 2.52cm)},
+    width=7.30cm,
+    height=2.05cm,
+    scale only axis=true,
+    tcom axis,
+    xmin=-0.03, xmax=1.03,
+    ymin=10.1465, ymax=10.1582,
+    xtick={0,0.25,0.5,0.75,1},
+    xticklabels={},
+    ytick={10.148,10.152,10.156},
+    yticklabels={10.148,10.152,10.156},
+    ylabel={DC (nW)},
+    ylabel style={font=\fontsize{7.8}{9}\selectfont, yshift=-1pt},
+    tick label style={font=\fontsize{7.5}{8.6}\selectfont},
+    ymajorgrids=true,
+    major grid style={draw=RuleGray!70, line width=0.35pt, densely dotted},
+  ]
+    \addplot[color=Ink, line width=1.1pt]
+      table[col sep=comma, x=t, y=Pdc_nW]{data/fig4b_triplet_barrier_1595.csv};
+    \fill[Navy]  (axis cs:0.0, 10.15593) circle (1.8pt);
+    \fill[Amber] (axis cs:1.0, 10.15040) circle (1.8pt);
+    \draw[MidGray, densely dotted, line width=0.5pt] (axis cs:0.62, 10.14847) -- (axis cs:0.62, 10.1465);
+
+    \node[anchor=west, color=Navy, font=\fontsize{7.4}{8.5}\selectfont]
+      at (axis cs:0.03, 10.1566) {$e_1$: $10.156\text{ nW}$ (global)};
+    \node[anchor=east, color=Amber, font=\fontsize{7.4}{8.5}\selectfont, align=right]
+      at (axis cs:0.98, 10.1544) {MRT: $10.150\text{ nW}$\\($-0.055\%$ trap)};
+    \node[anchor=south west, color=MidGray, font=\fontsize{7.2}{8.3}\selectfont]
+      at (axis cs:0.01, 10.1470) {$x = 1.595$ ($-17.27\text{ dBm}$)};
+    \node[anchor=south, color=MidGray, font=\fontsize{6.9}{7.8}\selectfont]
+      at (axis cs:0.62, 10.1490) {barrier dip};
+  \end{axis}
+
+  % --- Bottom sub-axis: x = 1.700 ---
+  \begin{axis}[
+    name=barBot,
+    at={(9.55cm, 0.05cm)},
+    width=7.30cm,
+    height=2.05cm,
+    scale only axis=true,
+    tcom axis,
+    xmin=-0.03, xmax=1.03,
+    ymin=13.155, ymax=13.360,
+    xtick={0,0.25,0.5,0.75,1},
+    xticklabels={$0$ ($e_1$),$0.25$,$0.50$,$0.75$,$1$ (MT)},
+    ytick={13.18,13.25,13.33},
+    yticklabels={13.18,13.25,13.33},
+    xlabel={Fraction along normalized path, $t$},
+    ylabel={DC (nW)},
+    xlabel style={font=\fontsize{8.0}{9.2}\selectfont, yshift=-1pt},
+    ylabel style={font=\fontsize{7.8}{9}\selectfont, yshift=-1pt},
+    tick label style={font=\fontsize{7.5}{8.6}\selectfont},
+    ymajorgrids=true,
+    major grid style={draw=RuleGray!70, line width=0.35pt, densely dotted},
+  ]
+    \addplot[color=Ink, line width=1.1pt]
+      table[col sep=comma, x=t, y=Pdc_nW]{data/fig4b_triplet_barrier_1700.csv};
+    \fill[Crimson] (axis cs:0.0, 13.17756) circle (1.8pt);
+    \fill[Navy]    (axis cs:1.0, 13.32997) circle (1.8pt);
+
+    % Horizontal dashed reference from trapped e1 to show 1.143% gap cleanly
+    \draw[Crimson!60, densely dashed, line width=0.5pt] (axis cs:0.0, 13.17756) -- (axis cs:0.96, 13.17756);
+    \draw[Crimson, line width=0.6pt, <->] (axis cs:0.92, 13.180) -- (axis cs:0.92, 13.326);
+
+    \node[anchor=south west, color=Crimson, font=\fontsize{7.3}{8.3}\selectfont, align=left]
+      at (axis cs:0.02, 13.196) {trapped $e_1$\\$13.178\text{ nW}$};
+    \node[anchor=east, color=Navy, font=\fontsize{7.4}{8.5}\selectfont]
+      at (axis cs:0.96, 13.344) {Global MT: $13.330\text{ nW}$};
+    \node[anchor=east, color=Crimson, font=\fontsize{7.3}{8.4}\selectfont, fill=white, inner sep=1pt]
+      at (axis cs:0.89, 13.246) {$1.143\%$ loss};
+    \node[anchor=north west, color=MidGray, font=\fontsize{7.2}{8.3}\selectfont]
+      at (axis cs:0.01, 13.354) {$x = 1.700$ ($-16.71\text{ dBm}$)};
+  \end{axis}
+
+\end{tikzpicture}
+\end{document}

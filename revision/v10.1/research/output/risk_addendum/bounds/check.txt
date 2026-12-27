@@ -1,0 +1,7 @@
+simple 513 of 9696 points; 27 links; max passing factor 0.999645833240526
+Worst MRT shortfall % 2.1094237467877974e-12 worst tone discrepancy % 2.320366121466577e-12
+refined 711 of 9696 points; 33 links; max passing factor 0.9997774729544499
+Worst MRT shortfall % 2.1094237467877974e-12 worst tone discrepancy % 2.320366121466577e-12
+pilot matched 74 rows
+fresh matched 384 rows
+PASS. Tested both sides of each fine threshold and all pilot and fresh rows independently.

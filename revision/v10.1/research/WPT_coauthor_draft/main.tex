@@ -1,0 +1,99 @@
+% First coauthor draft. Compile main.tex with Tectonic or XeLaTeX.
+% All plots are vector source. See README.md and EVIDENCE.md.
+\documentclass[letterpaper,11pt,twocolumn]{article}
+\usepackage[left=16.6mm,right=16.6mm,top=18mm,bottom=17.5mm,headheight=11pt,headsep=5mm]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,array,tabularx,tikz,graphicx,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The Optimization Landscape of Rectenna-Aware Multisine Wireless Power Transfer},pdfauthor={Hyunjune Yoo, Hyunmin Cho, and Sol Kim},pdfsubject={Coauthor draft 1. Finite waveform quality, competing maxima and practical recovery}}
+% Use locally supplied system Times if present in the build directory.
+% On a standard TeX installation prefer Times New Roman or TeX Gyre Termes.
+\ifdefined\XeTeXversion
+\IfFileExists{times.ttf}{
+\DeclareFontFamily{TU}{wpttimes}{}
+\DeclareFontShape{TU}{wpttimes}{m}{n}{<->"[times.ttf]"}{}
+\DeclareFontShape{TU}{wpttimes}{m}{it}{<->"[timesi.ttf]"}{}
+\DeclareFontShape{TU}{wpttimes}{b}{n}{<->"[timesbd.ttf]"}{}
+\DeclareFontShape{TU}{wpttimes}{bx}{n}{<->ssub*wpttimes/b/n}{}
+\DeclareFontShape{TU}{wpttimes}{b}{it}{<->"[timesbi.ttf]"}{}
+\DeclareFontShape{TU}{wpttimes}{bx}{it}{<->ssub*wpttimes/b/it}{}
+\renewcommand{\rmdefault}{wpttimes}
+}{\IfFileExists{fontspec.sty}{\usepackage[no-math]{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{}}}{}}
+\fi
+\setlength{\columnsep}{5.8mm}
+\setlength{\parindent}{1em}
+\clubpenalty=10000\widowpenalty=10000\displaywidowpenalty=10000
+\setlength{\parskip}{0pt}
+\setlength{\tabcolsep}{3pt}
+\setlength{\emergencystretch}{1.25em}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt}
+\setlength{\floatsep}{10pt}
+\renewcommand{\topfraction}{.94}
+\renewcommand{\dbltopfraction}{.94}
+\renewcommand{\textfraction}{.05}
+\renewcommand{\floatpagefraction}{.8}
+\renewcommand{\arraystretch}{1.08}
+\DeclareMathSizes{10}{10}{7}{6}
+\DeclareMathSizes{9}{9}{6}{6}
+\DeclareMathSizes{8}{8}{6}{6}
+\DeclareMathSizes{8.5}{8}{6}{6}
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{10}{11.85}\abovedisplayskip=5pt plus 1pt minus 1pt\belowdisplayskip=5pt plus 1pt minus 1pt\abovedisplayshortskip=2pt\belowdisplayshortskip=3pt}
+\renewcommand\small{\@setfontsize\small{9}{10.6}}
+\renewcommand\footnotesize{\@setfontsize\footnotesize{8.5}{10}}
+\renewcommand\section{\@startsection{section}{1}{0pt}{9pt plus 1pt minus 2pt}{4pt}{\centering\normalfont\fontsize{10.4}{12.1}\selectfont\MakeUppercase}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{7pt plus 1pt minus 1pt}{3pt}{\normalfont\itshape}}
+\renewcommand\thesection{\Roman{section}}
+\renewcommand\thesubsection{\Alph{subsection}}
+\renewcommand\@seccntformat[1]{\csname the#1\endcsname.\enspace}
+\renewcommand\figurename{Fig.}
+\renewcommand\tablename{TABLE}\renewcommand\thetable{\Roman{table}}
+\long\def\@makecaption#1#2{\ifx\@captype\@temptable
+{\centering\small#1\par #2\par}\vspace{3pt}
+\else\vspace{3pt}{\small\noindent #1.\enspace #2\par}\fi}
+\def\@temptable{table}
+\makeatother
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\fontsize{8}{9}\selectfont RECTENNA-AWARE MULTISINE WIRELESS POWER TRANSFER}
+\fancyhead[R]{\fontsize{8}{9}\selectfont COAUTHOR DRAFT 1\quad\textbar\quad\thepage}
+\renewcommand{\headrulewidth}{0.32pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\mrt}{u_{\rm M}}\newcommand{\uni}{u_{\rm U}}
+\newcommand{\iunit}{\mathrm{i}}
+\newcommand{\pmax}{p_{\max}}
+\newcommand{\RFin}{P_{\rm in}}
+\newcommand{\gmax}{P^\star}
+\newcommand{\qed}{\unskip\nobreak\hfill\rule{3.5pt}{3.5pt}}
+\newcommand{\picfont}{\fontsize{9}{10}\selectfont}
+\newcommand{\tinyplot}{\fontsize{8}{9}\selectfont}
+\definecolor{slate}{gray}{0.14}\definecolor{navy}{gray}{0}
+\definecolor{sea}{gray}{0.22}\definecolor{mist}{gray}{.9}
+\newcommand{\plotstart}{\begin{tikzpicture}[x=1mm,y=1mm,font=\picfont,inner sep=.6mm,outer sep=0pt]}
+\newcommand{\plotend}{\end{tikzpicture}}
+\newcommand{\figsrc}[1]{\centering\resizebox{\linewidth}{!}{\input{figures/#1.tex}}}
+\newcommand{\pending}[1]{\par\smallskip\noindent\textbf{Pending validation.} #1\par}
+\newcommand{\tabnote}[1]{\par\vspace{2pt}{\raggedright\footnotesize #1\par}}
+\newcommand{\claim}[2]{\par\smallskip\noindent\textbf{#1.} \textit{#2}\enspace}
+\raggedbottom
+\begin{document}
+\normalsize
+\twocolumn[{\centering
+\fontsize{23}{26}\selectfont The Optimization Landscape of Rectenna-Aware\\Multisine Wireless Power Transfer\par
+\vspace{7pt}\fontsize{12}{14}\selectfont Hyunjune Yoo, Hyunmin Cho, and Sol Kim\par
+\vspace{5pt}\fontsize{9}{10.6}\selectfont\itshape
+Manuscript for coauthor review \enspace$\cdot$\enspace Modeled DC with measured channel inputs \enspace$\cdot$\enspace Circuit validation pending\par\vspace{12pt}}]
+\input{sections/01-introduction}
+\input{sections/02-model}
+\input{sections/03-landscape}
+\input{sections/04-loss}
+\input{sections/05-recovery}
+\input{sections/06-evidence}
+\input{sections/07-hardware}
+\input{sections/08-conclusion}
+\input{sections/appendices}
+\input{sections/references}
+\end{document}

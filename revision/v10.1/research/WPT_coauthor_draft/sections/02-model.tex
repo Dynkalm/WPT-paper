@@ -1,0 +1,59 @@
+\section{System Model and Performance Criterion}\label{sec:model}
+
+
+\subsection{What is held fixed?}
+Let $h_j>0$ be the linear channel magnitude on tone $j$, with frequency $f_j=k_j\Delta f$, $k_j=1457+j$, $0\le j<16$ and $\Delta f=625$~kHz. The frequency band spans 910.625 to 920~MHz. Transmit phases compensate the channel phases so that the voltages add at a common instant. With a total budget $P_T$ in watts, write the amplitudes as
+\begin{equation}
+ s=\sqrt{P_T}\,u,\qquad u\ge0,\quad \norm{u}_2\le1 .
+ \label{eq:budget}
+\end{equation}
+The fraction spent on tone $j$ is $u_j^2$. We assume a matched $R_s=50\,\Omega$ input, perfect channel knowledge and no per-tone cap. Define the RF ceiling and relative amplitude gains by
+\begin{equation}
+ \pmax=P_T\max_j h_j^2,\qquad r_j=h_j/\max_k h_k .
+ \label{eq:ceiling}
+\end{equation}
+Orthogonality gives the actual average input. Phase alignment determines the instantaneous peak. Thus
+\begin{align}
+ \RFin(u)&=\pmax\sum_j r_j^2u_j^2,\label{eq:energy}\\
+ V_{\rm pk}(u)&=\sqrt{2R_s\pmax}\,r^\top u.\label{eq:peak}
+\end{align}
+The strongest tone maximizes \eqref{eq:energy}. By Cauchy--Schwarz, $\mrt=r/\norm{r}_2$ maximizes \eqref{eq:peak}. At a given ceiling, we hold the channel and $P_T$ fixed across all candidates. Equalizing their actual RF inputs would remove part of the tradeoff we wish to measure.
+
+\subsection{Rectifier objective}
+Let $V_d=\eta V_T=27.153$~mV, with $\eta=1.05$ and $V_T=25.86$~mV. Define
+\begin{equation}
+ x=\frac{\sqrt{2R_s\pmax}}{V_d},\quad b=xr,\quad
+ R=\norm r_2,\quad S=xR .
+ \label{eq:drive}
+\end{equation}
+Here $x$ is the exponent at the peak of the strongest tone and $S$ is the largest feasible peak exponent. For $\theta$ uniform on $[0,2\pi]$, set $A_j(\theta)=b_j\cos(k_j\theta)$. The exponential diode model \cite{moghadam} gives
+\begin{equation}
+ F_x(u)=\E_\theta e^{A(\theta)^\top u},\qquad L(u)=\log F_x(u).
+ \label{eq:F}
+\end{equation}
+For saturation current $I_s=5\,\mu$A and load $R_L=1600\,\Omega$, write $y=V_{\rm dc}/V_d$ and $\gamma=V_d/(I_sR_L)=3.394125$. The predicted load power satisfies
+\begin{equation}
+ (1+\gamma y)e^y=F_x(u),\qquad
+ P(u)=\mathcal P(F_x(u))=\frac{V_d^2y^2}{R_L}.
+ \label{eq:dc}
+\end{equation}
+This conversion is increasing for $y\ge0$. The three objectives $F_x,L,P$ share their maximizers. Their relative errors differ, so we convert every performance comparison to load power.
+
+Along any nonzero ray $F_x$ has zero derivative at the origin and positive second derivative. A maximizer therefore uses the full budget. We work on the nonnegative unit sphere. Convexity of $F_x$ in the amplitudes does not make its maximization over the power ball a convex optimization problem.
+
+Figure~\ref{fig:env} illustrates the distinction between peak and power. Moving from the broad allocation to the concentrated pair reduces the peak by more than one third. It also recovers nearly 1~dB of average RF input. The integral in \eqref{eq:F} favors the second change on this link.
+
+\subsection{A search, its output and its limit}
+For fixed $x$ abbreviate $F=F_x$, $G=\nabla F$ and $g=\nabla L$. The positive Fourier expansion of the exponential gives $G_j\ge0$ on the feasible orthant. Maximizing the first-order model over \eqref{eq:budget} yields the exact SCP-QCLP step
+\begin{equation}
+ T(u)=G(u)/\norm{G(u)}_2=g(u)/\norm{g(u)}_2 .
+ \label{eq:T}
+\end{equation}
+The two distributed starts studied below are $\mrt$ and equal power $\uni=(1,\ldots,1)^\top/4$. The strongest tone is $e_i$ for $i\in\arg\max_j h_j$. Theorems concerning \eqref{eq:T} describe this exact map. Other solvers and finite stopping decisions require their own checks.
+
+Let $\gmax=\max_u P(u)$ and let $P$ denote the power of a waveform available to transmit. We call this waveform reliable at tolerance $\epsilon$ if
+\begin{equation}
+ \ell=1-P/\gmax\le\epsilon,\qquad 0<\epsilon<1 .
+ \label{eq:loss}
+\end{equation}
+For a load requiring $P_{\rm req}\le\gmax$, the available relative margin is $1-P_{\rm req}/\gmax$. This illustrates why acceptable loss depends on the application. We show tolerance curves and use 1\% as a numerical example. We assume no industry threshold.

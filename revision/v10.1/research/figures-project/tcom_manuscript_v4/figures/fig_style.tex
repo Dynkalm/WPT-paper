@@ -1,0 +1,39 @@
+% Shared IEEE TCOM Figure Design System (manuscript_v4)
+% Colorblind-safe, grayscale-legible unified palette + true 8-9 pt lmodern typography.
+% Strictly avoids bold-italic and footnotesize-italic fonts for clean Tectonic compilation.
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,patterns}
+
+% Unified IEEE TCOM Color Palette
+\definecolor{Navy}{HTML}{1B365D}       % Global optimum / MRT baseline / single-tone optimal
+\definecolor{Teal}{HTML}{0E7490}       % Certified unique / high-drive convergence / pair winner
+\definecolor{Crimson}{HTML}{B91C1C}    % Inferior local trap / DC loss / 1% threshold / valley
+\definecolor{Amber}{HTML}{C26D0A}      % Secondary competing branch / highlight
+\definecolor{Ink}{HTML}{1F2937}        % Axes, primary text
+\definecolor{MidGray}{HTML}{6B7280}    % Secondary lines, saddles, subtle guides
+\definecolor{RuleGray}{HTML}{D1D5DB}   % Hairline rules, light grids
+\definecolor{LightGray}{HTML}{E5E7EB}  % Unresolved bars
+\definecolor{TintGray}{HTML}{F3F4F6}   % Subtle coexistence shading
+
+% Shared PGFPlots axis defaults (open top/right spines, crisp thin lines, 8-9 pt fonts)
+\pgfplotsset{
+  tcom axis/.style={
+    axis x line*=bottom,
+    axis y line*=left,
+    axis line style={draw=Ink, line width=0.55pt},
+    tick style={draw=Ink, line width=0.45pt},
+    tick align=inside,
+    major tick length=2.4pt,
+    label style={font=\fontsize{8.5}{10}\selectfont, color=Ink},
+    tick label style={font=\fontsize{8}{9.5}\selectfont, color=Ink},
+    title style={font=\fontsize{8.5}{10}\selectfont, color=Ink, yshift=-2pt},
+    unbounded coords=jump,
+    clip=true,
+  }
+}

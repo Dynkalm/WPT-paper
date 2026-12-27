@@ -1,0 +1,433 @@
+\documentclass[a4paper,11pt]{article}
+% Compile with Tectonic or run pdflatex twice. No external graphics.
+% A Python 3.9+ standard-library verifier follows the document terminator.
+\usepackage[margin=24mm,footskip=12mm]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,amsthm,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={How Many Basins Can Multisine Power Transfer Have?},pdfsubject={Attracting waveforms, stationary points and initialization}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\renewcommand{\baselinestretch}{1.045}
+\renewcommand{\arraystretch}{1.15}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\pg}{\clearpage}
+\newcommand{\K}{\mathcal K}
+\newcommand{\R}{\mathbb R}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries How Many Basins Can Multisine\\[3pt] Power Transfer Have?\par}
+\vspace{6pt}
+{\large Counting stationary points and predicting the effect of initialization\par}
+\vspace{6pt}
+{\small Theoretical research note for coauthor review \qquad 15 December 2026}
+\end{center}
+\begin{abstract}
+Two attracting waveforms are possible, but two is not an upper bound. We construct a 16-tone family with exactly three strict local maxima among 22 stationary allocations. The number of maxima can grow without bound as the tone grid expands. A separate computer-assisted proof at a modeled RF ceiling of $-15.303$ dBm certifies three distinct attracting solutions. Maximum-ratio transmission (MRT) and uniform initialization reach different multitone maxima on this same channel. We give a curvature test for each stationary point and an index identity that constrains the total count.
+\end{abstract}
+
+\section{Why stationary points outnumber useful answers}
+For an aligned multisine transmitter, every single tone can satisfy the first-order optimality equations. Most such allocations can be improved. A solver may stay at one forever if initialized there exactly, yet leave after an arbitrarily small perturbation. The distinction between a fixed point and a solution attracting nearby starts is essential.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+16-tone example & Stationary & Maxima & Saddles & Minima\\
+\midrule
+Fixed distinct gains, sufficiently weak drive &16&1&14&1\\
+One strong triple, separated remaining gains &18&2&15&1\\
+Two strong triples sharing a leader &22&3&18&1\\
+Fixed positive gains, sufficiently high drive &26&1&9&16\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent These are exact counts on the nonnegative unit sphere under the assumptions of Sections~4 and~\ref{high}. Each row describes a regime. The rows need not occur in sequence for one channel. The example with the most stationary points has only one attractor. Section~\ref{physical} gives a separate finite-power example that distinguishes MRT from uniform initialization.
+
+\paragraph{Model and scope.}
+Write $k_j=1457+j$ for $j=0,\ldots,15$, with spacing $625$ kHz. Indexing starts at zero throughout. For positive channel magnitudes $h_j$, put $r=h/\max_j h_j$, $p=P_T\max_j h_j^2$, $x=\sqrt{2R_s p}/(\eta V_T)$ and $b=xr$. The normalized amplitudes $u\ge0$ have $\norm u_2=1$. We study the ideal exponential rectifier model and the normalized linearized update associated with SCP~\cite{wpt},
+\begin{equation}
+ F(u)=\E_\tau \exp\!\left(\sum_j b_j u_j\cos(k_j\tau)\right),\quad
+ T(u)=\frac{\nabla F(u)}{\norm{\nabla F(u)}_2},\qquad
+ \tau\sim{\rm Unif}[0,2\pi].
+ \label{model}
+\end{equation}
+The same update follows from $\log F$. Predicted DC increases with $F$. A basin means the set of starts converging to a given attracting fixed point of $T$. We count one basin per attracting solution with an open neighborhood of attraction.
+
+
+\pg
+\section{Which stationary points can attract a solver?}
+Write $g=\nabla F$, $H=\nabla^2 F$. Averaging products of cosines counts signed frequency sums equal to zero with nonnegative weights. Thus the power series of $F$ has nonnegative coefficients, $g,H$ are entrywise nonnegative on the orthant, and $H$ is positive definite by orthogonality. Every active derivative is positive. The first-order conditions for maximization on the sphere therefore reduce to
+\begin{equation}
+ g(u)=\mu u,\qquad \mu=u^\top g(u)>0.
+ \label{station}
+\end{equation}
+Indeed each missing derivative must be nonpositive, hence zero. We use \emph{stationary} for~\eqref{station} throughout, including when a solution is a minimum or a saddle.
+
+\paragraph{Which supports are possible?}
+If $A=\{j:u_j>0\}$ and $d=\gcd\{k_j:j\in A\}$, the support of $T(u)$ is exactly $S_d=\{j:d\mid k_j\}$. Each active factor has positive Fourier coefficients at every multiple of its frequency by the exponential series. The product has positive coefficients exactly on their integer span. The gradient reads off these coefficients. Thus stationary supports must satisfy $A=S_d$. On this grid every singleton is closed. Two adjacent tones activate the whole grid in one exact step, although some amplitudes can be extremely small.
+
+\begin{proposition}[Curvature test]\label{curv}
+Let $J$ be the missing tones. Let $P_A$ project onto the tangent plane orthogonal to $u_A$ inside the active coordinates. On that plane and on $J$ respectively set
+\[
+ D_A=P_AH_{AA}P_A/\mu,\qquad D_J=H_{JJ}/\mu .
+\]
+Use zero as the largest eigenvalue of an empty block. If both largest eigenvalues are below one, the point is a strict attracting local maximum. If either is above one, a feasible improvement exists. Equality at the top requires higher-order analysis.
+\end{proposition}
+\begin{proof}
+The cross block vanishes since $d$ divides each active frequency and no missing one. The derivative of $T$ on the tangent plane is $D_A\oplus D_J$. The constrained Hessian is $\mu(D_A\oplus D_J-I)$. Positivity of $H$ gives contraction in the first case. In the second, any active tangent perturbation is allowed locally. The leading eigenvector in the missing block can be chosen nonnegative by taking absolute values in its Rayleigh quotient.
+\end{proof}
+
+\paragraph{An explicit test for all sixteen vertices.}
+Use $\log F$ at $e_i$. Write $A_i=I_1(b_i)/I_0(b_i)$ for the modified Bessel ratio and $\lambda_i=b_i A_i$. The tangent Hessian is $M_i-\lambda_i I$, where on the unused indices
+\begin{equation}
+ (M_i)_{jj}=b_j^2/2,\qquad
+ (M_i)_{j\ell}=\tfrac12 b_j b_\ell (1-2A_i/b_i)\mathbf1_{j+\ell=2i}\quad(j\ne\ell).
+ \label{vertex}
+\end{equation}
+This follows by product-to-sum under the tilt $e^{b_i\cos k_i\tau}/I_0(b_i)$. If $\lambda_{\max}(M_i)<\lambda_i$, the vertex attracts. If every diagonal exceeds $\lambda_i$, it is a strict minimum because unused directions and off-diagonals are nonnegative. A diagonal below $\lambda_i$ and a largest eigenvalue above it imply a saddle. Only a unique strongest tone can be a vertex maximum, since $A_i<b_i/2$ by the Bessel series.
+
+\paragraph{What changes on the power ball?}
+Inward radial motion strictly decreases $F$ at every nonzero point. A sphere minimum with an improving direction therefore becomes a saddle on $\norm u\le1$. Every sphere maximum remains a maximum, and the origin is the unique global minimum by strict convexity and zero initial gradient. This explains why the same single tone may be called a minimum or a saddle under different constraint conventions.
+
+
+\pg
+\section{A counting rule for general positive channels}
+Each attracting maximum contributes one basin. To count them from other stationary points we must first discard solutions that repel a missing tone. Define
+\[
+ \K=\{u:T(u)=u,\ \lambda_{\max}(D_J)<1\},\qquad
+ q(u)=\#\{\text{eigenvalues of }D_A\text{ above one}\}.
+\]
+For a full-support solution the missing-tone test is automatic. Write $n_q$ for the number of members of $\K$ with index $q$, counting eigenvalues with multiplicity.
+
+\begin{theorem}[Index balance]\label{index}
+Suppose no stationary tangent derivative has eigenvalue one. Then the stationary set is finite. The number $B$ of attracting maxima satisfies
+\begin{equation}
+ \sum_{q\ge0}(-1)^q n_q=1,\qquad
+ \boxed{B=n_0=1+n_1-n_2+n_3-\cdots.}
+ \label{balance}
+\end{equation}
+In particular, if only indices zero and one survive the missing-tone test, each additional index-one point accounts for one more attracting maximum.
+\end{theorem}
+\begin{proof}
+The inverse function theorem isolates every fixed point, so compactness gives finiteness. Perturb the map to $T_\delta=(g+\delta\mathbf1)/\norm{g+\delta\mathbf1}$ for $\delta>0$. Its image lies strictly inside the orthant. In the signed sphere the continuation of a fixed point has derivative on $J$ at $\delta=0$ equal to
+\[
+  (I-D_J)^{-1}\mathbf1/\mu .
+\]
+This is strictly positive if $\lambda_{\max}(D_J)<1$, by the nonnegative Neumann series. If the largest eigenvalue exceeds one, the derivative has negative inner product with a nonnegative leading eigenvector. Thus only $\K$ continues to feasible points. Compactness excludes extra solutions for sufficiently small $\delta$.
+
+Identify the nonnegative sphere with the simplex by dividing by the coordinate sum. The perturbed map is homotopic to an interior constant by straight interpolation without a boundary fixed point. The Brouwer degree of identity minus the map is one~\cite{degree}. Each surviving point contributes $\operatorname{sign}\det(I-DT)=(-1)^{q(u)}$ by continuity of its tangent derivative. Proposition~\ref{curv} identifies the zero-index points as precisely the attracting maxima.
+\end{proof}
+
+\paragraph{How restrictive is nondegeneracy?}
+It holds for almost every positive vector $b$ in Lebesgue measure. On a closed support let $z=b_A\odot u_A$, $G(z)=\E \exp(\sum_{j\in A}z_j\cos k_j\tau)$ and $\mu=z^\top\nabla G$. The active equations give $b_j^2=z_j\mu/G_j(z)$, where $G_j=\partial_jG>0$. A tangent eigenvector $w$ with eigenvalue one makes the derivative of this parameter map singular. Indeed $H_{AA}w=\mu w+\alpha u_A$, so along $\dot z=b_A\odot w$ we have $\dot\mu=\alpha$ and $\dot G_j/G_j=w_j/u_j+\alpha/\mu$. Sard's theorem~\cite{sard} excludes the critical values. A regular fiber is discrete and countable. For each such point the missing determinant $\det(I-D_J)$ is polynomial in $b_J$ and equals one at $b_J=0$. Fubini and the finite support list complete the argument.
+
+\noindent Equation~\eqref{balance} is a consistency check. A missed maximum and saddle can cancel, so passing it alone cannot certify an exhaustive search.
+
+\paragraph{Almost every start.}
+Convexity gives $F(Tu)-F(u)\ge\norm g\norm{Tu-u}^2/2$. The steps vanish, so a finite fixed set forces convergence. At a nonmaximum the tangent derivative has an expanding direction. In a small chart split expanding and contracting coordinates $y,z$. By continuity the cone $\norm{\Delta y}\ge\norm{\Delta z}$ of differences is invariant while both points stay there, and $\norm{\Delta y}$ grows uniformly. Hence forever-trapped points lie in a Lipschitz graph over $z$, a null set. Preimages remain null since the signed-sphere map is analytic and its Jacobian is nonsingular at fixed points, so its singular set is null. Thus almost every full-dimensional start reaches a maximum.
+
+
+\pg
+\section{How shared resonant triples create more basins}
+\begin{theorem}[An exact family with $m+1$ maxima]\label{arms}
+Use consecutive harmonics starting at $K>3(N-1)$. Choose $m$ positive offsets $d_i$ such that the set
+\[
+ S=\{0,d_1,2d_1,\ldots,d_m,2d_m\}\subset\{0,\ldots,N-1\}
+\]
+has $2m+1$ elements. Require that its only equalities between distinct unordered pair sums, repetitions allowed, are $0+2d_i=d_i+d_i$. For $C=23/20$, set
+\[
+ r_0=1,\qquad r_j^2=1-Cx^2/8\ (j\in S\setminus\{0\}),\qquad
+ 0<r_j\le\gamma<1\ (j\notin S).
+\]
+For sufficiently small positive $x$ there are exactly $m+1$ local maxima, all strictly attracting. The original grid permits $d_1=1,d_2=5$. For growing grids one can take $d_i=5^{i-1}$ by uniqueness of base-five digits. Thus no constant bounds the count independently of grid size.
+\end{theorem}
+
+\noindent This is a family of channel and drive pairs. It does not assume that the gains of one link vary with power. Strict local maxima persist under small perturbations. For example, offsets $\{0,1,2,5,10\}$ have two triples. The leading-order problem has a local maximum on tone zero alone and one on each triple. The mutual competition is visible in the fourth-order terms below.
+
+\subsection{Reducing the exact objective}
+Separate the weak amplitudes $h$ and write $u_S=\sqrt{1-\norm h^2}\,v$ for a unit vector $v=(a,s_1,c_1,\ldots,s_m,c_m)$. Here $s_i,c_i$ correspond to offsets $d_i,2d_i$. Denote $t^2=\sum_i(s_i^2+c_i^2)$. A uniform Taylor expansion near $h=0$ yields
+\begin{align}
+ F-I_0(x)&=-\tfrac{x^2}4\sum_{j\notin S}(1-r_j^2)h_j^2+
+   \tfrac{x^4}{32}\left[\Phi(v)+O(\norm h)+O(x^2)\right],\label{reduct}\\
+ \Phi(v)&=\sum_{j<\ell}v_j^2v_\ell^2+2a\sum_i s_i^2c_i-Ct^2 .\label{quartic}
+\end{align}
+Indeed $Z=\sum r_j u_j e^{\mathrm i k_j\tau}$ gives terms $x^2\E|Z|^2/4$ and $x^4\E|Z|^4/64$. Odd moments through order five vanish by the carrier assumption. In the fourth moment each extra pair-sum equality supplies precisely the interaction $2as_i^2c_i$ in~\eqref{quartic}.
+
+\paragraph{Why the weak tones cannot create a hidden maximum.}
+Since $2g/x^2=\operatorname{diag}(r_j^2)u+O(x^2)$, any limit of stationary points as $x\downarrow0$ lies on the leading coordinates or entirely on the weak ones. The latter have improving curvature toward coordinate zero, with scaled margin at least $1-\gamma^2$ in the limit. Near the leading sphere the tail Hessian divided by $x^2$ tends to $-\operatorname{diag}(1-r_j^2)/2$. Thus a unique local maximizing tail $h_x(v)=O(x^2)$ exists by the implicit function theorem. For nonnegative $v$ it is nonnegative, since replacing signs by absolute values cannot lower $F$. The reduced score $32(F-I_0(x))/x^4$ equals $\Phi+O(x^2)$ in every fixed smooth norm. Nondegenerate extrema therefore continue to the exact objective.
+
+
+\pg
+\subsection{Why at most one pair survives in the limiting maximum}
+Consider the critical equations $\nabla\Phi=2\mu'v$ for $a>0$. Then
+\[
+ \mu'=t^2+\sum_i s_i^2 c_i/a\ge t^2.
+\]
+An active $s_i$ forces $c_i>0$ by its missing derivative. A positive $c_i$ alone would give $\mu'=1-c_i^2-C<0$. For a used pair write $y=c_i/a$, $s=s_i/a$ and $B'=\mu'+C-1$. The two equations give
+\[
+ B'=2ac_i-s_i^2,\qquad B'c_i=as_i^2-c_i^3,\qquad
+ s^2=\frac{y^2(2+y)}{1+y},\qquad B'/a^2=\frac{y(2-y^2)}{1+y}.
+\]
+Since $B'>s_i^2+c_i^2$, we have $2>3y+3y^2$, hence $0<y<1/2$. The last rational function increases strictly there. All $p$ used pairs therefore have identical ratios. Substitution yields
+\[
+ H_p(y)=1-C+(3-C)y-3pCy^2-(1+2p+2pC)y^3-py^4=0.
+\]
+For $p\ge2$ the upper bound $-0.15+1.85y-6.9y^2$ is strictly negative. For $p=1$, strict concavity and the signs at $0,3/16,1/2$ give two simple roots. The larger root gives a strict maximum and the smaller a saddle. Indeed in ratio coordinates the spherical gradient is a positive multiple of
+\[
+ \bigl(s[1+2y-s^2(1+y)-CQ],\ (y+s^2)(1-y^2)-CyQ\bigr),\qquad Q=1+s^2+y^2.
+\]
+After eliminating $s^2$ via the first component, the second equals $H_1(y)/(1+C+y)$. The Jacobian determinant at a root is $-2s^2H_1'(y)$ and its trace is $-2s^2(1+C+y)-s^2(C+2y)+1-C-3(1+C)y^2<0$. The unused pairs have constrained quadratic coefficient $-B'<0$. The leader alone has coefficient $1-C<0$.
+
+If $a=0$, every critical point uses at most one member of each pair, since $\partial_a\Phi=2\sum_i s_i^2 c_i$ must vanish. Its $p$ positive entries are equal. Adding the leader has positive quadratic coefficient $C+1/p$. Such limits cannot yield local maxima. The nondegenerate maxima above persist in the orthant by absolute-value symmetry of the comparison $F(|u|)\ge F(u)$ and local uniqueness. Compactness excludes any further maxima. This proves Theorem~\ref{arms}.
+
+\subsection{Where the other stationary points go on the 16-tone grid}
+Take fixed, distinct tail gains. Each tail vertex persists alone by the simple limiting eigenvalue. Each one-pair root persists, including the saddle, since at fixed active triple the inactive variables have strictly negative curvature and their locally optimal continuation is nonnegative. For $m=1$ this gives $16+2=18$ points.
+
+For $m=2$, $d_1=1,d_2=5$, there are two extra mixed saddles. At a mixed limit with $a=0$, every missing leading coordinate has strictly positive diagonal curvature. It must stay exactly zero, as justified on the next page. Of the four cross-pairs only $(1458,1462)$ and $(1458,1467)$ have a gcd whose multiples exclude all other leading tones. Their gcds are 2 and 9. Each supports one continued mixed saddle. Thus the count is $16+4+2=22$.
+
+
+\pg
+\subsection{Why a missing leading coordinate must stay zero}
+At a mixed limit supported on $p$ entries and omitting the leader, the constrained quadratic coefficient is $1/p$ at any missing leading tone other than the leader, and $C+1/p$ at the leader. Suppose $u_j>0$ tends to zero at such a missing coordinate. Fourier positivity gives
+\[
+ \mu=\frac{g_j(u)}{u_j}\ \ge\ H_{jj}(u-u_j e_j).
+\]
+But $H_{jj}(u-u_je_j)-H_{jj}(u)=o(x^4)$, since its order-$x^2$ term is constant in $u$. Also $H_{jj}(u)-\mu$ divided by $x^4$ tends to the strictly positive constrained coefficient times $1/16$. This follows by taking the tangent projection of $e_j$ in~\eqref{reduct}, using the stationary tail $O(x^2)$ and the common leading quadratic on $S$. This contradicts the inequality. The support must therefore close under the gcd without adding any missing leading coordinate.
+
+On each admissible closed face, elimination of the weak tail leaves a nondegenerate maximum along the two leading coordinates at equal magnitudes in the limit. This produces a unique continuation on that face. In the full tail coordinates the unique stationary tail inherits the symmetry of the leading pair, since setting nonmultiples to zero makes their derivatives vanish. The positive transverse curvature makes this a saddle. The weakest tail vertex is a sphere minimum. Every other nonmaximal vertex has a lower weak tone and an improving direction. This proves the 18- and 22-point counts. In the latter example only three maxima and two saddles pass the missing-tone test, giving $3-2=1$ in~\eqref{balance}.
+
+\section{The low- and high-power limits for fixed gains}\label{high}
+At weak drive and distinct gains, the scaled gradient tends smoothly to $\operatorname{diag}(r_j^2)u$. Its sphere critical points in the orthant are the sixteen simple coordinate eigenvectors. They persist exactly and compactness excludes others. The strongest is a maximum, the weakest a minimum and the others saddles.
+
+At high drive, write $R_{\rm full}=\norm r$ before restriction. Then restrict to any closed support and let $R=\norm r$, $m=r/R$ on it. With $s=xr_j u_j>0$ and $Y=1-\cos k_j\tau$, the tilt proportional to the exponential in~\eqref{model} satisfies
+\[
+ T_j(u)\ge m_j I_1(s)/I_0(s),\qquad
+ \E_u e^{sY/2}\le e^{s/2}I_0(s/2)/I_0(s)\le2.
+\]
+Indeed $F/I_0(s)$ is a nonnegative combination of increasing Bessel ratios, since
+$[s(I_n'I_0-I_n I_0')]'=n^2 I_n I_0/s$. The last bound follows by integrating $(1-\cos t)/2\ge1-\cos(t/2)$ in the exponential on $[0,\pi]$. The scalar lower map is increasing and exceeds $u_j$ up to $m_j/2$ for large $x$, since $I_1(s)/(sI_0(s))$ decreases by its series and $I_1/I_0\to1$. Every positive start enters the box $m/2\le u\le1$. There $\E_u Y^2\le32/(e^2s^2)$ gives $\norm{\nabla^2\log F}\le(32/e^2)\sum u_j^{-2}$ while $\norm{\nabla\log F}\ge xR/2$. Thus $T$ contracts. Each closed support has one relative maximum. Missing-tone curvature is at least $x^2r_j^2/2-xR_{\rm full}>0$. Counting multiples gives ten nonsingleton supports $d=1,\ldots,10$. Only $d=1$ maximizes locally on the full sphere. The other nine are saddles. All vertices are sphere minima.
+
+
+\pg
+\section{A finite-power example with distinct MRT and uniform limits}\label{physical}
+The multiple-maximum constructions above use families approaching weak drive. We now give an independent certificate at a fixed drive in the paper's range. Take $x=2$, $R_s=50\,\Omega$ and $\eta V_T=27.153$ mV. The attainable RF ceiling is $29.491\ldots\,\mu{\rm W}$, or $-15.303$ dBm. Actual received power is $p\sum_j r_j^2u_j^2$. Use the following synthetic gain ratios, treated as exact decimals,
+\[
+ r_0=1,\qquad r_5=0.824625,\qquad r_7=r_{10}=r_{14}=0.825,\qquad
+ r_j=0.1\quad\text{otherwise}.
+\]
+The two triples share a leader. The identities $2k_5=k_0+k_{10}$ and $2k_7=k_0+k_{14}$ allow either set of tones to benefit from coherent mixing.
+
+\begin{theorem}[Three certified basins]\label{finite}
+For these gains, the exact iteration~\eqref{model} from $e_0$, $r/\norm r$ and $\mathbf1/4$ converges to three different strict local maxima. Their order in $F$ is MRT-started, uniform-started, then single tone. All three persist on an open neighborhood of this channel and drive.
+\end{theorem}
+
+\begin{center}\small
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Start & Limiting $F$ & Power on tone 0 & Main other offsets\\
+\midrule
+Single tone & 2.27958530 & 100\% & None\\
+MRT & 2.28404137 & 80.888\% & 7 and 14\\
+Uniform & 2.28392129 & 80.944\% & 5 and 10\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[font=\small,x=.74cm,y=.20cm]
+
+\foreach \yy in {0,5,10,15}{
+ \draw[black!16] (.5,\yy)--(15.5,\yy);
+ \node[left] at (.5,\yy){\yy};}
+\draw (.5,15)--(.5,0)--(15.5,0);
+\foreach \j in {1,...,15} {\node[below] at (\j,-.15){\j};}
+\foreach \j/\value in {7/12.11954,14/6.99286}{
+ \fill[black] (\j-.26,0) rectangle (\j+.26,\value);}
+\foreach \j/\value in {5/12.04786,10/7.00456,15/.003922}{
+ \filldraw[fill=black!30,draw=black,thin] (\j-.26,0) rectangle (\j+.26,\value);}
+\node[rotate=90] at (-.71,7.5){Transmit power (\%)};
+\node at (8,-3.65){Tone offset from the leader};
+\fill (9.1,13.7) rectangle (9.5,14.85);
+\node[right] at (9.55,14.2){MRT};
+\filldraw[fill=black!30,thin] (12,13.7) rectangle (12.4,14.85);
+\node[right] at (12.45,14.2){Uniform};
+\end{tikzpicture}
+\caption{Where the remaining $19\%$ goes after optimization. Offset zero is omitted. Both multitone solutions have full support in exact arithmetic, since the active harmonics include a coprime pair. Small components can be invisible at this scale.}
+\end{figure}
+
+\paragraph{Interpretation.}
+Changing the start changes the frequencies carrying appreciable power. It also changes $F$ by about $0.0053\%$ between the two multitone outcomes. This small gap refutes universal equivalence without establishing practical superiority for either initialization. Three is a lower bound here. The exact count of 22 stationary points belongs to the separate family in Section~4.
+
+\paragraph{Why the construction is robust.}
+Appendix~\ref{verify} places the three trajectories in disjoint contraction balls with strict inequalities. Continuity of a finite iterate and of its derivative preserves these inequalities under sufficiently small parameter changes. No assumption of exact equality among runner-up gains is needed for the existence of three basins.
+
+
+\pg
+\appendix
+\section{Verification of the three initializations}\label{verify}
+The source includes a short integer-arithmetic verifier. Here we justify its bounds for the continuous RF objective, including the iterations leading to each solution.
+
+\subsection{Evaluating the moment and both derivatives}
+With $\alpha_j=b_j u_j$, define the Laurent polynomial
+\[
+ Z(t)=\sum_{j=0}^{15}\alpha_j e^{\mathrm ijt},\qquad
+ W=|Z|^2/4,\qquad f(W)=\sum_{n=0}^{24}W^n/(n!)^2.
+\]
+For every Taylor degree up to 196, only balanced terms survive the RF average. Indeed the smaller sign class has at most 97 terms if counts differ. Its possible frequency compensation is at most $97\cdot15<1457$. Balanced terms of degree $2n$ contribute exactly the constant coefficient of $W^n/(n!)^2$. The identity holds as a polynomial in $u$, so it also gives exact derivatives at those degrees.
+
+Write $p_h,q_h$ for the Laurent coefficients of the first and second derivatives of the infinite series in $W$. At nonnegative centers they are symmetric. The gradient and Hessian of the balanced average are
+\begin{align*}
+ g_i^{\rm bal}&=\frac{b_i}{2}\sum_j \alpha_j p_{i-j},\\
+ H_{ij}^{\rm bal}&=\frac{b_i b_j}{2} p_{i-j}+
+ \frac{b_i b_j}{8}\sum_{l,m}\alpha_l\alpha_m
+       (q_{i-j-l+m}+q_{i+j-l-m}).
+\end{align*}
+These follow by differentiating $W$ and multiplying cosines. The verifier retains $0\le n\le24$ in the derivative series as well, using weights $1/(n+1)$ and $1/[(n+1)(n+2)]$ on $W^n/(n!)^2$. All degrees included for either derivative are below 196.
+
+\subsection{Rounding and omitted terms}
+Every computed center is nonnegative with norm at most one. Since $\norm b<4$, the sum of absolute coefficients of $W$ is at most 4. The omitted balanced tail is at most
+\[
+ \frac{4^{25}}{(25!)^2}\bigl(1-4/26^2\bigr)^{-1}<5\cdot10^{-36}.
+\]
+The unbalanced remainder in the value and its first two derivatives is bounded by $16e^4 4^{195}/195!$. At scale $D=10^{38}$ each convolution rounds down. For the coefficient $\ell_1$ error $E_n$ of the $n$th weighted power,
+\[
+ E_0=0,\qquad E_n\le 4 E_{n-1}/n^2+(30n+1)/D .
+\]
+This gives $E_n<1000/D$ up to $24$. The additional coefficient divisions cost at most $1/D$ each. Summing the errors and using $\sum\alpha_i<4$ in the derivative formulas bounds the errors of $F$, $g$ in Euclidean norm and $H$ in operator norm each by $10^{-29}$. The bound includes the final floors. Normalization rounds each component toward zero, with total rounding error below $10/D$. Thus the local update error is below $10^{-28}$ wherever the checked gradient norm exceeds $1.1$.
+
+
+\pg
+\subsection{From a finite iteration to an attracting maximum}
+Let $G,H_0$ denote the computed gradient and Hessian in real units at each center. With $R=10^6$ compute
+\[
+ d=\lfloor R\norm G\rfloor,\quad
+ Y=\left\lfloor R\left(I-\frac{GG^\top}{G^\top G}\right)H_0\right\rfloor .
+\]
+The verifier checks $d>1.1R$ and positive definiteness of
+\[
+ (\tau d)^2 I-10^6 YY^\top
+\]
+by exact leading principal minors. Since flooring a $16\times16$ matrix costs at most $16/R$ in operator norm after rescaling, this bounds $\norm{DT}$ at the center by $\tau/1000+0.00002$, using the evaluation errors above. The tests use $\tau=2000$ on the first step, $1050$ thereafter and $980$ at the three terminal centers.
+
+On a ball of radius $10^{-9}$ about any center, $\norm{\nabla^j F}\le 55\cdot4^j$ for $j=1,2,3$, so $\norm{\nabla F}>1$. Twice differentiating normalization gives
+\[
+ \norm{D^2T}\le 55\cdot4^3+3(55\cdot4^2)^2<2.4\cdot10^6 .
+\]
+Hence the derivative bound increases by at most $0.0024$ throughout each ball. Starting within $10^{-28}$ of the exact initialization, propagate the distance by
+\[
+ e_{n+1}\le L_n e_n+10^{-28},\qquad L_0=2.003,\quad L_{n\ge1}=1.053.
+\]
+Through 460 steps this is below $10^{-14}$, well within every ball. The single tone needs no steps. At each terminal center the checked next-step displacement is below $10^{-11}$. The local Lipschitz constant is below $0.983$, and $10^{-11}+10^{-28}+0.983\cdot10^{-9}<10^{-9}$. Thus each closed ball maps into itself contractively. Their centers are separated by more than $0.31$.
+
+The unique fixed point in each ball belongs to the nonnegative sphere by convergence of the exact orbit. Its tangent derivative has norm below one, giving strict local maximality by Proposition~\ref{curv}. These solutions have distinct values, since the center scores differ by over $10^{-4}$ and moving within a ball changes $F$ by at most $220\cdot10^{-9}$. For the displayed precision, the terminal norm differs from unity by at most $10/D$. Taylor expansion from the stationary limit, where the gradient is radial, bounds the actual score error by $(220+880)10^{-18}/2+2200/D+10^{-29}$. This proves Theorem~\ref{finite}.
+
+\paragraph{Reproduction.}
+Copy the text following the final document terminator in the editable source to a Python file. Run with Python 3.9 or later, standard library only, with assertions enabled. Only the printed diagnostics use floating-point arithmetic. The checks concern the stated ideal model. Neither the exact worst-case basin count for 16 tones nor the prevalence of these examples in measured links is established here.
+
+\begin{thebibliography}{3}\small
+\bibitem{wpt} M. R. Vedady Moghadam, Y. Zeng and R. Zhang, \href{https://arxiv.org/abs/1703.04006}{“Waveform optimization for radio-frequency wireless power transfer,”} \emph{IEEE Trans. Signal Process.}, 2018.
+\bibitem{degree} I. A. Rus, A. Petru\c{s}el and G. Petru\c{s}el, \href{https://www.math.ubbcluj.ro/~nodeacj/FixedPointTheory.pdf}{\emph{Fixed Point Theory}}, Sec. 16.1, 2008.
+\bibitem{sard} K. Honda, \href{https://www.math.ucla.edu/~honda/math535a/notes.pdf}{\emph{Notes for Math 535A, Differential Geometry}}, proof of Sard's theorem.
+\end{thebibliography}
+\end{document}
+
+# Python 3.9+ standard library. All checks use integer arithmetic.
+from math import isqrt
+
+J = range(16)
+B, D, R = 4000, 10**38, 10**6
+b = [8000] + [800]*15
+b[5] = 6597
+for j in (7,10,14):
+    b[j] = 6600
+assert sum(z*z for z in b) < 16*B*B
+
+def dot(a,b):
+    return sum(x*y for x,y in zip(a,b))
+
+def normalize(G):
+    # Round toward zero with an upper denominator.
+    d = isqrt(D*D*dot(G,G))+1
+    return [D*D*g//d for g in G]
+
+def evaluate(u):
+    # F, ambient gradient, ambient Hessian, all at scale D.
+    assert dot(u,u)<=D*D and min(u)>=0
+    Z = D*B
+    a = [b[i]*u[i] for i in J]
+    A = [sum(a[j]*a[j+h] for j in range(16-h)) for h in J]
+    S = [sum(a[j]*a[h-j] for j in J if 0<=h-j<16) for h in range(31)]
+    # Powers of |Z(t)|^2/4 with factorial weights, exploiting symmetry.
+    v = [D]
+    p,q = [D]+[0]*30,[D//2]+[0]*30
+    score = D
+    for n in range(1,25):
+        end=len(v)
+        v = [sum(A[abs(h)]*v[abs(k-h)] for h in range(max(-15,k+1-end),min(15,k+end-1)+1))
+             //(4*Z*Z*n*n) for k in range(end+15)]
+        score += v[0]
+        for h in range(min(31,len(v))):
+            p[h] += v[h]//(n+1)
+            q[h] += v[h]//((n+1)*(n+2))
+    G = [b[i]*sum(a[j]*p[abs(i-j)] for j in J)//(2*B*Z) for i in J]
+    minus = [sum(A[abs(l)]*q[abs(h-l)] for l in range(-15,16)) for h in J]
+    plus = [sum(S[l]*q[abs(h-l)] for l in range(31)) for h in range(31)]
+    H = [[b[i]*b[j]*(4*Z*Z*p[abs(i-j)]+minus[abs(i-j)]+plus[i+j])
+          //(8*B*B*Z*Z) for j in J] for i in J]
+    return score,G,H
+
+def positive(M):
+    # Fraction-free elimination. Positive leading minors certify positive definiteness.
+    prev = 1
+    for k in J:
+        pivot = M[k][k]
+        assert pivot>0
+        for i in range(k+1,16):
+            for j in range(i,16):
+                v = M[i][j]*pivot-M[i][k]*M[k][j]
+                M[i][j]=M[j][i]=v//prev
+        prev=pivot
+
+def step(u,tau):
+    score,G,H = evaluate(u)
+    S = dot(G,G)
+    d = isqrt(R*R*S)//D
+    assert d>1100000
+    W = [dot(row,G) for row in H]
+    # Y rounds R (I - GG'/S) H/D down, entry by entry.
+    Y = [[R*(S*H[i][j]-G[i]*W[j])//(S*D) for j in J] for i in J]
+    # The spectral norm of Y is below tau*d/1000.
+    M = [[(tau*d)**2*(i==j)-10**6*dot(Y[i],Y[j]) for j in J] for i in J]
+    positive(M)
+    return normalize(G),score
+
+def assert_near(u,v,n):
+    assert sum((a-b)**2 for a,b in zip(u,v))*10**(2*n)<D**2
+
+def verify():
+    assert __debug__, "Run without -O to execute the certificate"
+    centres=[]
+    vals=[]
+    for name,u,n in [('pure',[D]+[0]*15,0),('MRT',normalize(b),460),
+                     ('uniform',[D//4]*16,460)]:
+        for k in range(n):
+            u,_=step(u,2000 if k==0 else 1050)
+        v,f=step(u,980)
+        assert_near(u,v,11)
+        for w in centres:
+            assert dot([a-c for a,c in zip(u,w)],[a-c for a,c in zip(u,w)])*10>D**2
+        centres.append(u)
+        vals.append(f)
+        print(name,'F',f/D,'amplitudes',[round(a/D,9) for a in u],flush=True)
+    assert vals[1]>vals[2]+D//10000
+    assert vals[2]>vals[0]+D//1000
+    print("PASS: three disjoint attracting neighborhoods")
+
+if __name__=='__main__':
+    verify()

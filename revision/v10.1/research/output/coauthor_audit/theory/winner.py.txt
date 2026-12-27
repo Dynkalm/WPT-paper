@@ -1,0 +1,2 @@
+strictly excluded 53 patch 2 depth 17
+PASS. All other global candidates excluded at x=1.700.

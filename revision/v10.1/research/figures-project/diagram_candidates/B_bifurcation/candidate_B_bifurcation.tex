@@ -1,0 +1,198 @@
+% Candidate B: Three-Regime Bifurcation Diagram (IEEE Single-Column 3.5 in)
+% Embeddable TikZ/PGFPlots fragment for \input{candidate_B_bifurcation.tex}.
+% Profile: Flat-tail (r=0.75, i*=0) from low_drive_theory.md Table 1,
+%          computed via un-aliased M=128/256 envelope quadrature (bifurcation_plot_data.csv).
+% Typography: regular-weight lmodern, 8-9 pt at exact 3.50 in print width, no bold-italic.
+% Palette: monochrome black/gray + sparing crimson #9B1C1C solely for MRT basin trapping.
+\begingroup
+\providecolor{Ink}{HTML}{111111}
+\providecolor{DarkGray}{HTML}{4A4A52}
+\providecolor{MidGray}{HTML}{888892}
+\providecolor{RuleGray}{HTML}{D4D4D8}
+\providecolor{ShadeGray}{HTML}{F2F3F5}
+\providecolor{Accent}{HTML}{9B1C1C}
+
+\begin{tikzpicture}[>=Stealth, font=\fontsize{8.5}{10}\selectfont]
+
+  % Exact thresholds (Flat-tail r=0.75, i*=0; low_drive_theory.md Table 1):
+  %   p_SN  = -20.341 dBm (x_SN  = 1.120; fold birth at N_eff = 4.81, MRT loss = 11.48%)
+  %   p_g   = -19.576 dBm (x_g   = 1.223; global switch 1-tone -> multitone, N_eff = 11.38)
+  %   p_loc = -12.278 dBm (x_loc = 2.833; Theorem A exact Bessel stability exit of 1-tone)
+
+  % ==========================================================================
+  % TOP PANEL: BIFURCATION DIAGRAM (N_eff vs p_max)
+  % ==========================================================================
+  \begin{axis}[
+    name=topplot,
+    width=6.42cm,
+    height=4.20cm,
+    scale only axis=true,
+    xmin=-25, xmax=-5,
+    ymin=-0.1, ymax=19.8,
+    xtick={-25,-20,-15,-10,-5},
+    xticklabels={},
+    ytick={1,5,10,15},
+    ylabel={Effective tones $N_{\mathrm{eff}}$},
+    ylabel style={font=\fontsize{8.5}{10}\selectfont, color=Ink, yshift=-2pt},
+    tick label style={font=\fontsize{8}{9.5}\selectfont, color=Ink},
+    axis line style={draw=Ink, line width=0.5pt},
+    tick style={draw=Ink, line width=0.45pt},
+    tick align=inside,
+    major tick length=2.3pt,
+    axis x line*=bottom,
+    axis y line*=left,
+    unbounded coords=jump,
+    clip=true
+  ]
+    % --- Regime II light-gray band: p_SN to p_loc ---
+    \fill[ShadeGray] (axis cs:-20.341, -0.1) rectangle (axis cs:-12.278, 19.8);
+
+    % --- Thin vertical threshold lines: x_SN (above fold), x_g, and x_loc ---
+    \draw[DarkGray, densely dashed, line width=0.45pt] (axis cs:-20.341, 4.812) -- (axis cs:-20.341, 17.35);
+    \draw[DarkGray, densely dashed, line width=0.45pt] (axis cs:-19.576, -0.1)  -- (axis cs:-19.576, 17.35);
+    \draw[DarkGray, densely dashed, line width=0.45pt] (axis cs:-12.278, -0.1)  -- (axis cs:-12.278, 17.35);
+
+    % --- Unstable saddle branch (basin separatrix) ---
+    \addplot[color=MidGray, densely dashed, line width=0.65pt]
+      table[col sep=comma, x=p_max_dBm, y=neff_saddle]{bifurcation_plot_data.csv};
+
+    % --- Suboptimal local max: metastable 1-tone branch (p_g to p_loc) ---
+    \addplot[color=DarkGray, line width=0.8pt]
+      table[col sep=comma, x=p_max_dBm, y=neff_local_1t]{bifurcation_plot_data.csv};
+
+    % --- Global maximizer: 1-tone (Regime I through x_g) ---
+    \addplot[color=Ink, line width=1.15pt]
+      table[col sep=comma, x=p_max_dBm, y=neff_global_1t]{bifurcation_plot_data.csv};
+
+    % --- Global maximizer: multitone (x_g through Regime III) ---
+    \addplot[color=Ink, line width=1.15pt]
+      table[col sep=comma, x=p_max_dBm, y=neff_global_mt]{bifurcation_plot_data.csv};
+
+    % --- ONE CRIMSON ELEMENT: MRT-trapped multitone branch in (p_SN, p_g) ---
+    \addplot[color=Accent, line width=1.2pt]
+      table[col sep=comma, x=p_max_dBm, y=neff_mrt_trap]{bifurcation_plot_data.csv};
+
+    % --- MRT jump arrow at fold birth p_SN ---
+    \draw[Accent, densely dotted, line width=0.65pt, ->, >={Stealth[length=2.8pt, width=2.1pt]}]
+      (axis cs:-20.341, 1.40) -- (axis cs:-20.341, 4.42);
+
+    % --- Bifurcation markers ---
+    % Saddle-node fold vertex
+    \fill[Accent] (axis cs:-20.341, 4.812) circle[radius=1.3pt];
+    % Global switch crossing
+    \fill[Ink] (axis cs:-19.576, 11.381) circle[radius=1.2pt];
+    \fill[Ink] (axis cs:-19.576, 1.000) circle[radius=1.2pt];
+    % Exact Theorem A exit (open circle = 1-tone loses local stability)
+    \draw[DarkGray, fill=white, line width=0.65pt] (axis cs:-12.278, 1.000) circle[radius=1.45pt];
+
+    % --- Region labels I / II / III (regular upright, 9 pt) ---
+    \node[anchor=north, color=Ink, font=\fontsize{9}{10.5}\selectfont] at (axis cs:-22.67, 19.55) {I};
+    \node[anchor=north, color=Ink, font=\fontsize{9}{10.5}\selectfont] at (axis cs:-16.31, 19.55) {II};
+    \node[anchor=north, color=Ink, font=\fontsize{9}{10.5}\selectfont] at (axis cs:-8.64, 19.55) {III};
+
+    % --- Threshold labels directly on vertical lines (8 pt) ---
+    \node[anchor=south east, color=DarkGray, font=\fontsize{8}{9.5}\selectfont, inner sep=1pt]
+      at (axis cs:-20.48, 16.25) {$x_{\mathrm{SN}}$};
+    \node[anchor=south west, color=DarkGray, font=\fontsize{8}{9.5}\selectfont, inner sep=1pt]
+      at (axis cs:-19.42, 16.25) {$x_g$};
+    \node[anchor=south west, color=DarkGray, font=\fontsize{8}{9.5}\selectfont, inner sep=1pt]
+      at (axis cs:-12.12, 16.25) {$x_{\mathrm{loc}}$};
+
+    % --- Direct branch labels (zero legend box; 8 pt primary, 7.5 pt parentheticals) ---
+    \node[anchor=south, color=Ink, font=\fontsize{8}{9.5}\selectfont, align=center]
+      at (axis cs:-22.67, 1.65) {1-tone $e_0$\\[-1pt]{\color{DarkGray}\fontsize{7.5}{9}\selectfont (MRT)}};
+
+    \node[anchor=north, color=Ink, font=\fontsize{8}{9.5}\selectfont, align=center]
+      at (axis cs:-8.64, 14.80) {Multitone\\[-1pt]{\color{DarkGray}\fontsize{7.5}{9}\selectfont (global, MRT)}};
+
+    \node[anchor=south, color=DarkGray, font=\fontsize{8}{9.5}\selectfont]
+      at (axis cs:-15.85, 1.68) {1-tone (local)};
+
+    % Direct saddle label pointing cleanly onto the steep descending dashed separatrix
+    \node[anchor=west, color=MidGray, font=\fontsize{8}{9.5}\selectfont, inner sep=1pt]
+      (sadlbl) at (axis cs:-18.45, 5.10) {saddle};
+    \draw[MidGray, line width=0.4pt] (sadlbl.west) -- (axis cs:-19.50, 1.86);
+
+    % Direct callout for MRT-trapped branch (crimson)
+    \node[anchor=east, color=Accent, font=\fontsize{8}{9.5}\selectfont, align=right, inner sep=1.5pt]
+      (mrtlbl) at (axis cs:-20.88, 8.65) {MRT\\[-1pt]trapped};
+    \draw[Accent, line width=0.45pt] (mrtlbl.east) -- (axis cs:-20.00, 8.65);
+
+  \end{axis}
+
+  % Secondary top x-axis: dimensionless peak-tone drive x = b_(1)
+  \begin{axis}[
+    at={(topplot.south west)},
+    anchor=south west,
+    width=6.42cm,
+    height=4.20cm,
+    scale only axis=true,
+    xmin=-25, xmax=-5,
+    ymin=-0.1, ymax=19.8,
+    axis x line*=top,
+    axis y line=none,
+    xtick={-25,-20,-15,-10,-5},
+    xticklabels={0.65,1.16,2.07,3.68,6.55},
+    xlabel={Peak-tone drive $x = b_{(1)}$},
+    xlabel style={font=\fontsize{8.5}{10}\selectfont, color=Ink, yshift=-2pt},
+    tick label style={font=\fontsize{8}{9.5}\selectfont, color=DarkGray},
+    axis line style={draw=Ink, line width=0.5pt},
+    tick style={draw=Ink, line width=0.45pt},
+    tick align=inside,
+    major tick length=2.3pt,
+    clip=false
+  ]
+  \end{axis}
+
+  % ==========================================================================
+  % BOTTOM PANEL: MRT DC POWER LOSS (%) vs GLOBAL OPTIMUM
+  % ==========================================================================
+  \begin{axis}[
+    name=botplot,
+    at={(topplot.south west)},
+    anchor=north west,
+    yshift=-0.28cm,
+    width=6.42cm,
+    height=1.48cm,
+    scale only axis=true,
+    xmin=-25, xmax=-5,
+    ymin=-0.9, ymax=14.4,
+    xtick={-25,-20,-15,-10,-5},
+    ytick={0,5,10},
+    xlabel={RF input ceiling $p_{\max}$ (dBm)},
+    ylabel={MRT loss (\%)},
+    xlabel style={font=\fontsize{8.5}{10}\selectfont, color=Ink, yshift=1pt},
+    ylabel style={font=\fontsize{8.5}{10}\selectfont, color=Ink, yshift=-2pt},
+    tick label style={font=\fontsize{8}{9.5}\selectfont, color=Ink},
+    axis line style={draw=Ink, line width=0.5pt},
+    tick style={draw=Ink, line width=0.45pt},
+    tick align=inside,
+    major tick length=2.3pt,
+    axis x line*=bottom,
+    axis y line*=left,
+    clip=true
+  ]
+    % --- Matching Regime II shading & threshold lines ---
+    \fill[ShadeGray] (axis cs:-20.341, -0.9) rectangle (axis cs:-12.278, 14.4);
+    \draw[DarkGray, densely dashed, line width=0.45pt] (axis cs:-20.341, 11.482) -- (axis cs:-20.341, 14.4);
+    \draw[DarkGray, densely dashed, line width=0.45pt] (axis cs:-19.576, -0.9)   -- (axis cs:-19.576, 14.4);
+    \draw[DarkGray, densely dashed, line width=0.45pt] (axis cs:-12.278, -0.9)   -- (axis cs:-12.278, 14.4);
+
+    % --- Crimson filled area + bevel-joined curve (eliminates acute-angle miter overshoot) ---
+    \addplot[draw=none, fill=Accent!15]
+      table[col sep=comma, x=p_max_dBm, y=mrt_loss_pct]{bifurcation_plot_data.csv} \closedcycle;
+    \addplot[color=Accent, line width=1.0pt, line join=bevel]
+      table[col sep=comma, x=p_max_dBm, y=mrt_loss_pct]{bifurcation_plot_data.csv};
+
+    % Exact fold-peak dot at (-20.341, 11.482)
+    \fill[Accent] (axis cs:-20.341, 11.482) circle[radius=1.15pt];
+
+    % Direct peak label aligned cleanly at exact peak height 11.48%
+    \node[anchor=west, color=Accent, font=\fontsize{8}{9.5}\selectfont, inner sep=1.5pt]
+      (pk) at (axis cs:-18.4, 11.48) {11.5\% peak};
+    \draw[Accent, line width=0.45pt] (axis cs:-20.12, 11.48) -- (pk.west);
+
+  \end{axis}
+
+\end{tikzpicture}
+\endgroup

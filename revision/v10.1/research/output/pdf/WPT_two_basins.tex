@@ -1,0 +1,398 @@
+\documentclass[a4paper,11pt]{article}
+% Self-contained. Compile with tectonic WPT_two_basins.tex (or run pdflatex twice).
+% Figure 1 evaluates a polynomial root given in Section 5. No pilot data are used.
+\usepackage[margin=24mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Two Power Thresholds in Multisine Wireless Power Transfer},pdfsubject={A theoretical analysis of waveform selection and MRT initialization}}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2pt}
+\renewcommand{\baselinestretch}{1.055}
+\renewcommand{\arraystretch}{1.14}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lc}{\mathrm{loc}}
+\newcommand{\gl}{\mathrm{g}}
+\newcommand{\dc}{\mathrm{dc}}
+\newcommand{\argmax}{\mathop{\rm arg\,max}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\pg}{\clearpage}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Two Power Thresholds\\[3pt]
+in Multisine Wireless Power Transfer\par}
+\vspace{6pt}
+{\large How initialization determines which waveform a local search finds\par}
+\vspace{6pt}
+{\small Theoretical research note \qquad 15 December 2026}
+\end{center}
+\begin{abstract}
+A transmitter increases power slowly. Should it keep optimizing from the previous waveform? We show why that policy can fail even with exact gradients. On a family of aligned 16-tone channels, two strict local maxima exchange global optimality before either loses stability. One puts all power on the strongest tone. The other attracts normalized-gradient ascent from maximum-ratio transmission (MRT). Each choice loses on one side of the switch. Comparing the two recovers a global optimum throughout a specified power interval. In the nearly tied limit, the switch reallocates $14.6\%$ of transmit power and precedes local instability by $0.64$ dB. These constants follow from a three-tone resonance. Weakening the third tone removes the jump while preserving the local threshold. An unequal-gain counterexample shows why the comparison needs a channel assumption.
+\end{abstract}
+
+\section{The decision facing the transmitter}
+Average received power favors the strongest frequency. A nonlinear diode also rewards peaks, which several weaker tones can produce together. This tradeoff motivates using frequency-domain MRT and sequential convex programming (SCP) for waveform design~\cite{wpt}. We ask when each choice wins and which solution a local search can reach.
+
+Let $g_j>0$ be channel magnitudes, $g_{\max}=\max_j g_j$, $r_j=g_j/g_{\max}$ and $R=\norm r_2$. Transmit amplitudes are $\sqrt{P_T}\,u_j$ with $u\ge0$, $\norm u_2\le1$. With perfect phase alignment, source resistance $R_s$ and diode voltage scale $v_0=\eta V_T$, put
+\begin{equation}
+ p=P_T g_{\max}^2,\qquad x=\frac{\sqrt{2R_s p}}{v_0},\qquad
+ P_{\rm RF}(u)=p\sum_j r_j^2 u_j^2 .
+ \label{drive}
+\end{equation}
+Here $p$ is the \emph{attainable RF ceiling}. Actual RF power varies with the waveform. On the grid $k_j=1456+j$, $1\le j\le16$, with spacing $625$ kHz, the exact period average is
+\begin{equation}
+ F_x(u)=\E\exp\!\left(x\sum_j r_j u_j\cos k_j\tau\right),\qquad
+ L_x(u)=\log F_x(u),\qquad \tau\sim{\rm Unif}[0,2\pi].
+ \label{obj}
+\end{equation}
+In the ideal low-ripple model the DC voltage $v$ solves $v/v_0+\log(1+v/(R_L I_s))=L_x$ for positive load and saturation current. Hence $F_x$, $L_x$ and $v^2/R_L$ have identical maximizers. Every nonzero ray improves strictly with radius by convexity and zero mean of the exponent. We work on the nonnegative unit sphere.
+
+\paragraph{The comparison.}
+For strongest index $i$, let $e_i$ denote the corresponding unit vector and $m=r/R$ the peak-maximizing MRT direction. Starting at $m$, iterate
+\begin{equation}
+ T_x(u)=\frac{\nabla F_x(u)}{\norm{\nabla F_x(u)}_2}
+       =\frac{\nabla L_x(u)}{\norm{\nabla L_x(u)}_2}.
+ \label{map}
+\end{equation}
+Our rule keeps the better of $e_i$ and the converged iterate. We ask when this comparison suffices for global optimality. All guarantees concern the exact model and update~\eqref{map}.
+
+
+\pg
+\section{When a better waveform exists and when a local step helps}
+The exponential in~\eqref{obj} has a power series with nonnegative coefficients after averaging. In each product of cosines, the mean counts signed frequency sums equal to zero, with positive weights. Thus $\nabla F_x\ge0$ on the orthant. Each active derivative is positive by the quadratic term. Solving the linearized maximization over the ball therefore gives exactly~\eqref{map}. A local maximum must be a fixed point. In particular, any missing component has zero derivative there.
+
+Every single tone is a fixed point at every positive drive. Indeed, the harmonics of $\exp(xr_i\cos k_i\tau)$ are multiples of $k_i$, and no other tone is such a multiple. Hence iteration~\eqref{map} initialized at the exact strongest tone never leaves it, even when a better choice exists.
+
+\subsection{The local threshold}
+Assume a unique strongest tone $i$. Write $I_n$ for modified Bessel functions~\cite{nist}. Set
+\[
+ f(x)=\frac{I_1(x)}{xI_0(x)},\quad \lambda=x^2 f(x),\quad
+ M_{jj}=\frac{x^2 r_j^2}{2},\quad
+ M_{j\ell}=\frac{x^2 r_jr_\ell}{2}\bigl(1-2f(x)\bigr)
+     \mathbf 1_{j+\ell=2i}\quad(j\ne\ell),
+\]
+where $M$ acts on the unused tones. The constrained Hessian of $L_x$ at $e_i$ is $M-\lambda I$. To see this, tilt the period measure by $e^{x\cos k_i\tau}/I_0(x)$. The gradient is the tilted mean of $(xr_j\cos k_j\tau)_j$ and the Hessian its covariance. Unused means vanish. Product-to-sum leaves only reflected pairs, with factor $I_2/I_0=1-2f$. The sphere subtracts the radial derivative $\lambda$.
+
+\begin{proposition}[One local threshold]\label{local}
+There is a unique $x_{\lc}>0$ with $\rho(M)=\lambda$, where $\rho$ denotes the largest eigenvalue. Below it $e_i$ is a strict local maximum attracting nearby starts. Above it a feasible perturbation improves the objective. For a band-edge leader,
+\begin{equation}
+ 2f(x_{\lc})=\max_{j\ne i} r_j^2 .
+ \label{edge}
+\end{equation}
+\end{proposition}
+\begin{proof}
+The series for $f$ is the weighted mean of $1/(2n+2)$ with weights proportional to $(x/2)^{2n}/(n!)^2$. It decreases strictly from $1/2$ to zero. Thus $M/\lambda$ increases entrywise, strictly on the diagonal. Its top eigenvalue increases from $\max_{j\ne i}r_j^2$ to infinity. A maximizing eigenvector can be chosen nonnegative by taking absolute values. The same matrix is the tangent derivative of $T_x$ at $e_i$, giving attraction below the threshold. At a band edge no reflected pair exists.
+\end{proof}
+
+\subsection{The global threshold}
+\begin{theorem}[One loss of global optimality]\label{cross}
+For any fixed positive gains with a unique leader on this grid, there is an $x_{\gl}\in(0,x_{\lc}]$. The strongest tone is uniquely optimal below $x_{\gl}$, optimal at $x_{\gl}$ and strictly inferior above it. If $x_{\gl}<x_{\lc}$, the maximizing allocation changes discontinuously.
+\end{theorem}
+Appendix~\ref{crossproof} proves the assertion for all $x>0$. It orders rivals against the strongest tone. It leaves open how often two multitone solutions can exchange rank. The distinction matters because a local curvature test detects $x_{\lc}$, whereas transmission should change at $x_{\gl}$.
+
+\paragraph{A useful distinction for MRT.}
+Above $x_{\lc}$, no strictly positive start can converge to $e_i$. Put $g=\nabla F_x$, $J=\{j\ne i\}$. Nonnegative series coefficients give $g_J(u)\ge\nabla^2_{JJ}F_x(u_ie_i)u_J$ entrywise. Near $e_i$ the matrix divided by $\norm{g(u)}$ dominates $(1-\delta)M/\lambda$ entrywise for arbitrarily small fixed $\delta>0$. A nonnegative top eigenvector then gives a positive projection of $u_J$ growing by a factor greater than one, contradicting convergence. Below $x_{\lc}$ this argument fails. Both outcomes can occur there.
+
+
+\pg
+\section{Two attracting solutions and a global decision rule}\label{main}
+Fix $0<\gamma<1$ and a small $\eps>0$. Give the first three consecutive tones the gains
+\begin{equation}
+ r_1=1,\qquad r_2^2=r_3^2=1-\eps^2/8,\qquad 0<r_j\le\gamma\quad(4\le j\le16).
+ \label{family}
+\end{equation}
+Keep these gains fixed as power varies. Write $P=x^2/\eps^2$ for relative power, $C=1/P$, and $p_0=v_0^2\eps^2/(2R_s)$, so $P=p/p_0$. Write $P_{\gl}=x_{\gl}^2/\eps^2$ and $P_{\lc}=x_{\lc}^2/\eps^2$ for the two transition powers. For clarity define two intervals
+\[
+ \mathcal J=[6/7,10/9],\qquad \mathcal I=[6/7,10/11]\subset\mathcal J.
+\]
+The smaller interval isolates the exchange of two stable solutions. The larger one extends through local instability.
+
+\begin{theorem}[Two basins and one comparison]\label{two}
+For all sufficiently small $\eps$ in~\eqref{family}, the following statements hold.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}
+\item On $\mathcal I$ there are exactly two local maxima. They are $e_1$ and a strict multitone maximum $w(P)$ with all components positive. Both attract open sets of starts.
+\item Throughout $\mathcal J$, MRT and the uniform start converge under~\eqref{map} to the same $w(P)$. A global solution is
+\begin{equation}
+ u_{\rm out}\in\argmax_{u\in\{e_1,w(P)\}} F_x(u),\qquad F_x(e_1)=I_0(x).
+ \label{guard}
+\end{equation}
+\item The unique switch $P_{\gl}$ lies inside $\mathcal I$. Within $\mathcal J$, $e_1$ wins below it, $w(P)$ wins above it, and both tie at it. As $\eps\to0$,
+\[
+ P_{\gl}\to 0.862936\ldots,\qquad P_{\lc}\to1,\qquad
+ 1-w_1(P_{\gl})^2\to0.145967\ldots .
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=44cm,y=7.9cm,font=\small]
+\foreach \yy/\lab in {0/0,.10/10,.20/20,.30/30}{
+ \draw[black!20] (.84,\yy)--(1.115,\yy);
+ \node[left] at (.84,\yy){\lab};}
+\draw (.84,.4)--(.84,-.012)--(1.115,-.012);
+\foreach \xx/\lab in {.9/0.90,1/1.00,1.1/1.10}{
+ \draw (\xx,-.012)--(\xx,-.02) node[below] {\lab};}
+\draw[densely dotted] (1,0)--(1,.36);
+\draw[dashed] (.8629367,0)--(.8629367,.146);
+\draw[very thick] (.8571429,0)--(.8629367,0);
+\draw[thick,dashed] (.8629367,0)--(1,0);
+\draw[very thick] plot coordinates {(0.8629367,0.1459672) (0.8694676,0.1587269) (0.8759985,0.1699197) (0.8825294,0.1800297) (0.8890603,0.1893260) (0.8955912,0.1979776) (0.9021221,0.2060990) (0.9086530,0.2137725) (0.9151839,0.2210596) (0.9217148,0.2280081) (0.9282457,0.2346557) (0.9347766,0.2410334) (0.9413075,0.2471664) (0.9478384,0.2530762) (0.9543694,0.2587810) (0.9609003,0.2642964) (0.9674312,0.2696359) (0.9739621,0.2748117) (0.9804930,0.2798341) (0.9870239,0.2847126) (0.9935548,0.2894556) (1.0000857,0.2940706) (1.0066166,0.2985646) (1.0131475,0.3029437) (1.0196784,0.3072137) (1.0262093,0.3113798) (1.0327402,0.3154468) (1.0392711,0.3194190) (1.0458020,0.3233007) (1.0523330,0.3270957) (1.0588639,0.3308075) (1.0653948,0.3344393) (1.0719257,0.3379944) (1.0784566,0.3414756) (1.0849875,0.3448857) (1.0915184,0.3482272) (1.0980493,0.3515025) (1.1045802,0.3547139) (1.1111111,0.3578637)};
+\draw[thick,densely dotted] plot coordinates {(0.8571429,0.1325067) (0.8583016,0.1354278) (0.8594604,0.1382187) (0.8606191,0.1408968) (0.8617779,0.1434760) (0.8629367,0.1459672)};
+\draw[thick] plot coordinates {(1.0000000,0.0000000) (1.0065359,0.0032468) (1.0130719,0.0064516) (1.0196078,0.0096154) (1.0261438,0.0127389) (1.0326797,0.0158228) (1.0392157,0.0188679) (1.0457516,0.0218750) (1.0522876,0.0248447) (1.0588235,0.0277778) (1.0653595,0.0306748) (1.0718954,0.0335366) (1.0784314,0.0363636) (1.0849673,0.0391566) (1.0915033,0.0419162) (1.0980392,0.0446429) (1.1045752,0.0473373) (1.1111111,0.0500000)};
+\fill (.8629367,0) circle[radius=1.7pt];
+\fill (.8629367,.145967) circle[radius=1.7pt];
+\node[below] at (.859,-.02){$0.863$};
+\node[anchor=west] at (.867,.066){$14.6\%$};
+\node[anchor=west] at (.86,.35){Three close gains};
+\node[anchor=west] at (1.002,.15){Two close gains};
+\node[anchor=west] at (1.002,.242){Local threshold};
+\node[rotate=90] at (.819,.20){Power off tone 1 (\%)};
+\node at (.978,-.116){Relative RF ceiling $P$};
+\end{tikzpicture}
+\caption{Limiting optimal allocations from the analytical model. The third strong tone produces a jump. With only two close gains the optimum leaves zero smoothly at $P=1$. The dashed baseline is the locally stable single tone. The dotted curve left of the jump is the inferior multitone branch.}
+\label{fig}
+\end{figure}
+
+\noindent The gap is $10\log_{10}(P_{\lc}/P_{\gl})\to0.6402$ dB. It measures how late a local test can react. The $14.6\%$ measures the share of transmit power reassigned to other tones. Section~8 explains why the gain in DC can be much smaller.
+
+
+\pg
+\section{Why the third tone changes the transition}\label{reduction}
+\subsection{A reduction of the exact RF objective}
+We prove Theorem~\ref{two} by keeping the first order at which average power and coherent mixing compete. Write $u=(\sqrt{1-\norm h^2}\,v,h)$, where $v=(a,b,c)$ is a unit vector and $h$ denotes the vector of \emph{tail amplitudes} on tones 4--16. Allow slightly unequal leading gains by taking
+\[
+ r_2^2=1-Bx^2/8,\qquad r_3^2=1-Cx^2/8.
+\]
+The main family has $B=C=\eps^2/x^2$. For $B,C$ in a fixed bounded positive interval, Taylor expansion gives
+\begin{align}
+ F_x-I_0(x)&=-\frac{x^2}{4}\sum_{j\ge4}(1-r_j^2)h_j^2
+       +\frac{x^4}{32}\bigl[\Phi_{B,C}(v)+O(\norm h)+O(x^2)\bigr],\label{reduce}\\
+ \Phi_{B,C}(a,b,c)&=(ab+bc)^2+(ac)^2-Bb^2-Cc^2 .\label{potential}
+\end{align}
+Indeed, odd moments through degree five vanish on this narrow band. For $Z=\sum_jr_j u_j e^{\mathrm i k_j\tau}$, the quadratic and quartic terms are $x^2\E|Z|^2/4$ and $x^4\E|Z|^4/64$. On the leading unit triple at equal gains the two nonzero positive lags of $|Z|^2$ have coefficients $ab+bc$ and $ac$. Squaring and averaging gives $1+2[(ab+bc)^2+(ac)^2]$. The penalty in~\eqref{potential} comes from the quadratic term. In particular $2ab^2c$ survives because $2k_2=k_1+k_3$. This is the interaction a two-tone stability test misses.
+
+\paragraph{Why the reduction is rigorous.}
+The expansion is analytic on sphere charts, uniformly with any fixed number of derivatives on compact subcharts. The leading tail Hessian is $-x^2\operatorname{diag}(1-r_j^2)/2$. After dividing the tail equations by $x^2$, the implicit function theorem gives a unique nearby stationary tail $h_x(v)=O(x^2)$. It is nonnegative for $v\ge0$. Indeed the tail objective is strictly concave on a small ball and replacing signs by absolute values cannot lower $F_x$ by Fourier positivity. Substitution gives the exact reduced score
+\begin{equation}
+ \Psi_x(v)=32(F_x-I_0(x))/x^4=\Phi_{B,C}(v)+O(x^2)
+ \label{psi}
+\end{equation}
+in every fixed smooth norm, also in the parameter $C$ along the family. Thus a nondegenerate critical point persists with its tangential curvature signs, plus negative tail curvature.
+
+\subsection{The size of the jump}
+For $B=C$, put $t^2=b^2+c^2$ and $z=c^2/t^2$. Then
+\[
+ \frac{\Phi_{C,C}}{t^2}=1-C-A t^2+2D t\sqrt{1-t^2},
+ \qquad A=1-z+z^2,\quad D=\sqrt z(1-z).
+\]
+Maximizing the last two terms gives the top eigenvalue of
+$\left(\begin{smallmatrix}0&D\\D&-A\end{smallmatrix}\right)$. The limiting switch occurs at
+\begin{equation}
+ C_* =1+\max_{0\le z\le1}\frac{\sqrt{A^2+4D^2}-A}{2}.
+ \label{constant}
+\end{equation}
+The maximum is interior. Differentiating $\ell^2+A\ell=D^2$ at its positive maximum gives $(1-2z)\ell+(1-z)(1-3z)=0$. Substitution yields the unique root $z_*\in(1/3,1/2)$ of $z^3+3z^2-4z+1=0$. Hence $C_*\simeq1.158834$ and the eigenvector gives $t_*^2=(C_*-1)^2/[(C_*-1)^2+D(z_*)^2]\simeq0.145967$.
+
+
+\pg
+\section{Counting the competing maxima}\label{count}
+First consider $P\in\mathcal I$, or $11/10\le C\le7/6$. Any local maximum must concentrate on the first three tones as $\eps\to0$. To prove this, pass to a subsequence. Since $2\nabla F_x/x^2=\operatorname{diag}(r_j^2)u+O(x^2)$, every limiting stationary vector lies either on the leading triple or entirely in the tail. A tail limit has strictly positive limiting constrained curvature toward tone 1 after scaling by $2/x^2$, at least $1-\gamma^2$. The tangent projection of $e_1$ gives a feasible direction. This excludes such maxima. The argument works on all of $\mathcal J$.
+
+\subsection{One saddle and one multitone maximum}
+On $a,b,c>0$ put $s=b/a$, $y=c/a$ and $Q=1+s^2+y^2$. In these coordinates the spherical gradient of $\Phi_{B,C}$ is a positive multiple of
+\begin{align}
+ V_1&=s[1+2y-s^2(1+y)-B Q],\nonumber\\
+ V_2&=(y+s^2)(1-y^2)-C y Q . \label{field}
+\end{align}
+Indeed the rate of $b/a$ under spherical ascent is $(\Phi_b-s\Phi_a)/a=2V_1/Q$, and similarly for $c/a$. With $B=C$ the positive stationary ratios satisfy
+\begin{align}
+ s^2&=\frac{1-C+2y-Cy^2}{1+C+y},\label{ratios}\\
+ H_C(y)&=1-C+(3-C)y-3Cy^2-(3+2C)y^3-y^4=0. \label{poly}
+\end{align}
+Substituting~\eqref{ratios} in $V_2$ gives $H_C(y)/(1+C+y)$. For $11/10\le C\le7/6$ the polynomial is strictly concave on $y\ge0$, negative at zero, positive at $3/16$ and negative at $1/2$. Both roots give positive $s^2$, since $V_2=0$ implies
+$s^2(1-Cy-y^2)=y[(C-1)+(1+C)y^2]$ and $1-Cy-y^2>0$ there.
+
+At either root $\det DV=-2s^2 H_C'(y)$ by elimination, and the trace is
+$-2s^2(1+C+y)+s^2(-C-2y)-(C-1)-3(1+C)y^2<0$.
+The gradient in a smooth chart has linearization equal to a positive definite metric inverse times the Hessian. Thus the smaller root gives a saddle, the larger a strict maximum. The latter is the curve in Fig.~\ref{fig}, with fraction $(s^2+y^2)/Q$.
+
+\subsection{Why this accounts for every maximum}
+On $a=0$ or $c=0$ a mixture of the remaining tones has positive missing derivative. On $b=0$ the potential is $(1-C)c^2-c^4$, strictly decreasing for $c>0$. The three vertices remain. At $e_1$ the tangent quadratic is $(1-C)(b^2+c^2)$. At $e_2,e_3$ the respective quadratics are $(1+C)a^2+2ac+c^2$ and $(1+C)a^2+b^2$, both positive definite.
+
+All five critical points are nondegenerate. Equation~\eqref{psi}, compactness and the implicit function theorem therefore leave precisely two local maxima for the exact problem on $\mathcal I$. The vertices persist exactly. The two interior triples persist with nonnegative tails. Their full support follows from the harmonic argument in Appendix~\ref{ends}. At either maximum the derivative of $T_x$ on the tangent plane is the projected Hessian of $F_x$ divided by $\norm{\nabla F_x}$. Convexity and strict negative constrained curvature put its eigenvalues in $[0,1)$, proving attraction.
+
+\paragraph{An exact count.}
+If the thirteen tail gains are fixed and pairwise distinct, there are exactly 18 stationary allocations on the nonnegative sphere throughout $\mathcal I$. Each tail limit must then be a vertex. Its tangent Hessian for the limiting scaled quadratic has no zero eigenvalue, so only that vertex persists nearby. The other five points are the three leading vertices, the saddle and the multitone maximum. Thus 16 of the 18 stationary points are single tones, even on the side of the switch where all 16 lose.
+
+
+\pg
+\section{Which solution does an initialization select?}\label{basin}
+A proof about maxima does not identify a solver's destination. We now locate two regions of initial amplitudes whose iterates have different limits.
+
+\subsection{The MRT and uniform starts}
+For $u_1>0$ use the same ratios $s=u_2/u_1$, $y=u_3/u_1$ and write $z=u_{4:16}/u_1$. Put $D_J=\operatorname{diag}(r_4^2,\ldots,r_{16}^2)$. On bounded ratio sets, dividing gradient components by the first gives
+\begin{align}
+ z^+&=D_Jz+O(x^2),\nonumber\\
+ (s^+,y^+)&=(s,y)+\frac{x^2}{8Q}\left[V(s,y)+O(\norm z)+O(x^2)\right].
+ \label{update}
+\end{align}
+The error inside brackets is smooth, with the first term vanishing at $z=0$. These expansions follow by differentiating the quadratic and quartic terms in~\eqref{reduce}. In particular at $z=0$ the leading common gradient is $x^2u/2$ on the first three tones. The quartic ratio differences give $2V/Q$ as in~\eqref{field}.
+
+For $B=C\in[9/10,7/6]$ consider
+\[
+ K=[1/4,1]\times[3/16,1].
+\]
+At $s=1/4$, $V_1/s$ is concave in $y$ and its endpoint minimum is at least $31/1536$. At $y=3/16$, $V_2$ increases with $s^2$ and is at least $9/8192$. Both upper faces point strictly inward. These inequalities persist if both upper endpoints increase slightly and $\norm z\le\delta$ for sufficiently small fixed $\delta$. Each update is increasing in its own coordinate, since its own derivative is $1+O(x^2)$. The enlarged rectangle with this tail bound is therefore invariant. MRT and uniform starts have $(s,y)\to(1,1)$ and bounded $z$. Since $\norm{D_J}\le\gamma^2<1$, a fixed number of steps brings them into the rectangle with $\norm z\le\delta$, while changing their first two ratios by only $O(x^2)$.
+
+Every cluster point is fixed. Indeed convexity gives
+\begin{equation}
+ F_x(T_xu)-F_x(u)\ \ge\ \tfrac12\norm{\nabla F_x(u)}\norm{T_xu-u}^2 .
+ \label{ascent}
+\end{equation}
+The gradient norm has positive minimum on the sphere at fixed $x$. Thus steps vanish. At a fixed point $z=O(x^2)$, so limiting ratios solve~\eqref{field}. On the entire interval $H_C(3/16)>0$, $H_C(1/2)<0$ and $H_C$ is strictly concave. The only root in the rectangle is the larger positive branch, with nonzero determinant. Its trace is negative since $3(1+C)(3/16)^2>1-C$. Persistence and uniqueness from~\eqref{psi} imply convergence to $w(P)$.
+
+\subsection{Starts that stay near the strongest tone}
+On $\mathcal I$ the rectangle $0\le s,y\le1/40$ also traps iterates with sufficiently small $\norm z$. At $s=1/40$, $V_1/s\le1+2/40-1.1<0$. At $y=1/40$, $V_2\le -0.1y+s^2<0$. Positivity handles the lower faces. The only fixed point there is $e_1$ by~\eqref{field} and nondegeneracy. Thus even a slightly perturbed single-tone start can converge to the inferior solution. Reusing the previous optimum as power rises can therefore keep the transmitter on the wrong branch.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Start or selection on $\mathcal I$ & Below $P_{\gl}$ & Above $P_{\gl}$\\
+\midrule
+Near the strongest tone & Global maximum & Inferior local maximum\\
+MRT or uniform & Inferior local maximum & Global maximum\\
+Better of $e_1$ and optimized MRT & Global maximum & Global maximum\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+\pg
+\section{What triggers the switch?}\label{trigger}
+\subsection{Completing the global comparison}
+On $\mathcal I$ the two maxima found above exhaust the candidates. Their limiting score difference is $\Phi_{C,C}$ evaluated on the larger root of~\eqref{poly}. By~\eqref{constant} it changes sign at $C_*$. More precisely, at that root the derivative of the score with respect to $C$ is $-(b^2+c^2)$ by stationarity. The exact reduced branch has derivative $-(b^2+c^2)+O(\eps^2)$, uniformly negative because the ratios stay in $K$. Consequently
+\[
+ P_{\gl}=C_*^{-1}+O(\eps^2),\qquad
+ 1-w_1(P_{\gl})^2=t_*^2+O(\eps^2).
+\]
+The two maximizers are separated at the switch. The optimized value is continuous and its slope changes because the two scores have distinct derivatives there.
+
+For the rest of $\mathcal J$, $9/10\le C\le11/10$. Every boundary point of the leading triple has $\Phi_{C,C}\le(1-9/10)^2/4=1/400$. Yet $v=(3,1,1)/\sqrt{11}$ attains $(25-22C)/121\ge4/605$. A limiting global maximizer must therefore be interior. Indeed any maximizing sequence concentrates on the first three tones and~\eqref{psi} forces its limit to maximize $\Phi_{C,C}$. The only interior maximum is the larger root. Any smaller positive root is a saddle by the determinant test. Uniform persistence proves the global assertion on this remaining interval.
+
+Finally $2f(x)=1-x^2/8+O(x^4)$, so~\eqref{edge} gives $x_{\lc}=\eps+O(\eps^3)$ and $P_{\lc}=1+O(\eps^2)$. This proves Theorem~\ref{two}. Strict trapping and nondegeneracy on $\mathcal I$ also allow sufficiently small perturbations of the two equal runner-up gains at fixed small $\eps$. The exact limiting constants refer to~\eqref{family}.
+
+\subsection{A controlled comparison with the third tone weakened}
+Keep tones 1 and 2 unchanged and lower $r_3$ to any fixed positive value at most $\gamma$. Equation~\eqref{edge} gives \emph{exactly the same local threshold}. Now the leading unit vector has just two coordinates $(a,b)$. Eliminating the remaining tones as in~\eqref{psi} gives
+\[
+ \Psi_x(b)=(1-C)b^2-b^4+O(x^2),\qquad a=\sqrt{1-b^2}.
+\]
+In the limit the optimal fraction off tone 1 is $\max\{0,(1-1/P)/2\}$, the lower curve in Fig.~\ref{fig}. In fact the exact switch is continuous for small $\eps$.
+
+\begin{proof}
+At $x=x_{\lc}$ the reduced score converges to $-b^4$, so every winner must be near $b=0$. There the constant and linear terms vanish exactly. No off-diagonal tangent Hessian term couples tone 2 to the tail at a band edge, so the optimizing tail has derivative zero at $b=0$. The reduced quadratic vanishes by~\eqref{edge}. The cubic also vanishes since neither $k_2$ nor $3k_2$ is a multiple of $k_1$ and the first-order unused tilt mean is zero. Tail substitution first affects degree four. The fourth derivative stays strictly negative near zero by smooth convergence. Thus $e_1$ is the unique maximizer at $x_{\lc}$. Theorem~\ref{cross} and compactness imply $x_{\gl}=x_{\lc}$ and all winners approach $e_1$ from above.
+\end{proof}
+
+\noindent The two channels have the same strongest-to-second gain ratio and the same local threshold. The resonant term $2ab^2c$ determines why one can switch early.
+
+
+\pg
+\section{How far does the initialization rule generalize?}
+A practical rule should say when it can fail. The next construction shows that even the comparison in~\eqref{guard} needs a channel assumption.
+
+\begin{proposition}[A pair that beats both candidates]\label{fail}
+For small $x>0$, take $r_1=1$, $r_2^2=1-1.30x^2/8$, $r_3^2=1-0.99x^2/8$ and the same tail bound. Every iterate from MRT scores below $e_1$, yet the feasible pair
+\[
+ u_{\rm pair}=(\sqrt{0.995},0,\sqrt{0.005},0,\ldots,0)
+\]
+beats $e_1$. Moreover, optimizing from this pair converges to the unique global solution for sufficiently small $x$.
+\end{proposition}
+\begin{proof}
+Use $B=1.30$, $C=0.99$. The rectangle $1/5\le s\le1$, $6/25\le y\le1$ traps MRT after the tail contracts, with slightly enlarged upper bounds as in Section~\ref{basin}. At the left face $V_1/s$ is concave in $y$ with endpoint values $0.00352$ and $0.268$. On the lower face $V_2/y$ increases with $s^2$ and exceeds $0.012$. Both upper faces point inward. On the original rectangle,
+\begin{align*}
+ Q^2\Phi_{B,C}
+ &=-1.30s^4+s^2(-0.30+2y-1.29y^2)+0.01y^2-0.99y^4\\
+ &\le -1.30s^4+2.05s^2y^2-0.81y^4<0.
+\end{align*}
+Here $0.30\cdot3.34>1$, $y\ge0.24$ and $2.05^2<4(1.30)(0.81)$. Strict negativity persists on a slight enlargement. Every cluster point is fixed with tail $O(x^2)$, hence has negative reduced score. Ascent~\eqref{ascent} bounds all earlier iterates by the same limiting value. The pair instead gives $\Phi_{B,C}=q^2>0$ with $q=0.005$, which proves the strict comparison for small $x$.
+
+For globality put $Z=(1-q)y^2-q$. Direct expansion gives
+\[
+ Q^2(\Phi_{B,C}-q^2)=-(B+q^2)s^4+U(y)s^2-Z^2,\quad
+ U=1-B-2q^2+2y+(1-B-C-2q^2)y^2 .
+\]
+Since $U-\tfrac94 Z=-0.2888+2y-3.5288y^2<0$ and $(9/4)^2<4(B+q^2)$, equality with $q^2$ occurs only for $s=Z=0$. The omitted face $a=0$ has negative score. The pair is a nondegenerate maximum of the reduced limit. Thus the exact maximum is unique nearby by~\eqref{psi}. Any point scoring at least as well as the pair must approach it as $x\to0$ by~\eqref{reduce} and compactness. All cluster points from the pair lie in that neighborhood and are fixed, proving convergence. The pair is a start. At finite $x$ its two coprime harmonics activate the remaining tones.
+\end{proof}
+
+\paragraph{The research implication.}
+The strongest tone, MRT and a curvature-selected pair answer different questions. The first maximizes average power. MRT supplies a distributed start. Here tone 3 gives the improving eigenvector in Proposition~\ref{local}. Its pair with tone 1 finds a solution the first two candidates miss. This motivates trying the leading feasible curvature direction whenever $\rho(M)>\lambda$, while retaining both original candidates. Globality of this three-way choice on general channels remains open.
+
+\paragraph{Scale matters.}
+In~\eqref{family} the jump is finite but the competing log scores differ by $O(x^4)$ while $L_x\sim x^2/4$. The relative difference in predicted DC is only $O(x^2)$. A visible change in allocation can coexist with a small energy gain. The theory describes the mechanism and makes no hardware performance claim.
+
+
+\pg
+\appendix
+\section{Why the strongest tone can lose only once}\label{crossproof}
+We prove Theorem~\ref{cross}. Restrict attention to $0<x\le x_{\lc}$. Larger drives admit an improving local direction. Jensen's inequality with weights $r_j u_j/(r^\top u)$ gives $F_x(u)\le I_0(xr^\top u)$. Hence rivals of peak $r^\top u<1$ lose. Write
+\[
+ u=\sqrt{1-t^2}\,e_i+t d,\quad d_i=0,\ d\ge0,\  \norm d=1,\quad
+ A_x(t,d)=\frac{F_x(u)-I_0(x)}{t^2 B_0(x)},\quad B_0(x)=xI_1(x)/2.
+\]
+On the compact set with $r^\top u\ge1$ include $t=0$. The continuous extensions are
+\[
+ A_x(0,d)=d^\top M d/\lambda-1,\qquad
+ A_0(t,d)=\sum_{j\ne i}r_j^2d_j^2-1.
+\]
+Joint continuity at the corner follows by division of the analytic numerator by $x^2t^2$. We show that every such $A_x$ is strictly increasing in $x$. At $t=0$ this follows from Proposition~\ref{local}.
+
+\paragraph{Balanced terms.}
+Put $Y=|\sum_j r_j u_j e^{\mathrm i k_j\tau}|^2$ and $w_n=(x/2)^{2n}/(n!)^2$. In the exponential series the terms with equal numbers of positive and negative frequencies sum to $\sum_n w_n\E Y^n$. Since $B_0=\sum_{n\ge1}nw_n$, their difference from $I_0$, divided by $B_0$, is the weighted mean of $(\E Y^n-1)/n$ with weights $nw_n$. For $y\ge0$, $(y^n-1)/n$ increases strictly in $n$ unless $y=1$, by averaging successive powers. For $t>0$, $\E Y<1$. Differentiating this mean in $\log x$ gives a strictly positive covariance with $2n$.
+
+\paragraph{All remaining RF terms.}
+Expand just the unused tones in signed exponentials. A list of $n$ signs $\sigma_l=\pm1$ at indices $j_l\ne i$ survives when $\sum_l\sigma_l k_{j_l}=m k_i$ for an integer $m$. Its contribution is a nonnegative constant times $x^n I_{|m|}(xu_i)$. It is unbalanced precisely when $\sum_l\sigma_l\ne m$, which implies
+\[
+ 1457\le k_i\le\left|\sum_l\sigma_l(k_{j_l}-k_i)\right|\le15n,
+ \qquad n\ge98 .
+\]
+The local diagonal test gives $r_j^2\le2f(x)<2/x$ for $j\ne i$. Hence $1-u_i\le\sqrt{30/x}\sqrt{1-u_i^2}$ and $x(1-u_i)\le60$. Write $h_m(z)=zI_m'(z)/I_m(z)$. The Bessel equation gives $zh_m'=z^2+m^2-h_m^2$. Comparison at contact with $z-1$ gives $h_m\ge z-1$ for $m\ge0$, while $h_1<z+1$ by the same test and the series at zero. Thus the logarithmic derivative in $\log x$ is at least $98+xu_i-1\ge x+37$ for each surviving term. For $B_0$ it is $1+h_1(x)<x+2$. At $u_i=0$ only $m=0$ contributes. Absolute convergence on compact intervals justifies the operations.
+
+\paragraph{Taking the maximum.}
+The maximum of $A_x$ is continuous and strictly increasing, negative at zero and nonnegative at $x_{\lc}$ by the tangent test. Its unique zero is $x_{\gl}$. Positive tangent values imply actual improvement at small $t$. If $x_{\gl}<x_{\lc}$, uniform negative curvature excludes a common punctured neighborhood of $e_i$ from winning near the switch. Compactness gives a distinct tied optimizer at the switch and a finite jump as power passes it. \hfill\qedsymbol
+
+
+\pg
+\section{Initialization at the two ends of the power range}\label{ends}
+Here gains are fixed as $x$ varies. These limits need not coincide with laboratory powers.
+
+\paragraph{Which tones can an iteration reach?}
+Let $A$ be the initial support and $d=\gcd\{k_j:j\in A\}$. In one exact step the support becomes $S_d=\{j:d\mid k_j\}$ and remains there at every finite step. Each active factor $e^{xr_ju_j\cos k_j\tau}$ has positive Fourier coefficients at all multiples of $k_j$. Their product has positive coefficients exactly at multiples of $d$, which determine the gradient. MRT and any adjacent pair therefore activate every tone. A single tone stays alone. Tiny positive coefficients may disappear in floating-point arithmetic.
+
+\paragraph{Weak drive.}
+For a unique leader let $\kappa=(e^{xR}-xR)\max_{j\ne i}r_j^2$. If $\kappa<1$ then every start with $u_i>0$ converges to $e_i$. Set $g=\nabla F_x$ and $J=\{j\ne i\}$. Fourier positivity gives $g_i\ge x^2u_i/2$. For $|z|\le xR$, $e^z\le1+z+(e^{xR}-1-xR)z^2/(xR)^2$. In the unused Hessian quadratic form the linear term averages to zero since no three frequencies resonate. Thus $\norm{\nabla^2_{JJ} F_x}\le x^2\kappa/2$. Integrating from $u_i e_i$ gives $\norm{g_J}/g_i\le\kappa\norm{u_J}/u_i$. This test holds eventually as $x\downarrow0$.
+
+\paragraph{High drive.}
+For all sufficiently large $x$, each closed support $S_d$ has exactly one fixed point in its relative interior, attracting every start that generates it. In particular the full-support solution is the unique global maximum. To prove this restrict $r,R,m$ to a closed support, recomputing the norm and MRT there. For $a=xr_j u_j>0$ and $Y=1-\cos k_j\tau$, write $\E_u$ for expectation under the exponential tilt. Holding other amplitudes fixed, $F_x/I_0(a)$ is nondecreasing in $a$. Its series is a nonnegative combination of $I_n(a)/I_0(a)$, increasing for $n>0$ since
+$[a(I_n'I_0-I_n I_0')]'=n^2 I_n I_0/a$ with zero initial value. Consequently
+\[
+ (T_xu)_j\ge m_j I_1(a)/I_0(a),\qquad
+ \E_u e^{aY/2}\le e^{a/2}I_0(a/2)/I_0(a)\le2 .
+\]
+The last inequality follows by integrating $(1-\cos t)/2\ge1-\cos(t/2)$ on $[0,\pi]$ in the exponential. For large $x$ the scalar lower map in the first inequality exceeds $u_j$ on $0<u_j\le m_j/2$ since $f$ decreases and $I_1/I_0\to1$. It is increasing by the tilted variance. Thus all positive starts enter and stay in the box $m/2\le u\le1$.
+
+There $\E_u Y^2\le32/(e^2a^2)$ gives $\norm{\nabla^2 L_x}\le(32/e^2)\sum_j u_j^{-2}$ by the covariance trace. Also $\norm{\nabla L_x}\ge xR/2$. Hence $T_x$ contracts the box with factor $O(1/x)$. The bounds $1-1/a\le I_1(a)/I_0(a)\le1$ from Appendix~\ref{crossproof} also give $T_x(u)=m+O(1/x)$ in the box. Thus MRT starts within $O(1/x)$ of its optimum and one update reduces the direction error to $O(1/x^2)$.
+
+A missing tone at a fixed point gives constrained curvature at least $x^2 r_j^2/2-xR>0$ by Fourier positivity of the tilted second harmonic. This excludes boundary maxima. On this grid $d=1,\ldots,10$ give all nonsingleton closed supports by counting multiples. Together with the 16 vertices this gives 26 sphere fixed points and only one local maximum.
+
+\begin{thebibliography}{2}\small
+\bibitem{wpt} M. R. Vedady Moghadam, Y. Zeng and R. Zhang, “Waveform optimization for radio-frequency wireless power transfer,” \emph{IEEE Trans. Signal Process.}, 2018. \href{https://arxiv.org/abs/1703.04006}{arXiv:1703.04006}.
+\bibitem{nist} NIST, \emph{Digital Library of Mathematical Functions}, \href{https://dlmf.nist.gov/10.25}{\S10.25}, \href{https://dlmf.nist.gov/10.29}{\S10.29}, \href{https://dlmf.nist.gov/10.32}{\S10.32} and \href{https://dlmf.nist.gov/10.35}{\S10.35}.
+\end{thebibliography}
+\end{document}

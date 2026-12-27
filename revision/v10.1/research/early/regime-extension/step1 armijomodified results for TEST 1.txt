@@ -1,0 +1,31 @@
+runs = T1_PGA_info(:);
+flags = cellfun(@(x) x.exitflag, runs);
+residuals = cellfun(@(x) x.pg_norm, runs);
+
+fprintf('Stationary: %d / %d\n', sum(flags == 1), numel(flags));
+fprintf('Iteration limits: %d\n', sum(flags == 0));
+fprintf('Line-search failures: %d\n', sum(flags == -1));
+fprintf('PG residual min/median/max: %.3e / %.3e / %.3e\n', ...
+    min(residuals), median(residuals), max(residuals));
+fprintf('PGA minimum endpoint cosine: %.12f\n', ...
+    min(T1_cos_min(:,2)));
+
+Stationary: 481 / 720
+Iteration limits: 53
+Line-search failures: 186
+PG residual min/median/max: 6.504e-07 / 9.366e-07 / 9.952e-06
+PGA minimum endpoint cosine: 1.000000000000
+
+
+fprintf('Largest PGA within-channel logf std: %.3e\n', ...
+    max(T1_logf_std(:,2)));
+
+fprintf('Largest PGA power violation: %.3e\n', ...
+    max(cellfun(@(x) x.pow_vio, runs)));
+
+fprintf('Smallest PGA amplitude: %.3e\n', ...
+    min(cellfun(@(x) x.min_s, runs)));
+
+Largest PGA within-channel logf std: 2.020e-13
+Largest PGA power violation: 6.661e-16
+Smallest PGA amplitude: 1.102e-03

@@ -1,0 +1,158 @@
+% Fig. 3: Channel-Specific Operating Regimes Across -20 to 0 dBm (7 Main-Body Hero Channels)
+% 100% exact computed thresholds from fig3_regimes.json (M=256 + App. A degree-196 series +
+% exact Bessel p_g..p_loc + exact App. B Proposition 2 enclosing-box supporting-plane floor).
+% IEEE double-column width: 7.16 in = 18.18 cm
+\documentclass[border=0.5pt]{standalone}
+\input{fig_style.tex}
+
+\begin{document}
+\begin{tikzpicture}[>=Stealth, font=\fontsize{8.2}{9.6}\selectfont]
+
+  % Exact 7.16 in = 18.18 cm outer bounding box
+  \path[use as bounding box] (-3.15, -1.06) rectangle (15.03, 5.64);
+
+  % ==========================================================================
+  % TOP LEGEND BAR (all 5 visual encodings including Amber local-exit tick p_loc)
+  % ==========================================================================
+  \begin{scope}[shift={(-0.20cm, 5.20cm)}]
+    \fill[Navy] (0.00, 0.00) rectangle (0.36, 0.20);
+    \node[anchor=west, color=Ink, font=\fontsize{7.5}{8.8}\selectfont] at (0.43, 0.10) {Single-tone optimal};
+
+    \fill[Crimson] (3.12, 0.00) rectangle (3.48, 0.20);
+    \node[anchor=west, color=Ink, font=\fontsize{7.5}{8.8}\selectfont] at (3.55, 0.10) {Stable but inferior $e_i$};
+
+    \draw[Amber, line width=1.2pt] (6.68, -0.02) -- (6.68, 0.22);
+    \node[anchor=west, color=Ink, font=\fontsize{7.5}{8.8}\selectfont] at (6.80, 0.10) {Local exit $p_{\mathrm{loc}}$};
+
+    \fill[Teal] (9.18, 0.00) rectangle (9.54, 0.20);
+    \node[anchor=west, color=Ink, font=\fontsize{7.5}{8.8}\selectfont] at (9.61, 0.10) {Both starts global (Prop.~2)};
+
+    \fill[LightGray, draw=RuleGray, line width=0.35pt] (13.28, 0.00) rectangle (13.64, 0.20);
+    \node[anchor=west, color=Ink, font=\fontsize{7.5}{8.8}\selectfont] at (13.71, 0.10) {Unresolved};
+  \end{scope}
+
+  % ==========================================================================
+  % MAIN LANE CHART (7 Main-Body Hero Rows, Taller Clean Strips for Zero Text Overflow)
+  % ==========================================================================
+  \begin{axis}[
+    name=lanes,
+    at={(0.00cm, 0.00cm)},
+    width=14.45cm,
+    height=4.88cm,
+    scale only axis=true,
+    xmin=-20, xmax=0,
+    ymin=0.38, ymax=7.62,
+    xtick={-20,-15,-10,-5,0},
+    minor x tick num=4,
+    ytick={1,2,3,4,5,6,7},
+    yticklabels={
+      {Flat},
+      {Profile B},
+      {7-path},
+      {Triplet},
+      {Symmetric (6,7,8)},
+      {Swapped (6$\leftrightarrow$10)},
+      {Dominant}
+    },
+    xlabel={Maximum attainable average RF input $p_{\max}$ (dBm)},
+    xlabel style={font=\fontsize{8.5}{10}\selectfont, color=Ink, yshift=-1pt},
+    tick label style={font=\fontsize{8.1}{9.5}\selectfont, color=Ink},
+    ytick style={draw=none},
+    axis x line*=bottom,
+    axis y line*=left,
+    y axis line style={draw=none},
+    axis line style={draw=Ink, line width=0.55pt},
+    tick style={draw=Ink, line width=0.45pt},
+    tick align=outside,
+    major tick length=2.6pt,
+    minor tick length=1.4pt,
+    xmajorgrids=true,
+    major grid style={draw=RuleGray!75, line width=0.38pt, densely dotted},
+    clip=false,
+  ]
+    % Each row y has taller 0.29-high upper [y+0.02, y+0.31] and lower [y-0.31, y-0.02] strips
+    % so inline 6.6-pt annotations sit cleanly INSIDE their strips with zero border straddling!
+
+    % --- Subtle separator hairlines between channel groups ---
+    \draw[RuleGray!70, line width=0.35pt] (axis cs:-20, 6.50) -- (axis cs:0, 6.50);
+    \draw[RuleGray!70, line width=0.35pt] (axis cs:-20, 4.50) -- (axis cs:0, 4.50);
+    \draw[RuleGray!70, line width=0.35pt] (axis cs:-20, 1.50) -- (axis cs:0, 1.50);
+
+    % ========================================================================
+    % ROW 7: Dominant (ser > 0 dBm -> full [-20, 0]; Prop2 = [-14.991, 0])
+    % ========================================================================
+    \fill[Navy]      (axis cs:-20.000, 7.02) rectangle (axis cs: 0.000, 7.31);
+    \fill[LightGray] (axis cs:-20.000, 6.69) rectangle (axis cs:-14.991, 6.98);
+    \fill[Teal]      (axis cs:-14.991, 6.69) rectangle (axis cs: 0.000, 6.98);
+    \node[anchor=west, color=white, font=\fontsize{6.5}{7.5}\selectfont]
+      at (axis cs:-14.70, 6.835) {both guarantees overlap ($-14.99$ to $0$\,dBm)};
+
+    % ========================================================================
+    % ROW 6: Swapped (6<->10) (ser=-16.421, p_loc=-14.395, Prop2=-6.239)
+    % ========================================================================
+    \fill[LightGray] (axis cs:-20.000, 6.02) rectangle (axis cs: 0.000, 6.31);
+    \fill[Navy]      (axis cs:-20.000, 6.02) rectangle (axis cs:-16.421, 6.31);
+    \draw[Amber, line width=1.1pt] (axis cs:-14.395, 6.00) -- (axis cs:-14.395, 6.33);
+    \fill[LightGray] (axis cs:-20.000, 5.69) rectangle (axis cs:-6.239, 5.98);
+    \fill[Teal]      (axis cs:-6.239,  5.69) rectangle (axis cs: 0.000, 5.98);
+    \node[anchor=west, color=Amber, font=\fontsize{6.7}{7.8}\selectfont]
+      at (axis cs:-14.12, 6.165) {$p_{\mathrm{loc}}\!=\!-14.40$\,dBm};
+
+    % ========================================================================
+    % ROW 5: Symmetric (6,7,8) (ser=-18.461, p_loc=-17.396, Prop2=-7.077)
+    % ========================================================================
+    \fill[LightGray] (axis cs:-20.000, 5.02) rectangle (axis cs: 0.000, 5.31);
+    \fill[Navy]      (axis cs:-20.000, 5.02) rectangle (axis cs:-18.461, 5.31);
+    \draw[Amber, line width=1.1pt] (axis cs:-17.396, 5.00) -- (axis cs:-17.396, 5.33);
+    \fill[LightGray] (axis cs:-20.000, 4.69) rectangle (axis cs:-7.077, 4.98);
+    \fill[Teal]      (axis cs:-7.077,  4.69) rectangle (axis cs: 0.000, 4.98);
+    \node[anchor=west, color=Amber, font=\fontsize{6.7}{7.8}\selectfont]
+      at (axis cs:-17.12, 5.165) {$p_{\mathrm{loc}}\!=\!-17.40$\,dBm ($3.00$\,dB lower, same sorted gains)};
+
+    % ========================================================================
+    % ROW 4: Triplet (ser=-18.516, stable-but-inferior [-17.227,-16.583], Prop2=-6.224)
+    % ========================================================================
+    \fill[LightGray] (axis cs:-20.000, 4.02) rectangle (axis cs: 0.000, 4.31);
+    \fill[Navy]      (axis cs:-20.000, 4.02) rectangle (axis cs:-18.516, 4.31);
+    \fill[Crimson]   (axis cs:-17.227, 4.02) rectangle (axis cs:-16.583, 4.31);
+    \fill[LightGray] (axis cs:-20.000, 3.69) rectangle (axis cs:-6.224, 3.98);
+    \fill[Teal]      (axis cs:-6.224,  3.69) rectangle (axis cs: 0.000, 3.98);
+    \node[anchor=west, color=Crimson, font=\fontsize{6.7}{7.8}\selectfont]
+      at (axis cs:-16.32, 4.165) {$0.644$\,dB hysteresis (Fig.~4)};
+
+    % ========================================================================
+    % ROW 3: 7-path (ser=-15.681, stable-but-inferior [-12.772,-12.642], Prop2=-4.374)
+    % ========================================================================
+    \fill[LightGray] (axis cs:-20.000, 3.02) rectangle (axis cs: 0.000, 3.31);
+    \fill[Navy]      (axis cs:-20.000, 3.02) rectangle (axis cs:-15.681, 3.31);
+    \fill[Crimson]   (axis cs:-12.772, 3.02) rectangle (axis cs:-12.642, 3.31);
+    \fill[LightGray] (axis cs:-20.000, 2.69) rectangle (axis cs:-4.374, 2.98);
+    \fill[Teal]      (axis cs:-4.374,  2.69) rectangle (axis cs: 0.000, 2.98);
+    \node[anchor=west, color=Crimson, font=\fontsize{6.7}{7.8}\selectfont]
+      at (axis cs:-12.38, 3.165) {$-12.77$ to $-12.64$\,dBm};
+
+    % ========================================================================
+    % ROW 2: Profile B (no unique leader -> unresolved upper; Prop2=[-5.179, 0])
+    % ========================================================================
+    \fill[LightGray] (axis cs:-20.000, 2.02) rectangle (axis cs: 0.000, 2.31);
+    \fill[LightGray] (axis cs:-20.000, 1.69) rectangle (axis cs:-5.179, 1.98);
+    \fill[Teal]      (axis cs:-5.179,  1.69) rectangle (axis cs: 0.000, 1.98);
+    \node[anchor=west, color=MidGray, font=\fontsize{6.5}{7.5}\selectfont]
+      at (axis cs:-19.72, 2.165) {four tied unit gains (no single-tone phase; reversal near $-15$\,dBm, Fig.~5)};
+
+    % ========================================================================
+    % ROW 1: Flat (no unique leader; Prop2=[-8.472, -2.041], stops at exact 1 V limit!)
+    % ========================================================================
+    \fill[LightGray] (axis cs:-20.000, 1.02) rectangle (axis cs:-2.041, 1.31);
+    \fill[LightGray] (axis cs:-20.000, 0.69) rectangle (axis cs:-8.472, 0.98);
+    \fill[Teal]      (axis cs:-8.472,  0.69) rectangle (axis cs:-2.041, 0.98);
+    \draw[Ink, line width=0.8pt] (axis cs:-2.041, 0.65) -- (axis cs:-2.041, 1.35);
+    \node[anchor=west, color=Ink, font=\fontsize{7.0}{8.0}\selectfont, align=left]
+      at (axis cs:-1.85, 1.00) {$1$\,V limit\\[-1pt]{\color{MidGray}\fontsize{6.5}{7.5}\selectfont ($-2.04$\,dBm)}};
+    \node[anchor=west, color=MidGray, font=\fontsize{6.5}{7.5}\selectfont]
+      at (axis cs:-19.72, 1.165) {all gains equal (no single-tone phase)};
+
+  \end{axis}
+
+\end{tikzpicture}
+\end{document}

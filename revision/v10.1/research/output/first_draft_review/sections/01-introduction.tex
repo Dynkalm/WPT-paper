@@ -1,0 +1,36 @@
+{\noindent\small\bfseries\textit{Abstract}\textemdash
+A multisine transmitter can increase the average power reaching a rectifier by concentrating power on a strong frequency. It can also increase the peak input voltage by distributing power among frequencies. We study when local optimization resolves this tradeoff reliably under a phase-aligned exponential diode model. At weak drive we give a sufficient condition under which the strongest tone is the only local maximum. At higher drive we identify an attainable objective level above which a unique stationary solution attracts the specified ascent from maximum-ratio transmission (MRT) and equal power. Between these cases, a change in the globally optimal allocation can precede loss of local stability. We bound the DC power attainable by continuing a given search and show when a different allocation is necessary. On 96 simulated links, a 5~dB grid reveals no shortfall above 1\% against the best feasible waveform found. A 0.1~dB grid reveals 39 such points on 22 links. Retaining a single tone, a two-tone split and a short refinement reduces the largest observed gap from 5.642\% to 0.352\%. A separate counterexample limits this procedure. Measurements at 36 receiver positions supply channel profiles for assessing local stability. All DC values are model predictions.\par}
+\smallskip
+{\noindent\small\textit{Index Terms}\textemdash Wireless power transfer, multisine waveform design, rectenna, optimization landscape, global optimality.\par}
+
+\section{Introduction}\label{sec:intro}
+Consider a wireless power transmitter which knows the channel to a receiver and can adjust the power allocated to each frequency. A local optimization procedure has improved the harvested direct-current (DC) power at each iteration. The improvement is now small. Would further computation deliver appreciably more power to the load?
+
+\begin{figure}[!b]
+\figsrc{link15}
+\caption{Two feasible choices on simulated link 15. Solid and dashed lines join sampled outcomes. Markers identify the two budgets examined in Section~\ref{sec:loss}. The voltage scale changes with the budget, while the channel remains fixed.}\label{fig:link}
+\end{figure}
+
+Figure~\ref{fig:link} illustrates the difficulty. At a maximum attainable radio-frequency (RF) input of $-11$~dBm, the search initialized at maximum-ratio transmission (MRT) is still improving after six iterations. Yet transmitting a single tone already delivers more DC than this search can ever reach. Increasing the budget by just 0.5~dB reverses the decision. The same tone still resists every sufficiently small redistribution of power, although one iteration from MRT now beats it. The two failures call for opposite changes in the waveform.
+
+This question arises because the rectifier responds to the time variation of its input. A single strong frequency preserves average received energy. Several weaker frequencies can jointly produce large instantaneous voltages. The rectifier can reward these excursions enough to offset the energy sacrificed in producing them \cite{clerckx,moghadam}. How far must the transmitter move from one allocation before it benefits from the other?
+
+\begin{figure*}[!t]
+\figsrc{envelopes}
+\caption{Why the largest peak can lose. On synthetic profile A12 at $\pmax=-13.75$~dBm, bars show transmit-power fractions in frequency order. Curves give the voltage envelope over one $1.6\,\mu$s period on a common scale. The three allocations receive $-13.75$, $-14.80$ and $-13.85$~dBm, respectively. The concentrated multitone waveform delivers the most modeled DC.}\label{fig:env}
+\end{figure*}
+\subsection{Prior work and motivation}
+Nonlinear rectifier models have clarified how frequency mixing and channel selectivity influence waveform design \cite{clerckx}. Moghadam, Zeng and Zhang formulated an exponential objective, proposed frequency-domain MRT and developed a sequential convex programming method with a quadratically constrained linear subproblem (SCP-QCLP) \cite{moghadam}. Scaled matched filtering and truncated MRT adjust the degree of concentration at low cost \cite{scaled,truncated}. Global optimization has also been studied for a different polynomial formulation \cite{mouris}. A guarantee for that objective requires a separate justification for the exponential model.
+
+Doanis \emph{et al.} reported close agreement between SCP-QCLP and evolutionary methods in the channels they tested \cite{doanis}. We encountered a similar concentration of solutions in an earlier multistart study. A conditional uniqueness argument helped explain that observation at large diode exponents. The channel normalization in that study also increased the absolute voltage entering the exponential. At practical input levels, one must first determine whether the region covered by the argument can be reached at all.
+
+Agreement has two possible explanations. The channel may constrain every sufficiently good stationary waveform to coincide with the optimum. Several methods may also overlook the same superior allocation. Distinguishing these explanations is important even when all returned waveforms are feasible and satisfy the first-order conditions.
+
+\subsection{Contributions}
+We investigate whether conventional local optimization is reliable, why it succeeds where it does, and what a transmitter can do when it fails. Three results connect this question to harvested power.
+
+\textit{1) Structure of the objective.} We give conditions for a unique local maximum at weak drive and for a unique global solution accessible from two common starts at higher drive. Between them we separate the appearance of a competing solution, the exchange of global optimality, and the loss of local stability. We also exhibit competition between two multitone maxima.
+
+\textit{2) Consequence of local convergence.} We distinguish a bound on the remaining gain of any waveform from a bound on what the current search can still deliver. The latter can establish, after only a few iterations, that meeting a prescribed DC tolerance requires changing the search.
+
+\textit{3) Recovery and cost.} We use the competing physical mechanisms to select a small number of alternative allocations. We measure the power recovered at each stage, identify an explicit limitation, and examine local stability using measured channel profiles. The practical criterion throughout is the DC forfeited relative to the computation saved.

@@ -1,0 +1,153 @@
+\clearpage
+\appendix
+\renewcommand\thesection{\Alph{section}}
+\makeatletter\def\@seccntformat#1{\ifnum\value{secnumdepth}>0\relax\csname #1prefix\endcsname\csname the#1\endcsname.\enspace\fi}\def\sectionprefix{Appendix~}\makeatother
+\renewcommand\theHsection{appendix.\Alph{section}}
+\section{Weak-Drive Comparison}\label{app:weak}
+\subsection{A gain-dependent test}
+Write $\delta_j=1-q_j$. For a pair $k=j+d$ at positive lag $d$ define
+\[
+ e_{jk}=\frac{q_jq_k}{\delta_j+\delta_k},\qquad
+ m_{jk}=\begin{cases}1,&i\in\{j,k\},\\2,&\text{otherwise}.\end{cases}
+\]
+Sum over in-band pairs at each lag to obtain
+\begin{align}
+ C_0&=\sqrt{\left(\max_d\sum_{k=j+d}e_{jk}\right)
+ \left(\max_d\sum_{k=j+d}m_{jk}^2e_{jk}\right)},\nonumber\\
+ \xi&=\left(\max_{j\ne i}\frac{q_j}{\delta_j}\right)
+ \frac{47^{195}}{195!(1-47/196)} .
+ \label{eq:cweak}
+\end{align}
+The constant $C_0$ captures interactions between tones of equal separation. The small term $\xi$ allows for the exact carrier frequencies.
+
+\textit{Proof of Proposition 1.}
+For a unit $u$ put $t=\sum_{j\ne i}u_j^2$ and
+\begin{align*}
+ Z&=\sum_{j\ne i}r_j u_j e^{\iunit(j-i)\theta},\qquad
+ Y=|u_i+Z|^2,\\
+ W&=|Z|^2+u_i\operatorname{Re}Z,\qquad
+ \mu_0=2\E f'(Y).
+\end{align*}
+Then $\E Y=1-D$ and $\E W=t-D$. Through degree 196 the constant terms in the Taylor series of \eqref{eq:F} contain equal counts of positive and negative frequencies. An excess positive harmonic would need at least 1457 steps of cancellation by at most $97\cdot15$ steps. Thus the truncated integral is $\E f(Y)$ with the polynomial from Proposition 1. The remaining monomials in the amplitudes have nonnegative coefficients.
+
+Differentiation gives $G_i\ge u_i\mu_0$ and $F_{ii}\ge\mu_0$. Indeed $\operatorname{Re}Z$ and $f'(Y)$ have nonnegative Fourier coefficients, and the second derivative adds a nonnegative term involving $f''(Y)$. The radial derivative in the other tones satisfies
+\begin{align}
+ \sum_{j\ne i}u_jG_j\le{}&(t-D)\mu_0+2\operatorname{Cov}(W,f'(Y))\nonumber\\
+ &+2a_0D\xi.\label{eq:off}
+\end{align}
+For the last term split the exponent into the leader $h$ and the rest $v$. In discarded degree $n\ge197$, $\E vh^{n-1}=0$ since no other tone is a harmonic of the leader. A mean-value estimate on $v(h+v)^{n-1}/(n-1)!$ bounds its mean by $\E v^2 S^{n-2}/(n-2)!$. Now $\E v^2\le2a_0D\max_{j\ne i}(q_j/\delta_j)$. Summation gives the tail in \eqref{eq:off}.
+
+Put $z_{jk}=\sqrt{\delta_j+\delta_k}\,u_j u_k$. The positive-lag coefficients of $Y$ and $W$ are, respectively,
+\[
+ \sum_{k=j+d}\sqrt{e_{jk}}z_{jk},\qquad
+ \tfrac12\sum_{k=j+d}m_{jk}\sqrt{e_{jk}}z_{jk}.
+\]
+By Parseval and Cauchy--Schwarz,
+\begin{align*}
+ \sqrt{\operatorname{Var}W\operatorname{Var}Y}
+ &\le C_0\sum_{j<k}z_{jk}^2\\
+ &= C_0\left(D-\sum_j\delta_j u_j^4\right)\le C_0D .
+\end{align*}
+Since $f'$ is increasing and convex, the slope between $Y\le R^2$ and $\E Y\le1$ is at most $K=[f'(R^2)-f'(1)]/(R^2-1)$. Bounding $\operatorname{Var}f'(Y)$ by $\E[f'(Y)-f'(\E Y)]^2$ gives $\operatorname{Cov}(W,f'(Y))\le K C_0D$. As $\mu_0\ge2a_0$, condition \eqref{eq:weaktest} makes \eqref{eq:off} strictly smaller than $t\mu_0$ for every $t>0$.
+
+At stationarity, $G=\mu u$. For $u_i>0$ we need $\mu\ge\mu_0$, contradicting the preceding strict inequality unless $u=e_i$. At $u_i=0$ we have $\mu<\mu_0$. The feasible curve $u\cos s+e_i\sin s$ at $s=0$ has second derivative of the score $F_{ii}-\mu>0$. Thus this point cannot be a maximum. Compactness proves the first claim.
+
+Convexity gives $F(Tu)-F(u)\ge\norm G_2\norm{Tu-u}_2^2/2$. The gradient norm is bounded away from zero on the positive part of the sphere including its boundary, by strict radial increase. Steps vanish and all accumulation points are fixed. If any is $e_i$, monotonicity and uniqueness imply convergence. Otherwise they all have $u_i=0$ and $\norm G_2<\mu_0$. By compactness the ratio $\mu_0/\norm G_2$ then eventually exceeds one uniformly. Since $(Tu)_i\ge u_i\mu_0/\norm G_2$, a positive component would grow beyond one. This proves the convergence claim.\qed
+
+\subsection{Refinement and the separate value test}
+For the 711-point result, partition $D$ into 32 equal bins $[a,b]$. Keep the bound $D(1-a/\sum_j\delta_j)$ in place of $D$ in the variance estimate. For any $\kappa>-1$, weighted Cauchy--Schwarz gives
+\[
+ Y\le \max_{s\in\{a,b\}}(1+\kappa s)
+       \sum_j\frac{q_j}{1+\kappa\delta_j}.
+\]
+Take the smallest bound $M_b$ from $\kappa=-7/8,-6/8,\ldots,1$ and $2,4,\ldots,256$ in powers of two. Use the divided difference of $f'$ at $M_b,1-a$ in place of $K$ and the Jensen lower bound $f'(1-b)$ in place of $a_0$ in $C_0K/a_0+\xi$. Include the factor $1-a/\sum_j\delta_j$ on the first term and require a strict pass on every feasible bin.
+
+The black strips in Fig.~\ref{fig:bands} instead use a direct value comparison. At lag $d$ form the vector $w_d$ with entries $\sqrt{e_{jk}}$ and diagonal matrix $B_d$ with entries $2\delta_j\delta_k/(\delta_j+\delta_k)$. Define
+\begin{align*}
+ C&=\max\{\max_j\delta_j,\ \max_d\lambda_{\max}(B_d+2w_dw_d^\top)\},\\
+ K_0&=2\max_d\norm{w_d}_2^2,\qquad H_0=\sum_{j\ne i}q_j/\delta_j,\\
+ c_0&=\frac{f(R^2)-f(1)-f'(1)(R^2-1)}{(R^2-1)^2},\\
+ U_0&=\frac{x^2 H_0 S^{195}}{2\cdot195!(1-S/196)}.
+\end{align*}
+Expanding $D^2$ and using Parseval gives $\E(Y-1)^2\le CD$ and $\operatorname{Var}Y\le K_0D$. Taylor expansion of $f$ about 1 or about $\E Y$ has quadratic remainder bounded by $c_0$ times the squared displacement because $f''$ increases. The RF tail above the pure tone is at most $U_0D$ by the same off-tone cancellation used in \eqref{eq:off} and $|v|^2\le x^2H_0D$. Hence, for $D>0$,
+\begin{align*}
+ F(u)-I_0(x)&\le D(U_0-J_0),\\
+ J_0&=\max\{f'(1)-Cc_0,\ f(1)-1-K_0c_0\}.
+\end{align*}
+A negative bound for all $D>0$ settles global optimality alone.
+
+\section{Uniqueness and Entry}\label{app:high}
+\subsection{An entrywise curvature bound}
+Differentiation yields $g=\E_u A$, $M=\E_u AA^\top$ and $\nabla^2 L=M-gg^\top$. Each tilted cosine moment is nonnegative. Its derivative with respect to an exponent amplitude is a covariance of two cosines. To see the sign, use two independent angles $s+t$ and $s-t$ modulo $2\pi$ for independent uniform $s,t$. The transformation preserves uniform probability on the torus. Express covariance by half the mean product of the two differences. Up to a positive factor the numerator for frequencies $j,k$ becomes
+\[
+\begin{aligned}
+ \E\bigg[&\sin(js)\sin(ks)\sin(jt)\sin(kt)\\
+ &{}\times\exp\!\left(2\sum_i b_iu_i\cos(k_i s)\cos(k_i t)\right)\bigg].
+\end{aligned}
+\]
+Expansion gives a nonnegative weighted sum of squares, since each $s$ and $t$ integral is the same. Products of two cosines reduce to sums of cosines. Thus $g$ and $M$ are entrywise increasing, and throughout the box
+\[
+ 0\le\nabla^2 L(u)\le M(z)-g(l)g(l)^\top
+\]
+entrywise.
+
+\textit{Proof of Proposition 2.}
+Scaling each Hessian by the positive diagonal matrix with entries $v_j$ as a similarity transformation, \eqref{eq:high} bounds its largest absolute row sum strictly below $m_0$. By symmetry of the original Hessian the same bound applies to its spectral norm. If $u,w$ were two distinct qualifying stationary points, then
+\begin{align*}
+ (u-w)^\top[g(u)-g(w)]&=\tfrac12(\mu_u+\mu_w)\norm{u-w}_2^2\\
+ &\ge m_0\norm{u-w}_2^2 .
+\end{align*}
+Integrating on the chord inside the box gives the strict reverse inequality. A global maximizer exists and qualifies by feasibility of the reference. Ascent and the vanishing step argument from Appendix~\ref{app:weak} show that every accumulation point after entry qualifies. Uniqueness implies convergence.\qed
+
+\subsection{Computing the box without knowing the maximizer}
+For $a=g(\mrt)$ and $c=g(\uni)$ the supporting plane at MRT gives
+\[
+ L(T\uni)-L(\mrt)\ge a^\top(T\uni-\mrt)
+ \ge-\frac{\norm{a-c}_2^2}{2\norm c_2}.
+\]
+An upper enclosure $\Delta$ of the last magnitude permits $f_0=F(\mrt)e^{-\Delta}$ whenever this is above one. The two starts then enter by step zero and step one, respectively.
+
+The balanced coefficient at degree $2n$ of the exponential in $b$ is bounded by
+\[
+ \frac{\norm{(b\odot u)^{*n}}_2^2}{4^n(n!)^2}
+ \le\frac{\max_j[(b^2)^{*n}]_j}{4^n(n!)^2}.
+\]
+Apply Cauchy--Schwarz at each common index sum and use $\sum_j u_j^2=1$. Here $b^2$ is entrywise. Delete tone $i$ in this upper bound and add the RF tail to obtain an upper value $D_i$ for the remaining tones. From $F(u)\le e^{b_i u_i}D_i$ and \eqref{eq:kkt},
+\[
+ [\log(f_0/D_i)]_+/b_i\le u_i\le b_i/m_0 .
+\]
+Convexity gives the initial $m_0=\log f_0$. Intersect the bounds with the sphere and iterate the component bounds in \eqref{eq:kkt}, enclosing moments and multipliers outward. The archived interval calculation uses positive polynomial bounds on subintervals of $x/12$. All 608 joint cells passed, with maximum reported curvature-to-multiplier ratio 0.999360. This small margin makes outward rounding material.
+
+\section{Computational Evidence and Its Scope}\label{app:checks}
+\subsection{Exchange on Triplet}
+Only the three strong harmonics are multiples of six. Fix unit directions within the strong and weak groups and let $t$ be the weak power fraction. A term with one weak factor integrates to zero by orthogonality. The positive cosine products from the strong group cost at least the quadratic loss from its smallest squared gain. Bounding terms with at least two weak factors by the exponential remainder gives
+\[
+ \partial_t F\le (x^2/4)(-0.75+0.08^2 e^{xR})<0
+ \qquad(0<x\le2).
+\]
+This reduces the global search to two angles. The archived interval analysis follows the new branch through 93 cells, encloses the crossing and excludes other winners at the exchange by polynomial bounds with a bounded RF remainder. Local curvature separates the two maximizers there. The optimal value remains continuous on the compact feasible set. The three numerical thresholds concern this fixed 16-tone construction.
+
+\subsection{Local and global checks}
+To bound the attraction neighborhood of $e_i$, let $\beta$ be the largest eigenvalue of the off-leader principal block of $\nabla^2 F(e_i)$. Choose $0<r_0<1$, write $c_0=\sqrt{1-r_0^2}$, $z=xr_0\sqrt{R^2-1}<2$, and check
+\[
+ \beta<x I_1(xc_0)(1-z/2).
+\]
+For transverse amplitude $v$ with $\norm v_2\le r_0$, integrate the transverse Hessian along the segment from zero to $v$ at fixed leader amplitude. At fraction $t$ the integrand increases by a factor of at most $e^{tz}$. At zero the transverse derivative vanishes and the block norm is at most $\beta$ by Fourier positivity. Since $\int_0^1 e^{tz}dt\le1/(1-z/2)$, the transverse gradient norm is at most $\beta\norm v_2/(1-z/2)$. The leader derivative is at least $xI_1(xc_0)$. Normalization therefore contracts the transverse amplitude uniformly. For link 15 at $-10.5$~dBm the verified radius has $100r_0^2>0.193$.
+
+For Proposition~4 multiply $\rho D_\rho-2e$ by $1-S\rho/3$. The resulting cubic is
+\[
+ -2e+(m-a+2eS/3)\rho
+ -(h+mS/3)\rho^2-d\rho^3/4.
+\]
+When its initial slope is positive, the positive root of its derivative supplies a trial radius. Check the original inequalities at that radius. The 16-step sweep used this automated test. The six-step example used a separately selected radius. Integer enclosures for the exact iterates and their derivatives used degree 84 with an RF tail bound for $S\le8$. Spectral checks bounded the largest eigenvalue by positive definiteness of the shifted matrix, including enclosure error.
+
+For a finite global check, a bound on $F$ converts to DC by bisection in \eqref{eq:dc}. Candidate and upper values must be enclosed in opposite directions. A complete fallback subdivides boxes meeting the nonnegative sphere. At a normalized midpoint $w$, if $\norm{u-w}_2\le d$ throughout the feasible part then $F(u)\le e^{Sd}F(w)$. Discard boxes unable to improve the incumbent. Under exhaustive refinement, box diameters and evaluation errors vanish. Compactness gives convergence to any positive tolerance. The pilot bounds use sharper coefficient and stationary-point restrictions to reduce the work. The fallback concerns completeness and carries no practical runtime guarantee.
+
+\subsection{Numerical reference and reproducibility}
+For the 96 links, the archived generator uses seed $478901+i$ for link $i=0,\ldots,95$, with the nine random delays sorted before drawing real and imaginary coefficients. The primary fine sweep uses 128 envelope nodes during ascent with a step target of $2\times10^{-11}$ and a cap of 12,000 updates, followed by 256-node scoring. It also includes a full restart from the leading equal pair with 0.001 added to each amplitude before normalization. This extra restart contributes to the reference, outside Algorithm~1. The 130 supplementary searches per point used a $10^{-8}$ step target and a 5,000-update cap. The best supplementary candidate was refined with 256 nodes. For sensitive cases the primary solves were repeated with a $10^{-12}$ target and a cap of 60,000, with final values checked using 2,048 nodes. An independent replay with shifted nodes gave the same counts of material misses.
+
+The 48 profiles in the additional timing comparison used five or twelve paths, delay spans of 80, 240 or 720~ns, and exponential amplitude taper. The eight ceilings ran from $-20$ through $-10$~dBm in 2.5~dB steps, followed by $-5$, $-3$ and 0~dBm. We report median kernel times over seven repetitions after warm-up. They exclude channel acquisition and certification.
+
+\subsection{RF discretization} For the nominal RF grid the balanced expansion agrees with the direct integral through degree 196. At 2,048 envelope nodes, terms through that degree have maximum lag $98\cdot15<2048$. Each omitted tail is at most $e_{\rm tail}=S^{197}/[197!(1-S/198)]$ for $S<198$, so the absolute score difference is at most $2e_{\rm tail}$. Finite precision contributes separately. Direct RF checks on 64 selected allocations with 400,000 and 800,000 samples agreed within $1.2\times10^{-12}$~nW. This is numerical agreement within the analytical model.
+
+The accompanying evidence guide identifies the pilot, fine sweep, interval checks and independent replays separately. All computer-assisted results use the stated nominal inputs. Rounding the physical gains, imposing a hard peak constraint or changing the circuit can change the optimizer. Reproducing the score of an archived allocation alone cannot certify that allocation as a local maximum.

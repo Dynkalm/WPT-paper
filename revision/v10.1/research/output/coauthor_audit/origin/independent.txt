@@ -1,0 +1,21 @@
+SCP_QCLP 3340 MRT class 2926 stationarity 3216 {('sparse', 'kept'): 307, ('sparse', 'filtered'): 20}
+PGA 3340 MRT class 3036 stationarity 2365 {('sparse', 'kept'): 284}
+SQP 3340 MRT class 3175 stationarity 2 {('sparse', 'kept'): 14, ('sparse', 'filtered'): 56, ('nonsparse', 'kept'): 28, ('nonsparse', 'filtered'): 58}
+Transfer 28 28 28 PGA stationarity 19
+Workbook magnitude range 0.000128 0.067893309 normalization gain range in dB 23.363460481271446 27.882171563504023
+Maximum exponent 46.584578649407135 Bessel log ratio 0.9391030114407249
+Historical theorem, population and passes [('adversarial', 20, 20), ('normalized', 36, 36), ('phi', 500, 500), ('prefactor', 500, 500), ('step1', 36, 36), ('step1_fine', 36, 36), ('stored', 36, 0)]
+Primary PG+feasible and matched 1824 1818 1531
+Feasible PG passes and matches by start
+MRT 228 228 KKT 149
+inverse 227 227 KKT 133
+perturbed 226 225 KKT 127
+random1 228 228 KKT 138
+random2 228 228 KKT 141
+strongest 228 30 KKT 228
+two 225 137 KKT 134
+uniform 228 228 KKT 142
+Infeasible, zero, stationary inferior 1-active 2 1 201
+74 saved rays agree with SCP and original inputs. Excluded ceilings [('373', -20.14561672608267), ('387', -20.110299904578277)]
+Independent RF check, Q=300011, rows 2355 max absolute errors [L, RF W, PG, DC W, inverse] [8.88178420e-14 2.38524478e-17 3.55271355e-15 7.86046575e-19
+ 6.75015599e-14]

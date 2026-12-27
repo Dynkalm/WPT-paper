@@ -1,0 +1,31 @@
+CANDIDATE C — EXACT NUMERICAL VERIFICATION REPORT
+========================================================================
+Sub-problem : 3-tone equally-spaced resonant triple (0, 6, 12)
+Harmonics   : k = (1457, 1463, 1469), 2*k_6 = k_0 + k_12
+Gains       : b = x * (1, 0.75, 0.75), ||r||_2 = 1.457738
+MRT power   : p_MRT = (0.4706, 0.2647, 0.2647)
+Exact x_g   : 2.619628 (-12.9588 dBm)
+Exact x_loc : 2.833290 (-12.2778 dBm) [Theorem A]
+Window      : p_loc - p_g = 0.6810 dB
+
+Panel I: p_max = -18.00 dBm, x = 1.466163, S = 2.137281
+  Verified strict local maxima on S_+: 1
+    [GLOBAL] u=(1.0000,0.0000,0.0000) p=(1.0000,0.0000,0.0000) | P_dc=7.2035 nW (100.0000%) | Hess eigs=(-0.2570,-0.2570) | |B_256-F_RF|=2.22e-15
+  Report 6 spectral ratio rho_R6(u*) = 0.7017
+  MRT Riem-ascent endpoint: p=(1.0000, 0.0000, 0.0000)
+
+Panel II: p_max = -12.90 dBm, x = 2.637438, S = 3.844693
+  Verified strict local maxima on S_+: 2
+    [GLOBAL] u=(0.9300,0.2934,0.2214) p=(0.8649,0.0861,0.0490) | P_dc=79.9345 nW (100.0000%) | Hess eigs=(-0.6553,-0.1555) | |B_256-F_RF|=4.00e-15
+    [LOCAL ] u=(1.0000,0.0000,0.0000) p=(1.0000,0.0000,0.0000) | P_dc=79.8293 nW (99.8684%) | Hess eigs=(-0.0986,-0.0986) | |B_256-F_RF|=1.78e-15
+  Report 6 spectral ratio rho_R6(u*) = 1.0313
+  MRT Riem-ascent endpoint: p=(0.8649, 0.0861, 0.0490)
+  Exact saddle: u=(0.9890,0.1199,0.0871) p=(0.9780,0.0144,0.0076) | P_dc=79.7813 nW (99.8084%) | Hess eigs=(-0.2678,+0.0630)
+  Barrier depth below e0: 0.0601% DC
+  Trapped start u=(0.9742,0.0363,0.2228) -> end u=(1.0000,0.0000,0.0000)
+
+Panel III: p_max = -5.00 dBm, x = 6.549108, S = 9.546884
+  Verified strict local maxima on S_+: 1
+    [GLOBAL] u=(0.6979,0.5377,0.4731) p=(0.4871,0.2891,0.2239) | P_dc=4839.3702 nW (100.0000%) | Hess eigs=(-7.7416,-6.9707) | |B_256-F_RF|=3.20e-14
+  Report 6 spectral ratio rho_R6(u*) = 0.2299
+  MRT Riem-ascent endpoint: p=(0.4889, 0.2861, 0.2250)

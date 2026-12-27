@@ -1,0 +1,77 @@
+
+\sheet{3}{Can this local trajectory recover?}
+\sect{III. Can Further Iteration Recover the Missing Power?}
+\columns{
+\sub{A. A bound on continuing the same search}
+A low value after a few updates is ambiguous. The waveform may still be improving rapidly, or it may be confined to a region that contains no competitive solution. We distinguish these cases by bounding the score on the boundary of a neighborhood around the current waveform $u$.
+
+Write $F=F_x$, $G=\nabla F(u)$, $H=\nabla^2 F(u)$ and $\Pi=I-uu^\top$. The required quantities are
+\begin{equation}
+ \begin{aligned}
+ m&=u^\top G, & e&=\norm{\Pi G}_2,\\
+ a&=\lambda_{\max}(\Pi H\Pi), & h&=\norm{\Pi Hu}_2,\\
+ d&=u^\top H u .
+ \end{aligned}
+\end{equation}
+Here $e$ measures the slope available for improving the waveform at fixed power. The radial term $m$ accounts for the amplitude taken away from the old waveform when changing direction. For $0<r_0<3/S$ define
+\begin{equation}
+ D(r_0)=m-\frac{a+r_0 h+r_0^2d/4}{1-Sr_0/3}.
+\end{equation}
+
+\textit{Result 3.} If $r_0D(r_0)>2e$, every subsequent exact iterate satisfies
+\begin{equation}
+ F_x(u_n)\le F_x(u)+\frac{e^2}{2D(r_0)}=:U_F .
+\end{equation}
+For any feasible trial $v$, the condition
+\begin{equation}
+ P(U_F)<(1-\epsilon)P(F_x(v))
+\end{equation}
+proves that continuing the search cannot meet the tolerance. No convergence assumption is required. Because earlier scores are no larger, the same loss floor applies to the whole run.
+
+\sub{B. Why the bound holds}
+Consider another feasible unit vector $w$ at distance $t=\norm{w-u}_2\le r_0$. Write $w-u=z-t^2u/2$ with $z\perp u$ and $\norm z_2\le t$. Thus
+\[
+ G^\top(w-u)\le et-mt^2/2.
+\]
+The quadratic form of $H$ on the displacement is at most $t^2(a+th+t^2d/4)$. In (3), the change in the exponent is bounded by $St$. Integrating the exponential Taylor remainder and using $2(e^s-1-s)/s^2\le(1-s/3)^{-1}$ for $0\le s<3$ yields
+\[
+ F(w)-F(u)\le et-D(r_0)t^2/2 .
+\]
+The bound is strictly negative at $r_0$. Inside the neighborhood its maximum is $e^2/(2D(r_0))$.
+
+The distinction is important in a power allocation problem. A small projected gradient alone is compatible with an unstable tone, where even a small perturbation can initiate a large improvement. Here a change large enough to leave the neighborhood must first lower the score.
+}{
+Can an update jump over that lower-scoring boundary? For any iterate $w$, interpolate linearly to $T(w)$ and normalize back to the sphere. The supporting plane of the convex objective gives a score at least $F(w)$ along the unnormalized segment. Radial normalization can only increase it. Every step therefore admits a continuous path that stays above the starting score. Such a path cannot cross the boundary, proving (10). \qedmark
+
+\sub{C. Choosing the radius without a final solution}
+Multiplying the strict inequality by $1-Sr_0/3$ gives a cubic in the trial radius,
+\begin{equation}
+ \begin{aligned}
+ q(r_0)={}&-2e+(m-a+2eS/3)r_0\\
+ &-(h+mS/3)r_0^2-dr_0^3/4 .
+ \end{aligned}
+\end{equation}
+It is strictly concave for positive radii. If the linear coefficient is positive, the positive root of $q'=0$ gives a trial radius. We check it directly. A positive result still needs the power comparison in (11). The bound is local to this search and cannot exclude better solutions elsewhere.
+
+\sub{D. How early can the search be judged?}
+At $-11$ dBm on link 15, six MRT-started updates suffice. With $r_0=0.06$, (10) gives an upper bound of 191.668975 nW. From equal power, seven steps suffice. On A12, the rival is simply equal power on offsets 1 and 15. It requires no optimization.
+
+\tabname{II}{Selected early proofs for an MRT start}
+{\sfont\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Case & Steps & Run upper & Rival lower & Loss floor\\\midrule
+15, $-11.0$ & 6 & 191.6690 & 195.1743 & 1.796\%\\
+50, $-11.3$ & 8 & 165.3526 & 169.5907 & 2.499\%\\
+50, $-11.4$ & 14 & 155.0599 & 161.8196 & 4.177\%\\
+A12, $-13.75$ & 14 & 65.0479 & 66.4179 & 2.062\%\\\bottomrule
+\end{tabular*}\par}
+\note{Ceilings in dBm and powers in nW. These are selected certificates with separately chosen radii. The full sweep instead uses the automatic radius from (12). The examples do not assert the earliest possible detection.}
+
+For all four cases we checked the corresponding conclusion from equal power. The number of steps can differ. The limit on what the run can earn is what justifies intervention. At a point where no bound is obtained, additional iterations may still be worthwhile.
+
+The same argument applies to another ascent procedure if its updates admit continuous feasible paths above the entry score. A method that can jump between disconnected regions or deliberately decrease the objective needs its own analysis.
+
+\sub{E. Numerical verification}
+For the early proofs we enclose each normalized update and the first two derivatives of (3) by outward integer arithmetic. We keep terms through degree 84 and bound the omitted exponential tail for $S\le8$. We verify a proposed spectral bound for $a$ by checking positive leading principal minors and accounting for enclosure error.
+}
+\closepage

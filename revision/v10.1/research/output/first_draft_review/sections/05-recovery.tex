@@ -1,0 +1,29 @@
+\section{Recovering Power Through Alternative Allocations}\label{sec:recover}
+\subsection{Which alternative is worth testing?}
+A broad waveform may have sacrificed too much average energy. The strongest tone directly tests this possibility. When two gains are close, giving up some concentration can buy appreciable voltage variation at little energy cost. On the two strongest gains $b_i\ge b_j$, the balanced log score for fraction $s$ on $j$ is
+\begin{equation}
+ J(s)=\log I_0(b_i\sqrt{1-s})+\log I_0(b_j\sqrt{s}).
+ \label{eq:split}
+\end{equation}
+Independence of the two phases under balanced averaging gives the sum. The log-Bessel terms are concave in power. Their derivative is proportional to $I_1(t)/(tI_0(t))$, decreasing for $t>0$. The maximum lies in $[0,1/2]$ and can be located by bisection or a boundary test. We use this approximation to generate a candidate and the same RF objective to compare candidates.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\hrule\smallskip
+\noindent\textbf{Algorithm 1. Retaining the best feasible waveform}\par
+\smallskip\hrule\smallskip
+{\small
+\noindent\textit{Input.} Ordered gains, transmit budget and local stopping rule. Use the lower index to break equal-gain ties.\par
+\noindent 1. Optimize from $\mrt$ and keep its feasible output $u_b$.\par
+\noindent 2. Compare $e_i$ with $u_b$ and retain the larger $P$.\par
+\noindent 3. Find the best split in \eqref{eq:split}. Compare its RF-scored output with $u_b$ and retain the better waveform.\par
+\noindent 4. Start from this split. If it collapses to one tone, start from equal power on the pair. Apply up to eight full-band updates \eqref{eq:T}, retaining the best feasible output seen.\par
+\noindent\textit{Output.} Return $u_b$ and its DC. If an independent global bound is available, stop at any stage satisfying \eqref{eq:loss} by \eqref{eq:bracket}.\par}
+\smallskip\hrule\end{minipage}\par\medskip
+
+The alternative pair tests a particular tradeoff. The subsequent updates allow frequencies outside the pair to enter. For instance, offsets 7 and 11 can generate offsets $2(7)-11=3$ and $2(11)-7=15$ through frequency mixing. A pair can therefore provide access to a solution which no two-tone transmission can match. The budget of eight updates is an empirical choice. A short refinement can improve DC well before reaching stationarity.
+
+\subsection{Why the leading pair cannot guarantee recovery}
+At $-12.3033$~dBm on a seven-path link, the strongest tone, an MRT-started solve and a converged restart near the leading pair $(0,10)$ give 105.797, 105.849 and 105.884~nW. They agree within 0.1\%.
+
+Yet the feasible waveform $(10e_0+4e_6+3e_{12})/\sqrt{125}$ already yields 107.345~nW. A restart near $(0,6)$ yields 107.358~nW. Enclosed values for this latter comparison give a loss floor of 1.3736\% for the best of the first three choices. All feasible peaks on this example are below 0.162~V. The counterexample applies even to a full leading-pair restart. It limits the interpretation of the procedure as a general solution.
+
+Appendix~\ref{app:checks} describes a convergent fallback. Certifying a tolerance may cost far more than simply trying the alternative.

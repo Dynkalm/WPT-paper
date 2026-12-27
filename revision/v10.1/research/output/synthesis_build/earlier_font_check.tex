@@ -1,0 +1,23 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,tikz,geometry,booktabs,tabularx,hyperref}
+\ifdefined\XeTeXversion
+\IfFileExists{C:/Windows/Fonts/times.ttf}{%
+\DeclareFontFamily{TU}{wpttimes}{}
+\DeclareFontShape{TU}{wpttimes}{m}{n}{<->"[C:/Windows/Fonts/times.ttf]:mapping=tex-text"}{}
+\DeclareFontShape{TU}{wpttimes}{m}{it}{<->"[C:/Windows/Fonts/timesi.ttf]:mapping=tex-text"}{}
+\DeclareFontShape{TU}{wpttimes}{b}{n}{<->"[C:/Windows/Fonts/timesbd.ttf]:mapping=tex-text"}{}
+\DeclareFontShape{TU}{wpttimes}{bx}{n}{<->ssub*wpttimes/b/n}{}
+\DeclareFontShape{TU}{wpttimes}{b}{it}{<->"[C:/Windows/Fonts/timesbi.ttf]:mapping=tex-text"}{}
+\DeclareFontShape{TU}{wpttimes}{bx}{it}{<->ssub*wpttimes/b/it}{}
+\DeclareFontFamily{TU}{wpsans}{}
+\DeclareFontShape{TU}{wpsans}{m}{n}{<->"[C:/Windows/Fonts/arial.ttf]:mapping=tex-text"}{}
+\DeclareFontShape{TU}{wpsans}{b}{n}{<->"[C:/Windows/Fonts/arialbd.ttf]:mapping=tex-text"}{}
+\DeclareFontShape{TU}{wpsans}{bx}{n}{<->ssub*wpsans/b/n}{}
+\renewcommand{\rmdefault}{wpttimes}
+\renewcommand{\sfdefault}{wpsans}
+}{}
+\fi
+\begin{document}
+hello \textbf{Why} \textrm{Research Note} \textit{sample}. \textsf{Heading.} $b_i=xr_i$
+\end{document}

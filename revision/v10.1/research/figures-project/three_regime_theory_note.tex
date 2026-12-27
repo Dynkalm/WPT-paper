@@ -1,0 +1,373 @@
+\documentclass[10pt,a4paper]{article}
+
+% ============================================================================
+% PACKAGES & MINIMALIST ACADEMIC TYPOGRAPHY (MATCHES REPORT 3 & 4/5 STYLE)
+% ============================================================================
+\usepackage[a4paper, left=0.48in, right=0.48in, top=0.46in, bottom=0.46in, headheight=19pt, headsep=4pt, footskip=11pt]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{0.99}
+
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{booktabs,tabularx,array,graphicx}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,patterns,decorations.pathreplacing}
+\usepackage{pgfplots}
+\usepgfplotslibrary{fillbetween}
+\pgfplotsset{compat=1.18}
+
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=black,citecolor=black]{hyperref}
+
+% ============================================================================
+% MINIMALIST MONOCHROME PALETTE + ONE SPARING EMPHASIS ACCENT
+% ============================================================================
+\definecolor{Ink}{HTML}{111111}
+\definecolor{DarkGray}{HTML}{3F3F46}
+\definecolor{MidGray}{HTML}{71717A}
+\definecolor{RuleGray}{HTML}{D4D4D8}
+\definecolor{FillGray}{HTML}{F4F4F5}
+\definecolor{Accent}{HTML}{9B1C1C}       % Sparing academic crimson for emphasis
+\definecolor{accent}{HTML}{9B1C1C}       % Alias for embedded TikZ diagram
+\definecolor{AccentTint}{HTML}{FDF2F2}   % Barely-there tint for Regime II focus
+
+% ============================================================================
+% HEADERS, FOOTERS, SECTIONS & THEOREM ENVIRONMENTS
+% ============================================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\scshape Three-Regime Landscape of Multisine WPT}
+\fancyhead[R]{\footnotesize\scshape Theory Note \& TCOM Revision Blueprint}
+\fancyfoot[C]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{MidGray}\leaders\hrule height \headrulewidth\hfill}}
+\setlength{\headheight}{19pt}
+
+\titleformat{\section}
+  {\normalsize\bfseries\color{Ink}}
+  {\thesection.}{0.45em}{}[\vspace{1pt}{\color{RuleGray}\titlerule[0.5pt]}]
+\titlespacing*{\section}{0pt}{4.5pt}{2.5pt}
+
+\titleformat{\subsection}
+  {\small\bfseries\color{Ink}}
+  {\thesubsection}{0.45em}{}
+\titlespacing*{\subsection}{0pt}{3pt}{1.5pt}
+
+\captionsetup{
+  font=scriptsize,
+  labelfont=bf,
+  margin=2pt,
+  skip=2.5pt
+}
+
+\AtBeginDocument{
+  \setlength{\abovedisplayskip}{2.8pt plus 1pt minus 1pt}
+  \setlength{\belowdisplayskip}{2.8pt plus 1pt minus 1pt}
+  \setlength{\abovedisplayshortskip}{1.8pt plus 0.8pt}
+  \setlength{\belowdisplayshortskip}{1.8pt plus 0.8pt}
+  \setlength{\intextsep}{3.5pt plus 1pt minus 1pt}
+  \setlength{\textfloatsep}{4pt plus 1pt minus 1pt}
+}
+
+% Minimalist theorem styling (strictly cached upright/bold fonts; no bold-italic)
+\newtheoremstyle{minimalist}
+  {1pt}{1pt}{\normalfont}{}{\bfseries}{.}{0.45em}{}
+\theoremstyle{minimalist}
+\newtheorem{theorem}{Theorem}
+
+% ============================================================================
+% MINIMALIST ACADEMIC CALLOUT BOXES (BLACK/GRAY + SPARING ACCENT)
+% ============================================================================
+\newtcolorbox{summarybox}[1][]{
+  enhanced,
+  colback=FillGray!70, colframe=Ink,
+  boxrule=0pt, leftrule=2pt,
+  borderline north={0.4pt}{0pt}{RuleGray},
+  borderline south={0.4pt}{0pt}{RuleGray},
+  borderline east={0.4pt}{0pt}{RuleGray},
+  arc=0pt,
+  left=6.5pt, right=6.5pt, top=3.5pt, bottom=3.5pt,
+  #1
+}
+
+\newtcolorbox{theorembox}[1][]{
+  enhanced,
+  colback=white, colframe=Ink,
+  boxrule=0pt, leftrule=1.8pt,
+  borderline north={0.4pt}{0pt}{RuleGray},
+  borderline south={0.4pt}{0pt}{RuleGray},
+  borderline east={0.4pt}{0pt}{RuleGray},
+  arc=0pt,
+  left=6.5pt, right=6.5pt, top=3pt, bottom=3pt,
+  #1
+}
+
+\newtcolorbox{emphasisbox}[1][]{
+  enhanced,
+  colback=white, colframe=Accent,
+  boxrule=0pt, leftrule=2pt,
+  borderline north={0.4pt}{0pt}{RuleGray},
+  borderline south={0.4pt}{0pt}{RuleGray},
+  borderline east={0.4pt}{0pt}{RuleGray},
+  arc=0pt,
+  left=6.5pt, right=6.5pt, top=3.5pt, bottom=3.5pt,
+  #1
+}
+
+% ============================================================================
+% DOCUMENT START
+% ============================================================================
+\begin{document}
+\thispagestyle{plain}
+
+% --- CLASSIC MINIMALIST RESEARCH PAPER TITLE BLOCK ---
+\begin{center}
+  {\footnotesize\scshape\color{MidGray} Theoretical Synthesis \& Revision Blueprint \quad\textbar\quad IEEE TCOM-TPS-26-3198 \quad\textbar\quad Reports 3--6 + Low-Drive Theory}\\[1.5pt]
+  \rule{\textwidth}{0.85pt}\\[3pt]
+  {\large\bfseries The Three-Regime Optimization Landscape of Rectenna-Aware Multisine WPT:\\
+  Analytical Boundaries and IEEE TCOM Major-Revision Blueprint}\\[2pt]
+  \rule{\textwidth}{0.4pt}
+\end{center}
+
+\vspace{-3pt}
+
+% --- EXECUTIVE SUMMARY ---
+\begin{summarybox}
+\footnotesize
+\textbf{Executive Summary.} Restoring physical RF ceilings ($-20$ to $0\text{ dBm}$) removes the high-drive uniqueness test of our initial submission (\texttt{ver~3}), yet Reports~3--6 and the new low-drive/Bessel theory below unify the full physical axis into one \textbf{Three-Regime Framework} indexed by drive $S = \|b\|_2$ and selectivity $r_{(2)} = b_{(2)}/b_{(1)}$:
+\begin{enumerate}[leftmargin=1.25em, itemsep=0.4pt, topsep=1pt, parsep=0pt]
+  \item \textbf{Regime~I (Low-Drive Unique 1-Tone):} Below $S_{\mathrm{low}}(b)$ (Theorem~1), quadratic RF-power dominance proves $e_{i^\star}$ is the unique global maximizer; its exact local-stability exit $x_{\mathrm{loc}}(b)$ follows a block-diagonal Bessel Hessian (Theorem~2).
+  \item \textbf{\textcolor{Accent}{Regime~II (Resonance Multi-Basin Transition, $\approx -20$ to $-10\text{ dBm}$):}} Fourth-order additive resonance ($k_i+k_j = k_a+k_b$) drives a first-order jump ($x_g < x_{\mathrm{loc}}$) with coexisting strict local maxima where MRT-started ascent---and even gain-sorted pair restarts (Report~5)---can lose $>1\text{--}2\%$ DC.
+  \item \textbf{Regime~III (Certified Unique Multitone, $-5$ to $0\text{ dBm}$):} Coherent peak alignment $b^\top u$ dominates; Report~6's continuous-time matrix-contraction theorem certifies a unique global maximizer and MRT/uniform convergence on \textbf{144/144} simulated cases and \textbf{30/30} physical pilot links.
+\end{enumerate}
+\end{summarybox}
+
+% ============================================================================
+% SECTION 1: THE THREE-REGIME GEOMETRIC TUG-OF-WAR
+% ============================================================================
+\section{The Three-Regime Geometric Tug-of-War}
+
+\small
+Consider $N = 16$ phase-aligned tones on harmonics $k_j = 1457 + j$ ($j = 0,\dots,15$, $625\text{ kHz}$ spacing near $915\text{ MHz}$) with transmit amplitudes $u \in \mathcal{S}_+ := \{u \in \mathbb{R}_{\ge 0}^{16} : \|u\|_2 = 1\}$ (radial monotonicity forces optimality onto the unit sphere). For channel gains $h_j > 0$, transmit power $P_T$, $R_s = 50\,\Omega$, $R_L = 1600\,\Omega$, and diode scale $V_d = 0.027153\text{ V}$, define RF ceiling $p_{\max} = P_T\max_j h_j^2$, shape $r_j = h_j/\max_\ell h_\ell \in (0,1]$, peak-tone drive $x = b_{(1)} = 10\sqrt{p_{\max}}/V_d$, drive vector $b_j = x r_j = 10\sqrt{P_T}h_j/V_d$, and $S = \|b\|_2$. Delivered DC power $P_{\mathrm{dc}} = (V_d y)^2/R_L$ increases strictly with $y \ge 0$ solving $(1 + 3.394125\,y)e^y = F(u)$, where
+\begin{equation}
+  F(u) := \mathbb{E}_t\!\left[\exp\!\Bigl(\sum_{j=0}^{15} b_j u_j \cos(k_j t)\Bigr)\right]
+       = B(u) + R_{\mathrm{unbal}}(u),
+  \qquad
+  L(u) := \log F(u).
+  \label{eq:model}
+\end{equation}
+Writing $a = b \odot u$ and $Z(\phi) = \sum_j a_j e^{i(j-i^\star)\phi}$ yields the balanced baseband core $B(u) := \mathbb{E}_\phi[I_0(|Z(\phi)|)] = 1 + \frac{1}{4}\sum_j b_j^2 u_j^2 + \sum_{n=2}^{\infty}\|a^{*n}\|_2^2/(4^n(n!)^2)$ ($*$ denotes linear convolution; $F(e_{i^\star}) = B(e_{i^\star}) = I_0(b_{(1)})$). Since $97\cdot 15 = 1455 < 1457 = k_0$, every unbalanced product in $R_{\mathrm{unbal}}(u)$ has sign imbalance $|p-q|\ge 1$, forcing $s \ge \lceil 1457/15\rceil = 98$ off-leader factors and degree $p+q \ge 197$. With $u_\perp = (u_j)_{j\neq i^\star}$, $\rho = \|u_\perp\|_2$, and $S_\perp = \sqrt{S^2 - b_{(1)}^2}$, factoring out $\|a_\perp\|_1^2/(98\cdot 97) \le S_\perp^2\rho^2/9506$ gives an exact $O(\rho^2)$-uniform tail bound for all $S < 196$:
+\begin{equation}
+  0 \le R_{\mathrm{unbal}}(u) \le \delta_{\mathrm{unbal}}(b)\,\rho^2,
+  \qquad
+  \delta_{\mathrm{unbal}}(b) := \frac{S_\perp^2}{9506}\,\frac{S^{195}}{195!\,(1 - S/196)}
+  \quad (< 10^{-160}\text{ in Regime~I},\; < 1.3\times 10^{-38}\text{ for } S \le 47).
+  \label{eq:unbal}
+\end{equation}
+Truncating~\eqref{eq:model} at fourth order exposes the geometric tug-of-war governing the physical power axis:
+\begin{equation}
+  J_4(u) \;=\; \frac{1}{4}\sum_{j=0}^{15} b_j^2 u_j^2
+  \;+\; \frac{1}{64}\|(b \odot u) * (b \odot u)\|_2^2
+  \qquad\bigl(\text{avg.\ RF power at } e_{i^\star} \;\text{ vs.\ }\; \text{4th-order resonance } k_i+k_j=k_a+k_b\bigr).
+  \label{eq:J4}
+\end{equation}
+Increasing drive $S$ shifts dominance across three regimes (Fig.~\ref{fig:three_regimes}):
+\textbf{(I)~Low-Drive Unique 1-Tone:} quadratic power $\frac{1}{4}\|a\|_2^2$ locks the unique global optimum onto $e_{i^\star}$ below $S_{\mathrm{low}}(b)$ (Theorem~1), remaining strictly locally optimal up to $x_{\mathrm{loc}}(b)$ (Theorem~2).
+\textbf{\textcolor{Accent}{(II)~Resonance Multi-Basin Transition ($\approx -20$ to $-10\text{ dBm}$):}} fourth-order mixing $\frac{1}{64}\|a*a\|_2^2$ activates equal-sum triples ($2k_m = k_j + k_\ell$) and quartets ($k_i+k_j = k_a+k_b$), creating first-order jumps ($x_g < x_{\mathrm{loc}}$) and coexisting strict local maxima (six certified MRT misses in Report~4, three attractors on Case~B, and Report~5's seven-path triple $(0,6,12)$).
+\textbf{(III)~Certified Unique Multitone ($-5$ to $0\text{ dBm}$):} exponential concentration around $t=0$ makes $L(u) \sim b^\top u$ asymptotically linear; Report~6's matrix-contraction test $[M(h)-g(l)g(l)^\top]v < m v$ certifies global uniqueness and MRT/uniform convergence on 144/144 upper simulated cases and 30/30 upper pilots.
+
+% ============================================================================
+% SECTION 2: ANALYTICAL BOUNDARIES OF REGIME I
+% ============================================================================
+\section{Analytical Boundaries of Regime I: Low-Drive Uniqueness and Bessel Bifurcation}
+
+Order $b_{(1)} > b_{(2)} \ge \dots \ge b_{(16)} > 0$ with unique leader $i^\star$, off-leader set $J = \{0,\dots,15\}\setminus\{i^\star\}$, and runner-up ratio $r_{(2)} = b_{(2)}/b_{(1)} \in (0,1)$.
+
+\subsection{Theorem 1: Global Low-Drive Uniqueness Bound \texorpdfstring{$S_{\mathrm{low}}(b)$}{S\_low(b)}}
+
+Let $g(y) := I_0(\sqrt{y})$ ($y \ge 0$), whose derivatives $g^{(k)}(y) = I_k(\sqrt{y})/(2\sqrt{y})^k$ are strictly positive and increasing, and define its exact secant-curvature kernel (strictly increasing in both arguments since $g''' > 0$):
+\begin{equation}
+  h(y;\, y_0) := \frac{g(y) - g(y_0) - g'(y_0)(y - y_0)}{(y - y_0)^2}
+               = \int_0^1 (1-s)\,g''\bigl((1-s)y_0 + sy\bigr)\,ds,
+  \quad
+  h(S^2;\, b_{(1)}^2) = \frac{I_0(S) - I_0(b_{(1)}) - \frac{I_1(b_{(1)})}{2b_{(1)}}S_\perp^2}{S_\perp^4}.
+  \label{eq:secant}
+\end{equation}
+
+\begin{theorembox}
+\begin{theorem}[Global Low-Drive Uniqueness Bound $S_{\mathrm{low}}(b)$]
+Let $b \in \mathbb{R}_{>0}^{16}$ have unique leader $b_{(1)} > b_{(2)}$, drive $S = \|b\|_2 < 196$, and $\kappa_{\mathrm{sym}} := \mathbf{1}_{\{1 \le i^\star \le 14\}} \in \{0,1\}$. Set $t^\star := \min(b_{(2)}^2,\, S_\perp^2/2)$ and $Q_{\mathrm{simp}}(b) := (2 + 2\kappa_{\mathrm{sym}})\,b_{(1)}^2 b_{(2)}^2 + t^\star(S_\perp^2 - t^\star)$. If
+\begin{equation}
+  h(S^2;\, b_{(1)}^2)\,Q_{\mathrm{simp}}(b) + \delta_{\mathrm{unbal}}(b) \;<\; I_0(b_{(1)}) - I_0(b_{(2)}),
+  \label{eq:thm1}
+\end{equation}
+then $F(u) < F(e_{i^\star}) = I_0(b_{(1)})$ for every $u \in \mathcal{S}_+ \setminus \{e_{i^\star}\}$; hence $e_{i^\star}$ is the unique global maximizer of $F$, $L$, and $P_{\mathrm{dc}}$.
+\end{theorem}
+\end{theorembox}
+
+\noindent\textit{Proof.} Fix $u \in \mathcal{S}_+\setminus\{e_{i^\star}\}$ ($\rho \in (0,1]$). Write $W(\phi) = \sum_{j \in J} a_j e^{i(j-i^\star)\phi}$ and $Y(\phi) = |a_{i^\star} + W(\phi)|^2$. By Cauchy--Schwarz, $|W| \le S_\perp\rho$ and $Y \in [0, S^2]$, while $\bar{y} := \mathbb{E}_\phi[Y] = b_{(1)}^2(1-\rho^2) + \|a_\perp\|_2^2 \le (1-\rho^2)b_{(1)}^2 + \rho^2 b_{(2)}^2 < b_{(1)}^2$.
+\textbf{(i)~Mean-shift deficit:} Monotonicity and convexity of $g$ yield
+$g(\bar{y}) - g(b_{(1)}^2) \le g((1-\rho^2)b_{(1)}^2 + \rho^2 b_{(2)}^2) - g(b_{(1)}^2) \le -(I_0(b_{(1)}) - I_0(b_{(2)}))\,\rho^2$.
+\textbf{(ii)~Variance-centered remainder:} Expanding $g(Y)$ around $\bar{y}$ and using $h(Y;\bar{y}) \le h(S^2; b_{(1)}^2)$ gives
+$B(u) - g(\bar{y}) = \mathbb{E}_\phi[h(Y;\bar{y})(Y-\bar{y})^2] \le h(S^2; b_{(1)}^2)\operatorname{Var}_\phi(Y)$.
+\textbf{(iii)~Variance bound:} Split $Y - \bar{y} = A + \widetilde{B}$ with $A = 2a_{i^\star}\operatorname{Re} W$ and $\widetilde{B} = |W|^2 - \|a_\perp\|_2^2$. Since $4(\operatorname{Re}W)^2 = 2|W|^2 + W^2 + \overline{W}^2$ and $\mathbb{E}_\phi[W^2] = \sum_{j+\ell=2i^\star} a_j a_\ell$ (empty if $\kappa_{\mathrm{sym}}=0$; $\le \|a_\perp\|_2^2$ by AM--GM if $\kappa_{\mathrm{sym}}=1$), $\mathbb{E}[A^2] \le (2+2\kappa_{\mathrm{sym}})b_{(1)}^2 b_{(2)}^2(1-\rho^2)\rho^2 =: c_0(1-\rho^2)\rho^2$. Using $|W|^2 \le S_\perp^2\rho^2$ and $t = \|a_\perp\|_2^2/\rho^2 \in [0, b_{(2)}^2]$ yields $\mathbb{E}[\widetilde{B}^2] = \mathbb{E}[|W|^4] - \|a_\perp\|_2^4 \le \rho^4 t(S_\perp^2 - t) \le t^\star(S_\perp^2 - t^\star)\rho^4 =: c_2\rho^4$. Minkowski and Cauchy--Schwarz give $\operatorname{Var}_\phi(Y) \le (\sqrt{c_0}\sqrt{1-\rho^2} + \sqrt{c_2}\rho)^2\rho^2 \le Q_{\mathrm{simp}}(b)\rho^2$.
+Combining (i)--(iii) with~\eqref{eq:unbal} gives $F(u) - F(e_{i^\star}) \le \rho^2[h(S^2;b_{(1)}^2)Q_{\mathrm{simp}}(b) + \delta_{\mathrm{unbal}}(b) - (I_0(b_{(1)}) - I_0(b_{(2)}))] < 0$. \hfill $\square$
+
+\smallskip
+\noindent\textbf{Sharpness Refinement \& Global Attraction.}
+(a)~\emph{Convolution-aware $\rho$-profile ($S_{\mathrm{low}}^{\mathrm{conv}}$, Thm.~B2 in Fig.~\ref{fig:three_regimes}):} Tracking $\rho \in (0,1]$ via $M(\rho) = b_{(1)}\sqrt{1-\rho^2} + S_\perp\rho$, $\bar{y}_{\mathrm{hi}}(\rho) = b_{(1)}^2 - (b_{(1)}^2 - b_{(2)}^2)\rho^2$, and exact convolutions $C_k = \sum_{j+\ell=k} b_j^2 b_\ell^2$ sharpens~\eqref{eq:thm1} to within $1.4\text{--}2.5\text{ dB}$ of $x_g$ (Table~\ref{tab:benchmarks}).
+(b)~\emph{Global contraction of $T(u) = \nabla F(u)/\|\nabla F(u)\|_2$ ($S_{\mathrm{attr}}$, Cor.~B.1):} Global uniqueness alone cannot exclude secondary traps (cf.\ \texttt{W36} in Report~3). Whenever $\kappa_{\mathrm{attr}} := r_{(2)}^2(\cosh S + \eta_{195}(S)) < 1$ (with RF tail $\eta_{195}(S) := S^{195}/[195!(1 - S^2/(196\cdot 197))]$, so $S \lesssim \operatorname{arccosh}(1/r_{(2)}^2)$), each step contracts by $\|(T(u))_\perp\|_2/(T(u))_{i^\star} \le \kappa_{\mathrm{attr}}\,\|u_\perp\|_2/u_{i^\star}$, guaranteeing geometric convergence to $e_{i^\star}$ from \emph{every} start with $u_{i^\star} > 0$ (MRT and uniform).
+
+\subsection{Theorem 2: Exact Continuous-Time Bessel Local-Stability Boundary \texorpdfstring{$x_{\mathrm{loc}}$}{x\_loc}}
+
+Partition $J$ into symmetric resonant pairs $\mathcal{P}(i^\star) := \{\{j,\ell\} \subset J : j < \ell,\, j+\ell = 2i^\star\}$ and unpaired tones $\mathcal{U}(i^\star) := \{j \in J : 2i^\star - j \notin \{0,\dots,15\}\}$. Set $f(x) := I_1(x)/(x I_0(x))$ and
+\begin{equation}
+  \tau^\star(r) := \max\!\left(\max_{j \in \mathcal{U}(i^\star)} \frac{r_j^2}{2},\;\;
+  \max_{\{j,\ell\} \in \mathcal{P}(i^\star)} \frac{r_j^2 + r_\ell^2 - 2r_j^2 r_\ell^2}{2(1 - r_j^2 r_\ell^2)}\right) \in \Bigl(0,\frac{1}{2}\Bigr).
+  \label{eq:taustar}
+\end{equation}
+
+\begin{theorembox}
+\begin{theorem}[Exact Bessel Spherical Hessian and Local Exit Boundary $x_{\mathrm{loc}}$]
+For any $b = x r \in \mathbb{R}_{>0}^{16}$ with unique leader $i^\star$:
+\begin{enumerate}[leftmargin=1.3em, itemsep=0.5pt, topsep=0.8pt, parsep=0pt]
+  \item \textbf{Exact Block-Diagonal Hessian:} $e_{i^\star}$ is stationary at every $x > 0$ ($\nabla F(e_{i^\star}) = x I_1(x) e_{i^\star}$), and its exact spherical Hessian $H_{\mathrm{sph}}(e_{i^\star}) := \nabla_\perp^2 F(e_{i^\star}) - x I_1(x) I_J$ decomposes into decoupled $1\times 1$ blocks on $\mathcal{U}(i^\star)$ and $2\times 2$ blocks on $\mathcal{P}(i^\star)$:
+  \begin{equation}
+    \bigl(H_{\mathrm{sph}}(e_{i^\star})\bigr)_{j\ell} = \begin{cases}
+      \frac{1}{2} b_j^2 I_0(x) - x I_1(x), & j = \ell,\\
+      \frac{1}{2} b_j b_\ell I_2(x), & j + \ell = 2i^\star,\; j \neq \ell,\\
+      0, & \text{otherwise.}
+    \end{cases}
+    \label{eq:hessian}
+  \end{equation}
+  Every $2\times 2$ block has positive off-diagonal $\frac{1}{2}b_j b_\ell I_2(x) > 0$, so its principal eigenvector lies strictly inside the feasible cone $d \ge 0$.
+  \item \textbf{Unique Local Exit $x_{\mathrm{loc}}$:} $f(x) = I_1(x)/(x I_0(x))$ decreases strictly from $\frac{1}{2}$ to $0$ on $(0,\infty)$ (Tur\'an's inequality $I_1^2 - I_0 I_2 > 0$). Thus $x_{\mathrm{loc}}(r) := f^{-1}(\tau^\star(r))$ is the unique drive where $\lambda_{\max}(H_{\mathrm{sph}}(e_{i^\star})) = 0$: $e_{i^\star}$ is strictly locally optimal for $x < x_{\mathrm{loc}}$ and strictly unstable along a feasible direction for $x > x_{\mathrm{loc}}$.
+  \item \textbf{Symmetric-Resonance Onset ($1/\sqrt{2}$ vs.\ $1/\sqrt{3}$):} Expanding the top eigenvalue to $O(x^4)$ yields
+  \begin{align*}
+    \mu_j(x) &= \tfrac{1}{2}x^2(r_j^2 - 1) + \tfrac{1}{16}x^4(2r_j^2 - 1) + O(x^6) && (j \in \mathcal{U}(i^\star)),\\
+    \mu_{j\ell}^+(x) &= \tfrac{1}{2}x^2(r^2 - 1) + \tfrac{1}{16}x^4(3r^2 - 1) + O(x^6) && (\{j,\ell\} \in \mathcal{P}(i^\star),\; r_j = r_\ell = r).
+  \end{align*}
+  Quartic destabilization thus switches on at $r > 1/\sqrt{2} \approx 0.7071$ (unpaired) vs.\ $r > 1/\sqrt{3} \approx 0.5774$ (symmetric pair; both attaining $\tau = 1/4$ and $x_{\mathrm{loc}} = 3.3258$, i.e.\ $-10.89\text{ dBm}$), downshifting $x_{\mathrm{loc}}$ by $3.01\text{ dB}$ ($r \uparrow 1$) to $6.02\text{ dB}$ ($r \downarrow 0$).
+\end{enumerate}
+\end{theorem}
+\end{theorembox}
+
+\noindent\textit{Proof sketch.} Inserting $e^{x\cos(k_{i^\star}t)} = \sum_m I_{|m|}(x)e^{imk_{i^\star}t}$ into $\nabla F(e_{i^\star})$ and $\nabla^2 F(e_{i^\star})$ over $k_j \in [1457,1472]$ leaves only $k_j - k_\ell = 0$ ($m=0$, diagonal $\frac{1}{2}b_j^2 I_0(x)$) and $k_j + k_\ell = 2k_{i^\star}$ ($m=2$, off-diagonal $\frac{1}{2}b_j b_\ell I_2(x)$). With $I_2(x) = I_0(x)(1-2f(x))$, each normalized $2\times 2$ block has determinant $f[(1-r_j^2 r_\ell^2)f - \frac{1}{2}(r_j^2+r_\ell^2-2r_j^2 r_\ell^2)]$ and strictly negative diagonals whenever $f \ge \tau_{j\ell} > \max(r_j^2,r_\ell^2)/2$ (Sylvester's criterion rules out two positive eigenvalues), so $\lambda_{\max} = 0 \iff f(x) = \tau_{j\ell}$. Finally, $f'(x) = -(I_1^2 - I_0 I_2)/(x I_0^2) < 0$ by Chu--Vandermonde series positivity of $I_1^2 - I_0 I_2$. \hfill $\square$
+
+\smallskip
+\noindent\textbf{Coexistence Window $(x_g, x_{\mathrm{loc}})$ \& Quantitative Benchmarks.} On any two-tone support ($\mathcal{R}_4 \equiv 0$), $\log B$ is strictly concave in power split $s = u_j^2$, forcing a continuous exit ($x_g = x_{\mathrm{loc}}$). When $i^\star$ is an \emph{endpoint} of an equally spaced triple $(i^\star, i^\star+d, i^\star+2d)$ (e.g.\ Report~5's $(0,6,12)$), the coupling $\frac{1}{16}a_{i^\star}a_{i^\star+d}^2 a_{i^\star+2d}$ enters at $O(\rho^3\sqrt{1-\rho^2})$: invisible to the $O(\rho^2)$ Hessian $H_{\mathrm{sph}}(e_{i^\star})$, yet lowering the global switch to $P_g = 0.862937 < 1 = P_{\mathrm{loc}}$ ($-0.64\text{ dB}$ earlier, jumping $14.60\%$ of power off $e_{i^\star}$). Across $(x_g, x_{\mathrm{loc}})$, $e_{i^\star}$ stays strictly locally optimal while a superior multitone basin coexists across a barrier; conversely, centering $i^\star$ brings resonance into $O(\rho^2)$ and directly depresses $x_{\mathrm{loc}}$ ($-3.55\text{ dB}$ on Flat-tail in Table~\ref{tab:benchmarks}).
+
+\begin{table}[ht!]
+\centering
+\renewcommand{\arraystretch}{1.02}
+\scriptsize
+\setlength{\tabcolsep}{4.8pt}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Channel Profile} ($i^\star,\, r_{(2)}$) &
+$S_{\mathrm{attr}}$ \textbf{(dBm)} &
+$S_{\mathrm{low}}$ \textbf{(dBm)} &
+$S_{\mathrm{low}}^{\mathrm{conv}}$ \textbf{(dBm)} &
+$x_g$ \textbf{(dBm / $S$)} &
+$x_{\mathrm{loc}}$ \textbf{(dBm / $S$)} &
+$S_{\mathrm{high}}^{\mathrm{R6}}$ \textbf{(dBm)} \\
+\midrule
+Case~D ($0,\, 0.9992$) &
+$0.06$ ($-56.17$) & $0.16$ ($-47.14$) & $0.18$ ($-45.74$) & $0.111$ ($-40.41$ / $0.34$) & $0.111$ ($-40.41$ / $0.34$) & $7.23$ ($-13.87$) \\
+Case~E ($0,\, 0.6304$)$^\dagger$ &
+$1.57$ ($-22.59$) & $3.96$ ($-14.58$) & $4.70$ ($-13.10$) & $4.153$ ($-8.96$ / $7.56$) & $4.418$ ($-8.42$ / $8.04$) & $8.67$ ($-7.77$) \\
+Report~5 7-path ($0,\, 0.7610$) &
+$1.14$ ($-26.64$) & $3.01$ ($-18.23$) & $3.42$ ($-17.11$) & $2.677$ ($-12.77$ / $5.64$) & $2.717$ ($-12.64$ / $5.72$) & $7.52$ ($-10.27$) \\
+3-tone+tail ($0,\, 0.7500$) &
+$1.18$ ($-25.60$) & $3.09$ ($-17.23$) & $3.91$ ($-15.18$) & $2.601$ ($-13.02$ / $5.01$) & $2.833$ ($-12.28$ / $5.46$) & $8.29$ ($-8.66$) \\
+Flat-tail ($0,\, 0.7500$) &
+$1.18$ ($-29.65$) & $3.09$ ($-21.28$) & $3.11$ ($-21.21$) & $1.223$ ($-19.58$ / $3.76$) & $2.833$ ($-12.28$ / $8.70$) & $8.75$ ($-12.23$) \\
+Flat-tail ($7,\, 0.7500$) &
+$1.18$ ($-29.65$) & $2.86$ ($-21.95$) & $2.96$ ($-21.64$) & $1.138$ ($-20.20$ / $3.50$) & $1.881$ ($-15.83$ / $5.78$) & $6.91$ ($-14.28$) \\
+\bottomrule
+\end{tabular}
+\caption{Verified Regime~I--III boundaries across representative 16-tone channels (un-aliased $M = 128/256$; $Q=40{,}000$ RF quadrature matches~\eqref{eq:hessian} to $<2\times 10^{-12}$; zero Theorem~1 violations across $1{,}500$ adversarial channels). $S_{\mathrm{high}}^{\mathrm{R6}}$ is the interior spectral-contraction limit $\rho_{\mathrm{R6}}(u^\star) < 1$ of Report~6's high-drive box test (at $p_{\max} \ge -5\text{ dBm}$, $\rho_{\mathrm{R6}} \in [0.04, 0.31]$, certifying 144/144 upper simulated cases and 30/30 upper pilots). $^\dagger$Case~E's native point ($x = 4.228$, $-8.80\text{ dBm}$) lies strictly inside $(x_g, x_{\mathrm{loc}})$.}
+\label{tab:benchmarks}
+\end{table}
+
+\clearpage
+
+\begin{figure}[t!]
+\centering
+\resizebox{0.71\textwidth}{!}{\input{regime_diagram.tex}}
+\caption{Three-regime optimization landscape of 16-tone WPT ($k_j = 1457 + j$, $V_d = 27.153\text{ mV}$; un-aliased $M=128/256$ on canonical edge-triple and centered-pair families, $\|r\|_2 = \sqrt{1 + 2r^2 + 13(0.45r)^2}$). \textbf{(a)}~Phase map in $p_{\max}$ (top axis: $x = b_{(1)}$) vs.\ $r = b_{(2)}/b_{(1)}$, showing Theorem~1's $S_{\mathrm{low}}^{\mathrm{conv}}$ (Thm.~B2) and $S_{\mathrm{attr}}$ (Cor.~B.1), Theorem~2's $x_{\mathrm{loc}}^{\mathrm{sym}}$ and $x_{\mathrm{loc}}^{\mathrm{unp}}$ (Thm.~A; $1/\sqrt{2}\!\to\!1/\sqrt{3}$ shift at $-10.89\text{ dBm}$), trap strip ($x_g^{\mathrm{edge}} < x < x_{\mathrm{loc}}^{\mathrm{unp}}$), Report~6's $x_{\mathrm{high}}^{\mathrm{R6}}$ plus certified box ($\ge -5\text{ dBm}$), and Regime~II witnesses (diamonds: exact $(p_{\max}, r_{(2)})$; triangles: $p_{\max}$-only Report~3/4 links). \textbf{(b)}~Aligned objective geometry and basin topology.}
+\label{fig:three_regimes}
+\end{figure}
+
+% ============================================================================
+% SECTION 3: COHERENT IEEE TCOM MAJOR-REVISION PAPER BLUEPRINT
+% ============================================================================
+\section{Coherent IEEE TCOM Major-Revision Paper Blueprint (TCOM-TPS-26-3198)}
+
+Unifying the initial submission (\texttt{ver~3}), the low-drive/Bessel theory (Theorems~1--2), and Reports~3--6 turns the revision into a cohesive theory-and-certification paper. Table~\ref{tab:tcom_blueprint} maps each proposed section to its core claim, source evidence, and exact reviewer comments addressed.
+
+\begin{table}[ht!]
+\centering
+\renewcommand{\arraystretch}{1.01}
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash\bfseries}p{2.05cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.65cm} >{\raggedright\arraybackslash}p{2.95cm}}
+\toprule
+Proposed Section & \textbf{Core Claim \& Narrative Role} & \textbf{Source Theorems \& Evidence} & \textbf{Reviewer Comments} \\
+\midrule
+\textbf{I.} Introduction \& Three-Regime Thesis &
+Reframe from unconditional high-drive uniqueness to the physical-power Three-Regime landscape; separate uniqueness, basin attraction, and DC gap; calibrate claims and literature positioning. &
+\texttt{ver~3} intro + Report~3 scaling audit + unifying Three-Regime synthesis (Fig.~\ref{fig:three_regimes}). &
+Ed.~\#5--6; R1~\#9; R2~\#1; R3~\#1, \#10; R4~Maj.~\#1. \\
+\addlinespace[1.1pt]
+\textbf{II.} Physical Model \& Scaling Calibration &
+Formulate continuous-time $F(u)$, $L(u)$, and diode DC map; separate RF ceiling $p_{\max}$ from shape $r$ ($S \le 46.59$ vs.\ legacy $S \ge 258$); prove exact balanced core ($n \le 98$, $O(\rho^2)$ tail $<1.3\times 10^{-38}$); clarify single- vs.\ multi-antenna scope. &
+\texttt{ver~3} model + Report~3 scaling audit + Report~4 balanced core + Lemma~\eqref{eq:unbal}. &
+Ed.~\#6; R1~\#1--3, \#9; R2~\#1; R3~\#3, \#5, \#10; R4~Maj.~\#1--2, Min. \\
+\addlinespace[1.1pt]
+\textbf{III.} Analytical Boundaries (Regimes I--III) &
+Full-axis theory: (i)~Regime~I $S_{\mathrm{low}}(b)$, $S_{\mathrm{attr}}$, and Bessel exit $x_{\mathrm{loc}}(b)$ ($1/\sqrt{2}$ vs.\ $1/\sqrt{3}$); (ii)~Regime~II $J_4$ resonance ($x_g < x_{\mathrm{loc}}$); (iii)~Regime~III continuous-time uniqueness replacing \texttt{ver~3}'s vacuous $\vartheta=0.95$ / $Q\to\infty$ test (closing R4~Maj.~\#4 \& R2~\#2). &
+Theorems~1--2 + $J_4$ Prop. + Report~3 (\texttt{W13}, 3-tone) + Report~6 Thm.\ (144/144 sims, 30/30 pilots). &
+Ed.~\#1, \#5; R1~\#3, \#8, \#10; R2~\#2; R3~\#1, \#4; R4~Maj.~\#4. \\
+\addlinespace[1.0pt]
+\textbf{IV.} Multi-Basin Proofs \& Heuristic Limits &
+Prove MRT misses are real (six enclosures, \texttt{A12} $>2.25\%$ DC; 3-attractor); derive optimal 2-tone split \& reflection $a+q(c-a)$; prove limits via Report~5 7-path triple $(0,6,12)$ ($>1.3736\%$), Report~6 Cases~B/D (coexisting full-support optima), and Case~E (breaking all 15 leader pairs). &
+Report~3 (\texttt{W36}, \texttt{W23}, 3-attractor) + Report~4 Res.~1--3 + Report~5 7-path + Report~6 Cases~B/D/E. &
+Ed.~\#2, \#5; R1~\#4--6, \#10; R2~\#2, \#5--6; R3~\#1, \#6--7. \\
+\addlinespace[1.0pt]
+\textbf{V.} Fast Restarts \& Global Certification &
+Decouple candidate search (MRT + 1-tone + pair restart, 95--295\,$\mu$s C++ kernel, 9,696-case sweep $5.642\% \to 0.352\% \to\, <10^{-8}\%$; Report~6's 6 gain-product dense pairs, 100/100 hard panel) from outward-rounded circular-convolution certification ($G_M$). &
+Report~3 enclosure + Report~4 sweeps, runtime \& cert.\ (65/74, 237/384) + Report~6 6-pair \& upper certs. &
+Ed.~\#5; R1~\#7, \#11; R3~\#1, \#9; R4~Maj.~\#4. \\
+\addlinespace[1.1pt]
+\textbf{VI.} Benchmarks, Impairments \& Validation &
+Deliver matched-accuracy cross-solver benchmark (updating 28-of-86 SQP archive scope), reconcile VNA/DMPT calibration, validate rectenna model via harmonic balance, and evaluate phase-error, per-antenna, and PAPR constraints. &
+Report~3 audit + Report~4 gain-perturbation checks + four engineering closure tasks below. &
+Ed.~\#2--4; R1~\#4--7, \#9, \#11; R2~\#1, \#3--6; R3~\#2--3, \#5--6, \#8--9; R4~Maj.~\#2--5, Min. \\
+\bottomrule
+\end{tabularx}
+\caption{Proposed six-section architecture for the \texttt{TCOM-TPS-26-3198} major revision, mapping every analytical and numerical result to exact reviewer comment IDs (Editor \#1--6, R1 \#1--11, R2 \#1--6, R3 \#1--10, R4 Major \#1--5 \& Minor).}
+\label{tab:tcom_blueprint}
+\end{table}
+
+\begin{emphasisbox}
+\scriptsize
+\textbf{\textcolor{Accent}{Four Remaining Engineering \& Experimental Tasks Outside Theory (Complete Path to Acceptance):}}
+\begin{enumerate}[leftmargin=1.25em, itemsep=0.5pt, topsep=1pt, parsep=0pt]
+  \item \textbf{DMPT Fig.~6 \& VNA calibration reconciliation:} Resolve absolute VNA reference planes, antenna-to-frequency column mapping, and raw-vs.-normalized gain scaling across all 36 measured workbook links.
+  \item \textbf{Harmonic-balance rectenna validation:} Cross-check optimal waveforms from all three regimes against a full nonlinear circuit / harmonic-balance simulator (parasitics, series resistance $R_s$, matching network, and load sensitivity beyond the ideal Shockley law).
+  \item \textbf{Practical hardware-impairment checks:} Quantify DC-loss robustness under transmitter phase errors, per-antenna power limits (for distributed arrays), and peak-to-average power ratio (PAPR) / PA-clipping constraints.
+  \item \textbf{Matched-accuracy cross-solver benchmark:} Re-benchmark SCP-QCLP, PGA, and SQP on identical physical-regime instances under unified KKT stopping tolerances, reporting full transfer coverage (closing the legacy 28-of-86 SQP gap) alongside runtime vs.\ certification cost.
+\end{enumerate}
+\end{emphasisbox}
+
+\end{document}

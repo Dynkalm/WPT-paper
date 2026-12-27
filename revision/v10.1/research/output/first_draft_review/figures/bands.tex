@@ -1,0 +1,19 @@
+\plotstart
+\begin{scope}[yscale=.80]
+\foreach \x/\s in {0/-20,5/-15,10/-10,15/-5,20/0}{
+ \draw[black!16] (28+7.05*\x,6)--(28+7.05*\x,58);
+ \node[below] at (28+7.05*\x,6){$\s$};}
+\foreach \y/\name/\low/\hi/\stop in {54/W13/1.5496/13.751/20,48/W36/2.5698/14.171/20,42/W23/0/13.606/20,36/A12/0/14.126/20,30/H45/0/13.4341/20,24/B/0/14.8296/20,18/Flat/0/11.5269/17.9588,12/Dominant/20/5.3503/20}{
+\node[anchor=east] at (26,\y){\name};
+\fill[mist] (28,\y-2.05) rectangle (28+7.05*\stop,\y+2.05);
+\fill[navy] (28,\y+.15) rectangle (28+7.05*\low,\y+2.05);
+\fill[black!55] (28+7.05*\hi,\y-2.05) rectangle (28+7.05*\stop,\y-.15);}
+\foreach \y/\a/\b in {54/3.98623/5.20049,48/5.4223/5.72535,30/0.91339/1.00449}{
+ \filldraw[fill=white,draw=black,line width=.5pt] (28+7.05*\a,\y-2.05) rectangle (28+7.05*\b,\y+2.05);}
+\foreach \p/\key/\col in {1/Single tone optimal/navy,47/Stable but inferior/white,89/Accessible optimum/black!55,132/Unresolved/mist}{
+ \filldraw[fill=\col,draw=black,line width=.35pt] (\p,61) rectangle +(4,2.7);
+ \node[anchor=west,font=\tinyplot] at (\p+5,62.35){\key};}
+\node[anchor=west,slate,font=\tinyplot] at (155.4,18){1 V limit};
+\node at (98,-3){Maximum attainable average RF input (dBm)};
+\end{scope}
+\plotend

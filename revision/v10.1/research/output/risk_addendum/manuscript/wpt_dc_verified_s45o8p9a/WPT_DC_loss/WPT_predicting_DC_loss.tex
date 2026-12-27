@@ -1,0 +1,458 @@
+% Standalone manuscript for coauthor review. XeLaTeX (twice) or Tectonic.
+% All curves and diagrams are vector data in this file. See the accompanying
+% README for the reading order, page composition and audit references.
+\documentclass[letterpaper,11pt]{article}
+\usepackage[left=17mm,right=17mm,top=14.5mm,bottom=15mm]{geometry}
+\usepackage[cmex10]{amsmath}
+\usepackage{amssymb,booktabs,array,tabularx,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Predicting Consequential DC Loss in Multisine Wireless Power Transfer},pdfsubject={Operating regimes, competing waveforms and global bounds on harvested power}}
+\ifdefined\XeTeXversion
+\newcommand{\wptfontdir}{}
+\IfFileExists{times.ttf}{}{\IfFileExists{/Windows/Fonts/times.ttf}{\renewcommand{\wptfontdir}{/Windows/Fonts/}}{}}
+\IfFileExists{\wptfontdir times.ttf}{%
+\DeclareFontFamily{TU}{wpttimes}{}
+\DeclareFontShape{TU}{wpttimes}{m}{n}{<->"[\wptfontdir times.ttf]"}{}
+\DeclareFontShape{TU}{wpttimes}{m}{it}{<->"[\wptfontdir timesi.ttf]"}{}
+\DeclareFontShape{TU}{wpttimes}{b}{n}{<->"[\wptfontdir timesbd.ttf]"}{}
+\DeclareFontShape{TU}{wpttimes}{bx}{n}{<->ssub*wpttimes/b/n}{}
+\DeclareFontShape{TU}{wpttimes}{b}{it}{<->"[\wptfontdir timesbi.ttf]"}{}
+\DeclareFontShape{TU}{wpttimes}{bx}{it}{<->ssub*wpttimes/b/it}{}
+\renewcommand{\rmdefault}{wpttimes}
+
+}{%
+\IfFileExists{fontspec.sty}{\usepackage[no-math]{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+}{}
+}
+\fi
+
+\pagestyle{empty}
+\definecolor{navy}{gray}{0}
+\definecolor{sea}{gray}{0.15}
+\definecolor{slate}{gray}{0.13}
+\definecolor{redclay}{gray}{0.18}
+\definecolor{rulecol}{gray}{0.6}
+\definecolor{mist}{gray}{0.90}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\ceilp}{p_{\max}}
+\newcommand{\mrt}{u_{\rm M}}
+\newcommand{\uni}{u_{\rm U}}
+\newcommand{\dc}{P_{\rm dc}}
+\newcommand{\iunit}{\mathrm{i}}
+\newcommand{\one}{\text{\bfseries 1}}
+\newcommand{\qedmark}{\unskip\nobreak\hfill\rule{4pt}{4pt}}
+\newcommand{\bodyfont}{\fontsize{10.2}{12.0}\selectfont}
+\newcommand{\sfont}{\fontsize{9.0}{10.8}\selectfont}
+\newcommand{\tinyplot}{\fontsize{8.2}{9.4}\selectfont}
+\newcommand{\picfont}{\fontsize{9.0}{10.3}\selectfont}
+\DeclareMathSizes{10.2}{10}{7}{6}
+\DeclareMathSizes{9}{9}{7}{6}
+\DeclareMathSizes{8.2}{8}{7}{6}
+\setlength{\emergencystretch}{1.7em}
+\setlength{\parindent}{1em}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.1}
+\newcommand{\setup}{\bodyfont\parskip=.8pt\parindent=1em
+\abovedisplayskip=4.7pt\belowdisplayskip=4.7pt\abovedisplayshortskip=3pt\belowdisplayshortskip=4pt}
+\newsavebox{\sheetbox}\newsavebox{\lhs}\newsavebox{\rhs}
+\newlength{\colw}\setlength{\colw}{\dimexpr(\textwidth-5.5mm)/2\relax}
+\newcommand{\sheet}[2]{\clearpage\phantomsection\pdfbookmark[1]{#2}{s#1}
+\setbox\sheetbox=\vbox\bgroup\hsize=\textwidth\linewidth=\hsize\setup
+{\noindent\fontsize{8}{10}\selectfont\ifnum#1=1\relax\else
+MULTISINE WPT     /     PREDICTING DC LOSS UNDER LOCAL OPTIMIZATION\fi\hfill #1\par}\vspace{9pt}}
+\newcommand{\closepage}{\par\egroup
+\typeout{SHEET \thepage\space HEIGHT \the\dimexpr\ht\sheetbox+\dp\sheetbox\relax\space TARGET \the\textheight}\box\sheetbox}
+\newcommand{\columns}[2]{\par
+\setbox\lhs=\vtop{\hsize=\colw\linewidth=\colw\columnwidth=\colw\setup\ignorespaces#1\par}
+\setbox\rhs=\vtop{\hsize=\colw\linewidth=\colw\columnwidth=\colw\setup\ignorespaces#2\par}
+\typeout{COLUMNS \thepage\space LEFT \the\dimexpr\ht\lhs+\dp\lhs\relax\space RIGHT \the\dimexpr\ht\rhs+\dp\rhs\relax}
+\noindent\hbox to\textwidth{\box\lhs\hfil\box\rhs}\par}
+\newcommand{\sect}[1]{\par\vspace{5pt}{\centering\fontsize{10.2}{12.3}\selectfont\MakeUppercase{#1}\par}\vspace{3.3pt}\ignorespaces}
+\newcommand{\sub}[1]{\par\vspace{4.5pt}{\noindent\itshape #1\par}\vspace{1.8pt}\ignorespaces}
+\newcommand{\apphead}[2]{\par\vspace{4pt}{\centering APPENDIX #1\par\MakeUppercase{#2}\par}\vspace{4pt}}
+\newcommand{\tabname}[2]{\par\vspace{6pt}{\centering\sfont TABLE #1\par\MakeUppercase{#2}\par}\vspace{3pt}}
+\newcommand{\note}[1]{\par\vspace{2pt}{\sfont\noindent#1\par}\vspace{4pt}}
+\newcommand{\figcap}[2]{\par\vspace{3pt}{\sfont\noindent Fig.~#1.\enspace#2\par}\vspace{8pt}}
+\newcommand{\plotstart}{\par\noindent\hbox to \textwidth\bgroup\hfil\begin{tikzpicture}[x=1mm,y=1mm,font=\picfont,inner sep=.65mm,outer sep=0pt]}
+\newcommand{\plotend}{\end{tikzpicture}\hfil\egroup\par}
+\newcommand{\bibitemp}[2]{\par\noindent\hangindent=4.8mm\hangafter=1\makebox[4.8mm][l]{[#1]}#2\par}
+\DeclareMathSizes{9.85}{10}{7}{6}
+\DeclareMathSizes{8.75}{9}{7}{6}
+\begin{document}
+
+\sheet{1}{The engineering question}
+{\centering\fontsize{22.2}{25.8}\selectfont Predicting Consequential DC Loss in\\Multisine Wireless Power Transfer\par}
+\vspace{5pt}{\centering\fontsize{11}{13}\selectfont\itshape Research addendum on the optimization landscape and the cost of local search\par}\vspace{11pt}
+\columns{
+{\noindent\bfseries\fontsize{9.6}{11.35}\selectfont\textit{Abstract}\textemdash{}A local maximum matters in wireless power transfer when the transmitter can reach it and the resulting loss of harvested power exceeds an engineering tolerance. We give sufficient tests for both effects. The ordered gains and available power can sometimes rule out competing maxima altogether. They can also identify powers at which a stable single tone incurs a prescribed loss. For a distributed search, a curvature bound can prove after a few updates that no further iteration along the same trajectory will recover the missing power. At a 1\% tolerance, a sixteen-step test certifies 12 of 39 observed shortfalls on a 9,696-point sweep. Checking a power split between the two strongest tones reduces the observed misses from 39 to two at 0.32\% of the local solve time.\par}
+
+\sect{I. Which waveform is worth keeping?}
+Suppose a transmitter knows the channel and its power budget. It can concentrate all power on the strongest tone, reuse a previous solution or optimize from a distributed allocation. If the inexpensive choice sacrifices little direct-current (DC) power, a global search can waste computation.
+
+On simulated link 15 the preferred choice between two such procedures reverses within 0.5 dB. At a maximum attainable radio-frequency (RF) input of $-11$ dBm, a search from maximum-ratio transmission (MRT) initially improves its output. After six updates it delivers at least 191.5988 nW. How much better could that same search become?
+
+We use 1\% as an illustrative tolerance. A receiver with less than 1\% headroom above its required load power may call for a tighter test. All powers below are model predictions.
+}{
+The improvement still available is at most 0.071 nW. Section III bounds every subsequent iterate by 191.6690 nW. Tone 8 alone gives at least 195.1743 nW. The entire search therefore sacrifices at least 1.796\% of globally attainable DC. There is no benefit in tightening its stopping tolerance to resolve a 1\% shortfall.
+
+Raise the RF ceiling to $-10.5$ dBm. The same tone remains strictly locally optimal. Even if 0.193\% of the transmit power leaks to other tones, the exact iteration returns to it. Yet a single update from MRT already delivers at least 262.7735 nW against at most 246.4734 nW on tone 8. Following the old tone now costs at least 6.203\%. No knowledge of the global solution was needed in either comparison.
+
+\sub{A. What can be predicted}
+The channel and power determine the objective. They cannot specify the loss of an unspecified optimizer when two solutions coexist. For a fixed algorithm and starting rule, we can ask whether a channel admits a certified decision before search or after a short initial calculation. The two claims have different costs.
+
+Write $P^\star$ for the largest feasible DC and $P$ for the delivered value. The tolerance $\epsilon$ is exceeded if $1-P/P^\star>\epsilon$. A feasible rival $B$ proves excessive loss whenever an upper bound $U_{\rm run}$ on the current search satisfies
+\begin{equation}
+ U_{\rm run}<(1-\epsilon)B.
+\end{equation}
+An upper bound on the search can establish failure. To certify success we need control of the best possible alternative.
+}
+\vspace{7pt}
+\plotstart
+\node[anchor=west] at (0,60){\bfseries (a) Same link, same two choices};
+\node[anchor=west] at (94,60){\bfseries (b) Which choice delivers more DC?};
+\foreach \y in {150,200,250,300,350}{
+\draw[black!22] (12,{9+.185*(\y-145)})--(90,{9+.185*(\y-145)});
+\node[left] at (12,{9+.185*(\y-145)}){\y};}
+\foreach \x/\p in {0/-11.5,.5/-11,1/-10.5,1.5/-10}{
+\node[below] at (12+52*\x,8){$\p$};
+\node[below] at (105+44*\x,8){$\p$};}
+\draw[black,line width=1pt] plot coordinates {(12.0000,10.7389) (17.2000,12.1116) (22.4000,13.5493) (27.6000,13.4935) (32.8000,15.4734) (38.0000,17.6283) (43.2000,19.9637) (48.4000,22.4889) (53.6000,25.2154) (58.8000,28.1560) (64.0000,31.3249) (69.2000,34.7373) (74.4000,38.4093) (79.6000,42.3585) (84.8000,46.6033) (90.0000,51.1632)};
+\draw[black,dashed,line width=.85pt] plot coordinates {(12.0000,10.7389) (17.2000,12.1116) (22.4000,13.5493) (27.6000,15.0549) (32.8000,16.6314) (38.0000,18.2823) (43.2000,20.0107) (48.4000,21.8202) (53.6000,23.7144) (58.8000,25.6973) (64.0000,27.7726) (69.2000,29.9445) (74.4000,32.2174) (79.6000,34.5956) (84.8000,37.0839) (90.0000,39.6870)};
+\draw[thick] (15,54)--(22,54);\node[anchor=west] at (22.5,54){MRT-started solve};
+\draw[dashed,thick] (54,54)--(61,54);\node[anchor=west] at (61.5,54){Tone 8};
+\node[rotate=90] at (1.2,30){DC (nW)};
+\node at (51,.5){RF ceiling (dBm)};
+\foreach \y in {-5,0,5,10,15}{
+\draw[black!22] (105,21+1.6*\y)--(171,21+1.6*\y);
+\node[left] at (105,21+1.6*\y){$\y$};}
+\draw[thin] (105,21)--(171,21);
+\draw[densely dotted] (127,9)--(127,49);
+\draw[densely dotted] (149,9)--(149,49);
+\draw[thick] plot coordinates {(105.0000,21.0000) (109.4000,21.0000) (113.8000,21.0000) (118.2000,13.4020) (122.6000,15.6227) (127.0000,18.1022) (131.4000,20.8013) (135.8000,23.6540) (140.2000,26.5797) (144.6000,29.5559) (149.0000,32.5642) (153.4000,35.5892) (157.8000,38.6176) (162.2000,41.6380) (166.6000,44.6403) (171.0000,47.6159)};
+\fill (127,18.1022) circle(.85);
+\fill (149,32.564) circle(.85);
+\node[anchor=west] at (105,40){Search wins};
+\node[anchor=west] at (131,14.8){Tone wins};
+\node[rotate=90] at (94,30){Signed advantage (\%)};
+\node at (138,.5){RF ceiling (dBm)};
+\plotend
+\figcap{1}{Archived numerical results on link 15. Panel (b) subtracts the tone output from the MRT-started output and divides by the larger of the two. Lines connect samples 0.1 dB apart. Dots identify the two powers studied above. The proven inequalities use early iterates and feasible comparisons, independently of the final sampled values. The crossover does not establish a global transition.}
+\closepage
+
+
+\sheet{2}{Channel-only decisions}
+\sect{II. Predictions Before Local Optimization}
+\columns{
+\sub{A. Model and operating variables}
+We use the phase-aligned, single-receiver model of \textit{The Optimization Landscape of Rectenna-Aware Multisine Wireless Power Transfer}. Positive channel magnitudes $h_j$ correspond to the ordered frequencies $(1457+j)\cdot625$ kHz, $0\le j<16$. Let $u\ge0$ denote normalized amplitudes with $\norm u_2=1$. Strict radial increase makes full transmit power optimal. A fixed transmit budget $P_T$ gives
+\begin{equation}
+ p_{\max}=P_T\max_j h_j^2,\quad r_j=\frac{h_j}{\max_k h_k},\quad
+ x=\frac{\sqrt{2R_sp_{\max}}}{V_d}.
+\end{equation}
+Here $R_s=50\,\Omega$ and $V_d=27.153$ mV. The RF ceiling $p_{\max}$ is in watts. The actual input $p_{\max}\sum r_j^2u_j^2$ depends on the waveform. Put $b=xr$, $R=\norm r_2$ and $S=xR$. With $t$ uniform on a full angular period, define
+\begin{equation}
+ F_x(u)=\E_t\exp\!\left(\sum_j b_j u_j\cos((1457+j)t)\right).
+\end{equation}
+The predicted DC power in watts is $P(F)=(V_d y)^2/1600$, where $(1+3.394125y)e^y=F$. Throughout, the conventional iteration under study is
+\begin{equation}
+ T(u)=\nabla F_x(u)/\norm{\nabla F_x(u)}_2 .
+\end{equation}
+It gives the same direction as using the log objective. MRT means $u_{\rm M}=r/R$. Claims about this update need separate justification for different solvers.
+
+\sub{B. When no inferior local maximum exists}
+Let $i$ denote the unique strongest tone. A global proof for $e_i$ alone need not ensure that a distributed search gets there. A stronger test in the Appendix compares the radial derivative on all other frequencies with the derivative toward $i$. It uses the ordered gains, 15 frequency lags and a polynomial in $x^2$.
+
+\textit{Result 1.} Whenever (14) holds, $e_i$ is the only local maximum. Iteration (4) converges to it from every nonnegative unit start with $u_i>0$. This includes MRT and equal power. A pure start on a different axis can remain stationary.
+
+On the 96-link sweep, the direct test certifies 513 points. Its scalar refinement certifies 711, spanning 33 links at $-20$ dBm. For links 24 and 62 it reaches $-14.3$ dBm. On a pass, transmit the strongest tone directly. The test is sufficient. A nonpass leaves the decision open.
+
+In the upper range, the companion manuscript gives a different guarantee. On 68 specified profiles, from $-3$ through 0 dBm, ascent from MRT or equal power enters a region containing a unique stationary solution at the top. Lower local maxima may still exist. This guarantee depends on the profile and the adopted diode law. At 0 dBm, ten of the 68 profiles require a separate peak-voltage check to ensure that the selected waveform remains below 1 V.
+}{
+\sub{C. When a stable tone sacrifices meaningful DC}
+A transmitter tracking a previously successful tone faces a different risk. It may have no local incentive to change an allocation even after a better use of power becomes available.
+
+For any fixed trial waveform $v$, let $Y=|\sum_j r_j v_j e^{\iunit j\theta}|^2$, with $\theta$ uniform. Define
+\begin{equation}
+ \mathcal B_v(x)=\E_\theta I_0(x\sqrt{Y})\le F_x(v).
+\end{equation}
+Here $I_n$ is the modified Bessel function. The left side retains all terms with equal numbers of positive and negative harmonics. Omitted constant Fourier terms are nonnegative.
+
+\textit{Result 2.} Set $c=(1-\epsilon)^{-1/2}$. If at some $x_0>0$
+\begin{equation}
+ \mathcal B_v(x_0)>I_0(c x_0),
+\end{equation}
+then the strongest tone loses more than $\epsilon$ of optimal DC at every $x\ge x_0$ within the model. Where (7) also holds, the tone remains a strict local maximum. We can therefore identify an entire interval of consequential competition from one feasible comparison and a local stability calculation.
+
+The comparison gives the strongest tone a hypothetical increase of $1/(1-\epsilon)$ in available RF power. If a distributed waveform still beats it, the DC loss is large enough. This test deliberately leaves some genuine losses undecided.
+
+For the local condition write $q_j=r_j^2$, set $q_j=0$ outside the band and put $k=2i-j$. The reflected-tone Hessian test in the companion manuscript gives strict stability when
+\begin{equation}
+ \frac{2I_1(x)}{x I_0(x)}>
+ \max_{j\ne i}\frac{q_j+q_k-2q_jq_k}{1-q_jq_k}.
+\end{equation}
+The left side decreases with drive. Combining (6) and (7) isolates the relevant power window. The Appendix gives the proofs and an explicit attraction radius.
+
+\tabname{I}{Intervals where a stable tone loses power}
+{\sfont\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrr@{}}
+\toprule
+Profile & DC loss & Lower dBm & Upper dBm\\\midrule
+W13 & $>1\%$ & $-15.88$ & $-14.80$\\
+W13 & $>5\%$ & $-15.44$ & $-14.80$\\
+W13 & $>10\%$ & $-15.01$ & $-14.80$\\
+Link 15 & $>1\%$ & $-10.60$ & $-9.35$\\
+Link 38 & $>10\%$ & $-12.57$ & $-11.60$\\
+Link 38 & $>20\%$ & $-11.73$ & $-11.60$\\\bottomrule
+\end{tabular*}\par}
+\note{Endpoints rounded inward. The trials are raw MRT and MRT with the strongest amplitude doubled before renormalization. We used only the first 14 nonconstant balanced terms as a lower bound. W13 is a provisional workbook profile. The rest are simulated. The link 15 interval extends above the fine sweep and follows from the analytical comparison.}
+
+These intervals concern the risk of retaining a tone. They do not predict that a distributed start selects it. At $-15$ dBm on W13, raw MRT alone proves a loss above 19.68\% on the tone, although Table I certifies only 10\% over the wider interval.
+}
+\closepage
+
+
+\sheet{3}{Can this local trajectory recover?}
+\sect{III. Can Further Iteration Recover the Missing Power?}
+\columns{
+\sub{A. A bound on continuing the same search}
+A low value after a few updates is ambiguous. The waveform may still be improving rapidly, or it may be confined to a region that contains no competitive solution. We distinguish these cases by bounding the score on the boundary of a neighborhood around the current waveform $u$.
+
+Write $F=F_x$, $G=\nabla F(u)$, $H=\nabla^2 F(u)$ and $\Pi=I-uu^\top$. The required quantities are
+\begin{equation}
+ \begin{aligned}
+ m&=u^\top G, & e&=\norm{\Pi G}_2,\\
+ a&=\lambda_{\max}(\Pi H\Pi), & h&=\norm{\Pi Hu}_2,\\
+ d&=u^\top H u .
+ \end{aligned}
+\end{equation}
+Here $e$ measures the slope available for improving the waveform at fixed power. The radial term $m$ accounts for the amplitude taken away from the old waveform when changing direction. For $0<r_0<3/S$ define
+\begin{equation}
+ D(r_0)=m-\frac{a+r_0 h+r_0^2d/4}{1-Sr_0/3}.
+\end{equation}
+
+\textit{Result 3.} If $r_0D(r_0)>2e$, every subsequent exact iterate satisfies
+\begin{equation}
+ F_x(u_n)\le F_x(u)+\frac{e^2}{2D(r_0)}=:U_F .
+\end{equation}
+For any feasible trial $v$, the condition
+\begin{equation}
+ P(U_F)<(1-\epsilon)P(F_x(v))
+\end{equation}
+proves that continuing the search cannot meet the tolerance. No convergence assumption is required. Because earlier scores are no larger, the same loss floor applies to the whole run.
+
+\sub{B. Why the bound holds}
+Consider another feasible unit vector $w$ at distance $t=\norm{w-u}_2\le r_0$. Write $w-u=z-t^2u/2$ with $z\perp u$ and $\norm z_2\le t$. Thus
+\[
+ G^\top(w-u)\le et-mt^2/2.
+\]
+The quadratic form of $H$ on the displacement is at most $t^2(a+th+t^2d/4)$. In (3), the change in the exponent is bounded by $St$. Integrating the exponential Taylor remainder and using $2(e^s-1-s)/s^2\le(1-s/3)^{-1}$ for $0\le s<3$ yields
+\[
+ F(w)-F(u)\le et-D(r_0)t^2/2 .
+\]
+The bound is strictly negative at $r_0$. Inside the neighborhood its maximum is $e^2/(2D(r_0))$.
+
+The distinction is important in a power allocation problem. A small projected gradient alone is compatible with an unstable tone, where even a small perturbation can initiate a large improvement. Here a change large enough to leave the neighborhood must first lower the score.
+}{
+Can an update jump over that lower-scoring boundary? For any iterate $w$, interpolate linearly to $T(w)$ and normalize back to the sphere. The supporting plane of the convex objective gives a score at least $F(w)$ along the unnormalized segment. Radial normalization can only increase it. Every step therefore admits a continuous path that stays above the starting score. Such a path cannot cross the boundary, proving (10). \qedmark
+
+\sub{C. Choosing the radius without a final solution}
+Multiplying the strict inequality by $1-Sr_0/3$ gives a cubic in the trial radius,
+\begin{equation}
+ \begin{aligned}
+ q(r_0)={}&-2e+(m-a+2eS/3)r_0\\
+ &-(h+mS/3)r_0^2-dr_0^3/4 .
+ \end{aligned}
+\end{equation}
+It is strictly concave for positive radii. If the linear coefficient is positive, the positive root of $q'=0$ gives a trial radius. We check it directly. A positive result still needs the power comparison in (11). The bound is local to this search and cannot exclude better solutions elsewhere.
+
+\sub{D. How early can the search be judged?}
+At $-11$ dBm on link 15, six MRT-started updates suffice. With $r_0=0.06$, (10) gives an upper bound of 191.668975 nW. From equal power, seven steps suffice. On A12, the rival is simply equal power on offsets 1 and 15. It requires no optimization.
+
+\tabname{II}{Selected early proofs for an MRT start}
+{\sfont\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Case & Steps & Run upper & Rival lower & Loss floor\\\midrule
+15, $-11.0$ & 6 & 191.6690 & 195.1743 & 1.796\%\\
+50, $-11.3$ & 8 & 165.3526 & 169.5907 & 2.499\%\\
+50, $-11.4$ & 14 & 155.0599 & 161.8196 & 4.177\%\\
+A12, $-13.75$ & 14 & 65.0479 & 66.4179 & 2.062\%\\\bottomrule
+\end{tabular*}\par}
+\note{Ceilings in dBm and powers in nW. These are selected certificates with separately chosen radii. The full sweep instead uses the automatic radius from (12). The examples do not assert the earliest possible detection.}
+
+For all four cases we checked the corresponding conclusion from equal power. The number of steps can differ. The limit on what the run can earn is what justifies intervention. At a point where no bound is obtained, additional iterations may still be worthwhile.
+
+The same argument applies to another ascent procedure if its updates admit continuous feasible paths above the entry score. A method that can jump between disconnected regions or deliberately decrease the objective needs its own analysis.
+
+\sub{E. Numerical verification}
+For the early proofs we enclose each normalized update and the first two derivatives of (3) by outward integer arithmetic. We keep terms through degree 84 and bound the omitted exponential tail for $S\le8$. We verify a proposed spectral bound for $a$ by checking positive leading principal minors and accounting for enclosure error.
+}
+\closepage
+
+
+\sheet{4}{Evidence, complexity and interpretation}
+\plotstart
+\node[anchor=west] at (0,56){\bfseries (a) Locations of the 39 observed shortfalls};
+\foreach \p in {0,2,4,6,8,10}{\node[below] at (12+9*\p,8){$\the\numexpr\p-20\relax$};}
+\foreach \p in {1,2,3,4,5,6}{
+ \draw[black!18] (12,{9+7.6*(\p-1)})--(102,{9+7.6*(\p-1)});
+ \node[left] at (12,{9+7.6*(\p-1)}){\p};}
+\node[rotate=90] at (2,28){DC shortfall (\%)};
+\node at (57,.5){RF ceiling (dBm)};
+\draw[thin,fill=white] (47.1000,9.9908) circle(.81);
+\draw[thin,fill=white] (33.6000,40.3391) circle(.81);
+\draw[thin,fill=white] (34.5000,31.9702) circle(.81);
+\fill[black] (35.4000,22.5068) circle(.81);
+\fill[black] (36.3000,12.1205) circle(.81);
+\fill[black] (91.2000,37.4904) circle(.81);
+\fill[black] (92.1000,26.9422) circle(.81);
+\fill[black] (93.0000,15.1644) circle(.81);
+\draw[thin,fill=white] (51.6000,25.8751) circle(.81);
+\draw[thin,fill=white] (52.5000,18.4551) circle(.81);
+\fill[black] (53.4000,9.6687) circle(.81);
+\draw[thin,fill=white] (75.0000,9.7829) circle(.81);
+\draw[thin,fill=white] (84.0000,11.6396) circle(.81);
+\draw[thin,fill=white] (77.7000,12.7867) circle(.81);
+\draw[thin,fill=white] (91.2000,9.7324) circle(.81);
+\draw[thin,fill=white] (63.3000,16.6967) circle(.81);
+\draw[thin,fill=white] (64.2000,37.3807) circle(.81);
+\fill[black] (65.1000,28.2411) circle(.81);
+\fill[black] (66.0000,17.7697) circle(.81);
+\draw[thin,fill=white] (58.8000,32.0385) circle(.81);
+\draw[thin,fill=white] (59.7000,23.6019) circle(.81);
+\fill[black] (60.6000,13.6584) circle(.81);
+\draw[thin,fill=white] (52.5000,11.5543) circle(.81);
+\draw[thin,fill=white] (88.5000,44.2788) circle(.81);
+\fill[black] (89.4000,33.1644) circle(.81);
+\fill[black] (90.3000,20.4714) circle(.81);
+\draw[thin,fill=white] (90.3000,21.4045) circle(.81);
+\fill[black] (91.2000,12.5618) circle(.81);
+\draw[thin,fill=white] (43.5000,13.8888) circle(.81);
+\draw[thin,fill=white] (66.0000,11.5691) circle(.81);
+\draw[thin,fill=white] (50.7000,24.7090) circle(.81);
+\draw[thin,fill=white] (51.6000,18.2244) circle(.81);
+\draw[thin,fill=white] (52.5000,10.4374) circle(.81);
+\draw[thin,fill=white] (36.3000,12.0740) circle(.81);
+\draw[thin,fill=white] (57.9000,17.6633) circle(.81);
+\draw[thin,fill=white] (58.8000,10.4861) circle(.81);
+\draw[thin,fill=white] (45.3000,10.4900) circle(.81);
+\draw[thin,fill=white] (48.0000,10.8420) circle(.81);
+\draw[thin,fill=white] (48.9000,13.8273) circle(.81);
+\fill (17,51) circle(.82);\node[anchor=west] at (19,51){Proved after 16 steps};
+\draw[fill=white] (62,51) circle(.82);\node[anchor=west] at (64,51){Unresolved};
+\node[anchor=west] at (110,56){\bfseries (b) What a short run can establish};
+\foreach \p/\label/\q/\r in {44/0/5542/0,29/8/1811/2,14/16/411/12}{
+\node[anchor=west] at (110,\p){\label{} steps};
+\fill[black!18] (128,\p-2) rectangle (160,\p+2);
+\fill[black] (128,\p-2) rectangle (128+32*\r/39,\p+2);
+\node[anchor=west] at (161,\p){\r/39};
+\node[anchor=west,font=\tinyplot] at (110,\p-5.7){\q{} below target at this step};}
+\plotend
+\figcap{2}{(a) The numerical shortfall is measured relative to the best feasible comparison on each sampled link. Filled dots carry a separate proof against a simple rival. Some dots overlap. (b) The bar counts proved failures among the 39 observed misses. Text below each bar counts the unfinished waveforms already losing more than 1\% to the tone or equal pair across all 9,696 inputs. Many recover without intervention.}
+
+\columns{
+\sect{IV. How Much Prediction Is Useful?}
+\sub{A. Coverage on the existing fine sweep}
+We used the same 96 simulated ten-path profiles at 101 RF ceilings from $-20$ to $-10$ dBm. The original comparison included 130 supplementary searches per operating point. A DC deficit above 1\% was observed on 39 points across 22 links. The best waveform found may still be suboptimal.
+
+The early test used the strongest tone and equal power on the two largest gains. With zero updates it proved no material failure of MRT. After eight steps it proved two, and after sixteen it proved twelve on seven links. Integer enclosures confirmed all twelve for the continuous RF model. The largest loss floor was 4.747\%. Twenty-seven observed misses escaped detection. At the saved endpoints, only 31 misses exceeded 1\% relative to either of these simple rivals.
+
+Optimizing the power split between the two strongest tones changes this comparison. Keeping the better of that split and the local solution leaves two misses, with a worst observed loss of 1.635\%. Up to eight additional steps from the leading pair reduce the worst loss to 0.352\% in the companion study.
+
+On eight links we proved that an attractive strongest tone loses over 1\% at 58 points. None coincided with an observed MRT miss. Seven links exhibited both problems at different powers. An indicator that simply detects competition would not tell the transmitter which solution to keep.
+
+\sub{B. When can we skip sparse comparisons?}
+Let $a_j=b_j u_{{\rm M},j}$ and $A=\sum_j a_j^2$. For the fourth moment $C=A^2+2\sum_{d>0}(\sum_j a_j a_{j+d})^2$, we have
+\begin{equation}
+ F_x(u_{\rm M})\ge 1+\frac{A^2}{C}
+ \left[I_0\!\left(\sqrt{C/A}\right)-1\right].
+\end{equation}
+These are the first two moments of the squared envelope. Apply Jensen's inequality to the convex function $(I_0(\sqrt z)-1)/z$ under probability weights proportional to $z$. The omitted RF terms are nonnegative.
+}{
+An upper bound for all one- and two-tone outputs follows from the two largest $b_j$ and the concave log score of their power split. The Appendix gives the comparison. The resulting channel-only test excludes a loss above 1\% to any such allocation on 2,599 of 9,696 points. It does so on 311 of 384 separate simulated inputs.
+
+The exclusion is relative to raw MRT, so it holds after any monotone improvement from MRT. A competing multitone solution remains possible. On constructed link B the test rules out a material loss to sparse alternatives, yet the local solution trails another multitone waveform by 1.220\% numerically.
+
+\sub{C. Compare the cost of testing with the cost of acting}
+\tabname{III}{Median time per input in microseconds}
+{\sfont\noindent\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Sample & Screen & Split & Conditional split & Solve\\\midrule
+9,696 points & 0.72 & 4.60 & 3.42 & 1,421\\
+384 points & 0.44 & 3.71 & 0.78 & 170\\\bottomrule
+\end{tabular*}\par}
+\note{Seven timing rounds of numerical CPU kernels. Conditional split includes screening plus split evaluation when needed. Solve uses numerical MRT-started ascent. The table excludes integer proof arithmetic, channel acquisition and hardware switching.}
+The split uses the balanced carrier average. On the fine sweep it costs about 0.32\% of the time of the full local solve. Screening saves roughly another microsecond. A transmitter may reasonably evaluate that alternative every time. The sixteen-step proof is valuable for explaining why a run cannot recover, but it requires curvature information and verified arithmetic. Its real-time cost remains open.
+
+\sect{V. Engineering Conclusion}
+Use a direct waveform when it is certified. Otherwise compare inexpensive alternatives and keep the best delivered DC. If convergence accuracy is in doubt, the early bound can show when more iterations on the same path are futile. For a guarantee, compare the retained DC with a valid upper bound on the global optimum.
+}
+\closepage
+
+
+\sheet{5}{Proof details and reproducibility}
+\apphead{A}{Proofs and Scope of the Predictions}
+\columns{
+\sub{A. Excluding inferior local maxima at weak drive}
+Write $\delta_j=1-r_j^2$ and $A_0=x^2/4$. Define
+\[
+ f(y)=\sum_{n=0}^{98}\frac{(A_0 y)^n}{(n!)^2}.
+\]
+For each in-band pair $k=j+d$ with $d>0$ set $e_{jk}=q_jq_k/(\delta_j+\delta_k)$ and let $m_{jk}$ equal one for a pair containing $i$, two otherwise. Define
+\[
+ C_0=\sqrt{\big(\max_d\sum_{k=j+d} e_{jk}\big)
+              \big(\max_d\sum_{k=j+d}m_{jk}^2e_{jk}\big)} .
+\]
+For $S\le47$ set
+\[
+ \xi=\max_{j\ne i}\frac{q_j}{\delta_j}\cdot
+ \frac{47^{195}}{195!\,(1-47/196)} .
+\]
+Our sufficient test is
+\begin{equation}
+ C_0\frac{f'(R^2)-f'(1)}{A_0(R^2-1)}+\xi<1.
+\end{equation}
+For unit $u$, write $s=\sum_{j\ne i}u_j^2$, $D=\sum\delta_j u_j^2$, $Z=\sum_{j\ne i}r_j u_j e^{\iunit(j-i)\theta}$, $Y=|u_i+Z|^2$ and $W=|Z|^2+u_i\operatorname{Re}Z$. Then $\E Y=1-D$ and $\E W=s-D$. Through degree 196 all constant RF terms are balanced. An extra harmonic needs at least 1457 steps of cancellation, exceeding $97\cdot15$. All remaining monomials have nonnegative coefficients.
+
+Put $\mu_0=2\E f'(Y)$ and $G=\nabla F_x$. Fourier positivity gives $G_i\ge u_i\mu_0$ and $F_{ii}\ge\mu_0$. The off-leader radial derivative satisfies
+\[
+ \sum_{j\ne i}u_jG_j\le (s-D)\mu_0+
+ 2\operatorname{Cov}(W,f'(Y))+2A_0D\xi.
+\]
+In the discarded series the term linear in the off-leader exponent averages to zero. Its mean square is at most $2A_0D\max_{j\ne i} q_j/\delta_j$. A Taylor remainder gives the last term.
+
+Parseval and Cauchy--Schwarz on each lag give
+\[
+ \sqrt{\operatorname{Var}W\operatorname{Var}Y}
+ \le C_0\Big(D-\sum_j\delta_j u_j^4\Big)\le C_0D.
+\]
+Since $f'$ is convex and increasing, its secant between $Y$ and $\E Y$ is bounded by the slope between $R^2$ and 1. Thus (14) implies the radial sum is strictly less than $s\mu_0$ for $s>0$. This contradicts stationarity with $u_i>0$ unless $u=e_i$. On the face $u_i=0$, the curvature toward $i$ is positive at any stationary point. Compactness proves uniqueness of the maximum.
+
+For (4), convexity gives an increase at least $\norm G_2\norm{Tu-u}_2^2/2$. Steps vanish and all limit points are fixed. If all lay on $u_i=0$, then $\mu_0/\norm G_2>1$ uniformly near that compact limit set. The positive component $u_i$ would eventually grow geometrically, which is impossible. Thus the unique global solution is reached in the limit.
+}{
+\sub{B. A prescribed loss over a continuous interval}
+In (5) the coefficient at $x^{2n}$ is $\E Y^n/[4^n(n!)^2]$. Subtracting $I_0(cx)$ replaces its numerator by $\E Y^n-c^{2n}$. The power means $(\E Y^n)^{1/n}$ increase with $n$, so the coefficients change sign at most once, from negative to positive. Once the sum is positive it remains positive at every larger drive. This argument concerns the complete balanced series. A positive partial lower bound at $x_0$ is sufficient to initiate it.
+
+Convexity gives $\log I_0(cx)\ge c\log I_0(x)$. The inverse of $y\mapsto y+\log(1+3.394125y)$ is increasing, convex and zero at zero. Hence (6) gives $y_v>c y_i$, so $P_i/P_v<1-\epsilon$. Combined with the decreasing Bessel ratio in (7), this proves Result 2. The test does not require the actual DC loss ratio to be monotone.
+
+\sub{C. A neighborhood attracted to the tone}
+For $0<\rho<1$ let $c_0=\sqrt{1-\rho^2}$, $z=x\rho\sqrt{R^2-1}<2$. Write $\beta$ for the largest eigenvalue of the off-leader principal Hessian of $F_x$ at $e_i$. An explicit sufficient condition is
+\begin{equation}
+ \beta < x I_1(x c_0)(1-z/2).
+\end{equation}
+The diagonal entries of this Hessian are $x^2 q_j I_0(x)/2$, and the reflected off-diagonals are $x^2 r_j r_k I_2(x)/2$. With additional transverse amplitudes $v$, $\norm v_2\le\rho$, integrate the transverse Hessian from zero to $v$ at fixed leader amplitude. The integrand gains at most $e^{tz}$ at fraction $t$ of the segment. At zero the block norm is at most $\beta$ by monotonicity of $I_0,I_2$. The transverse gradient starts at zero, so its norm is at most $\beta\norm v_2/(1-z/2)$. The leader gradient is at least $xI_1(xc_0)$ by Fourier positivity. Normalization strictly contracts the transverse norm by a uniform factor.
+
+\sub{D. Sparse comparison and verification}
+For the two largest drives $b_1'\ge b_2'$, bound the concave function $\log I_0(b_1'\sqrt{1-s})+\log I_0(b_2'\sqrt{s})$ by its tangents at $0$ and $1/2$. The maximizing split lies in $[0,1/2]$. Maximize the smaller tangent there and exponentiate. Add the unbalanced RF remainder bounded by $2\cdot17^{197}/197!$ for $x\le12$. Comparing the resulting DC with (13) proves the sparse exclusion.
+
+To refine (14), partition $D\in[0,1]$ into 32 equal bins. For $D\in[l,h]$, weighted Cauchy--Schwarz gives
+\[
+ Y\le\max_{t\in\{l,h\}}(1+\kappa t)\sum_j\frac{q_j}{1+\kappa\delta_j}
+\]
+for each $\kappa>-1$. Use the smallest tested bound on $Y$ in the secant estimate. The files include the full comparison on each bin, the input profiles and independent RF checks.
+
+ The studies reuse nominal channels from the companion manuscript. The search comparison is retrospective. Its percentages do not estimate field reliability or measured rectifier efficiency.
+}
+\closepage
+
+\end{document}
