@@ -1,0 +1,22 @@
+# How the studies fit together
+
+The [current paper](../paper/1227ver10_1.pdf) and [numerical supplement](../supplement/) define the claims under review. This archive retains the calculations that led to them, including abandoned directions and duplicate working copies. Reading it in chronological order explains why the questions changed. Older figures, theorem numbers, counts and meanings of “best” can differ between versions.
+
+| Question | Study to read | Source and saved evidence |
+|---|---|---|
+| Why did local solvers seem so reliable? | [Historical experiment map](../../../docs/experiments.md) and [research review](../../research-review.md) | [Early solver variants](early/), [submitted-era baseline](../../../baseline/) and [archived tools](early/archived-tools/). `structure-basin` contains older runs, `original` the uncorrected variants and `regime-extension` the later copies. Keep each set of inputs with its own script. |
+| What changes when the RF scale is physical? | [Reports 1 and 2](reports/) | [MATLAB pilot](../../physical-regime/), [low-drive work](figures-project/low_drive_theory.md) and [editable reports](output/pdf/). Verify power scaling before interpreting a dBm label. |
+| What can be proved about a returned waveform? | [Report 3](figures-project/report3_paper_style.pdf) | [First bound and subdivision programs](output/mrt_global/). The selected endpoint, a lower bound and an upper bound play different roles. |
+| How often does another start matter? | [Reports 4 and 5 together](figures-project/report4_5_coauthor_briefing.pdf) | [Search engine](output/mrt_recovery/), [challenger search](output/mrt_recovery/bank.py), [seven-path evidence](output/mrt_counter/evidence/) and [exact independent test](../supplement/seven/). |
+| Are all distributed solutions the same? | [Report 6](reports/WPT_distributed_basins_report%206.pdf) | [Distributed maxima](output/mrt_framework/study/), [support experiments](output/mrt_framework/allpairs/) and [independent checks](output/coauthor_audit/independent/). Counterexamples establish possibility. They do not measure prevalence. |
+| Where does the competition appear? | [Report 7](reports/WPT_phase_map_report%207.pdf) | [Transition analysis](output/phase_map/), [offline explorer](output/phase_map/WPT_explorer.html), [later interval implementation](../supplement/high_drive/) and [plotting scripts](figures-project/tcom_manuscript_v4/figures/). |
+| How much DC is at stake? | [Reports 8, 8.5 and 9](reports/) | [Synthesis tables](output/synthesis_build/data/), [landscape paper](output/landscape_paper_build/), [power-loss addendum](output/risk_addendum/), [independent audit](output/coauthor_audit/). The engineering tolerance is an input to the decision. |
+| How was the submission assembled? | [Coauthor draft](WPT_coauthor_draft/), [v4 figure project](figures-project/tcom_manuscript_v4/), and [current paper](../paper/) | [Earlier draft plotting](output/first_draft_review/figures.py), [solver extraction](output/revision_work/solver/), [hardware-model inputs](output/revision_work/numerical/), [historical sensitivity probes](sensitivity-pretests/) and [current sensitivity script](../supplement/sweep_checks.py). |
+
+The [reports folder](reports/) contains ten numbered PDFs including 8.5. The [editable reports](output/pdf/) and [figure project](figures-project/) include related versions. Where a historical README refers to a flat download package, follow the table above for the repository location. Logs, compiled local binaries, prior submission packages and correspondence are retained separately in the private handoff.
+
+## Before running historical code
+
+Start with [the reproduction guide](../REPRODUCTION.md). Use `workspace.py` to recreate the relative folder layout in a new location. Historical audit directories can contain a snapshot of an earlier study with the same filenames. Do not add their rows to the primary study. Some experimental scripts require NumPy, openpyxl, SciPy, font files or a Windows compiler. Some original paths are computer-specific. Inspect them before execution. Paper builds and presentation scripts are separate from numerical verification.
+
+The preliminary 39-case probes and `real39.npy` were recovered with the historical revision files. Their purpose was to test candidate and grid choices before producing `sweep_checks.py`. Use the delivered script for final values. The [code index](../code-index.csv) includes content hashes so copies of the same source can be recognized even when names differ.
