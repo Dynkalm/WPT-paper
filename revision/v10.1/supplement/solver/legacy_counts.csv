@@ -1,0 +1,17 @@
+solver,subset,agreed_with_MRT,total
+SCP_QCLP,all,2926,3340
+SCP_QCLP,PG_pass,2926,3216
+SCP_QCLP,PG_fail,0,124
+SCP_QCLP,exit_1,2926,3340
+PGA,all,3036,3340
+PGA,PG_pass,2062,2365
+PGA,PG_fail,974,975
+PGA,exit_-1,757,757
+PGA,exit_0,217,218
+PGA,exit_1,2062,2365
+SQP,all,3175,3340
+SQP,PG_pass,2,2
+SQP,PG_fail,3173,3338
+SQP,exit_-1,2278,2352
+SQP,exit_1,15,16
+SQP,exit_3,882,972

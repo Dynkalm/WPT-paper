@@ -1,2 +1,3 @@
 /baseline/** -text -filter -ident -working-tree-encoding
 /provenance/*.zip -text -filter -ident -working-tree-encoding
+/revision/v10.1/** -text -filter -ident -working-tree-encoding

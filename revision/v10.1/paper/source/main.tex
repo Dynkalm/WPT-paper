@@ -1,0 +1,807 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+
+\markboth{WARM-START RELIABILITY AND MULTI-BASIN STRUCTURE IN RECTENNA-AWARE MULTISINE WPT}{}
+
+\begin{document}
+
+\title{Warm-Start Reliability and Multi-Basin Structure in Rectenna-Aware Multisine Wireless Power Transfer}
+
+\author{Hyunjune~Yoo, Hyunmin~Cho, and Sol~Kim%
+\thanks{Hyunmin Cho and Hyunjune Yoo contributed equally to this work. Corresponding author: Sol Kim. This research was supported by Global--Learning \& Academic research institution for Master's$\cdot$PhD students, and Postdocs (G-LAMP) Program of the National Research Foundation of Korea (NRF) grant funded by the Ministry of Education (No.~RS-2025-25441317).}%
+\thanks{Hyunmin Cho is with the School of Electrical Engineering, College of Engineering, Korea University, Seoul 02841, South Korea (e-mail: dynkalm@korea.ac.kr).}%
+\thanks{Hyunjune Yoo is with the Department of Engineering Science, St.~John's College, University of Oxford, Oxford OX1~3PJ, U.K. (e-mail: hyunjune.yoo@sjc.ox.ac.uk).}%
+\thanks{Sol Kim is with the School of Electronic Engineering, the Department of Intelligent Semiconductors, and the Advanced Research Institute of Information Technology Convergence, Soongsil University, Seoul 06978, South Korea (e-mail: solkim@ssu.ac.kr).}}
+
+\maketitle
+
+\begin{abstract}
+In phase-aligned multisine wireless power transfer (WPT), maximizing a period-averaged exponential over a power ball is nonconvex, so maximum-ratio transmission (MRT) and equal power can share a suboptimal limit. Under a 16-tone single-diode model across $-20$ to $0$~dBm receiver ceilings, average radio-frequency (RF) energy versus coherent voltage peaking produces three channel-dependent regimes. At weak drive, Proposition~1 guarantees zero-iteration global optimality of the strongest tone. At high drive, asymptotic peak-fraction floors are empty below $0$~dBm; anchoring uniqueness to an attainable MRT score yields Proposition~2, guaranteeing exact successive convex programming (SCP) convergence to the unique global maximizer from both starts on channel-specific intervals. Between these limits, frequency-ordered intermodulation creates competing local maxima that coarse $5$~dB grids miss. Across 96 multipath links swept at $0.1$~dB over $[-20,-10]$~dBm, both starts miss the same 39 points on 22 links by $>1\%$ direct-current (DC) power (worst shortfall $5.642\%$), with larger gaps under phase jitter and diode resistance. A short concentrated restart removes every miss above $1\%$ within eight updates ($0.352\%$ worst gap, $170~\mu\text{s}$ median in C++). However, a seven-path counterexample ($\ge 1.3736\%$ loss) shows global guarantees still require finite-waveform upper bounds.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Wireless power transfer, multisine waveforms, rectifier nonlinearity, warm starts, global certification.
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+% =====================================================================
+
+\IEEEPARstart{I}{n} far-field radio-frequency (RF) wireless power transfer (WPT), severe propagation loss leaves only microwatts at the receive antenna, making harvested direct-current (DC) power highly sensitive to how the transmit waveform drives the nonlinear rectifying diode~\cite{clerckx2019fundamentals,collado2014optimal,moghadam2017waveform,clerckx2016waveform}. Multisine transmission balances two competing circuit effects: concentrating the entire power budget onto the strongest carrier maximizes average received RF power with a flat envelope, whereas spreading power across phase-aligned tones sacrifices average RF energy on weaker subchannels to create periodic voltage excursions that push the diode further into exponential conduction.
+
+Balancing average RF energy against coherent peaking requires nonlinear amplitude optimization. For the exponential single-diode rectifier, Moghadam \emph{et~al.}~\cite{moghadam2017waveform} derived a successive convex programming (SCP) update that linearizes the log-objective into a normalized-gradient step. In parallel, multisine WPT has been extended across frequency-selective channels~\cite{clerckx2017low,zeng2017communications}, multi-antenna arrays~\cite{kim2023curved,huang2017large,huang2016spawc}, and simultaneous wireless information and power transfer (SWIPT)~\cite{clerckx2018wi,clerckx2016wsa,dhull2024qam,dhull2024ask}, while prototype studies~\cite{kim2020signal,ayir2021waveforms} and refined rectifier and amplifier models~\cite{ayir2023practical,zhang2023waveform,abeywickrama2021refined} show how circuit physics affects waveform rankings.
+
+Because iterative solvers add latency whenever channels vary, closed-form baselines such as maximum-ratio transmission (MRT)~\cite{moghadam2017waveform,abeywickrama2021refined}, scaled matched filtering (SMF)~\cite{clerckx2017low}, and learned warm starts~\cite{sambharya2024learning} are widely used. However, maximizing a convex period-averaged exponential over a power ball is nonconvex, so agreement between two distributed starts does not guarantee global optimality. On one simulated multipath link, both MRT and equal power converged to a local maximum of $145.69$~nW, whereas the strongest tone alone reached $154.40$~nW. The loss exceeds $1\%$ across only three consecutive $0.1$~dB steps.
+
+We analyze when a local solver returns a globally optimal waveform across physical receiver ceilings from $-20$ to $0$~dBm. This behavior depends on the received RF voltage relative to the diode thermal voltage, which divides the power range into three channel-dependent regimes. Weak and high drive admit exact guarantees; between them, neither proposition applies and MRT and equal power can agree on an inferior waveform, so most of our analysis targets this open intermediate band:
+\begin{enumerate}
+\item \emph{Certified weak and high drive (Section~\ref{sec:regimes}):} At weak drive, Proposition~1 gives a closed-form condition for global single-tone optimality with zero iteration, and we prove one-way monotonicity through $0$~dBm. At high drive, we show why asymptotic peak-fraction floors are empty over $[-20,0]$~dBm and prove an attainable-score curvature certificate (Proposition~2) guaranteeing exact-SCP convergence to the unique global maximizer from both MRT and equal power on channel-specific intervals.
+\item \emph{Intermediate-drive basin competition (Section~\ref{sec:intermediate}):} We derive an exact Bessel tangent-curvature criterion for single-tone local stability, link coherent intermodulation to equal-spacing tone pairs in the fourth-order expansion, and prove via a two-tone gain swap that identical sorted gains can shift stability thresholds by $3.00$~dB. We also verify subcritical single-tone hysteresis and a power-driven ranking reversal between competing multitone local maxima.
+\item \emph{Fine-grid evaluation, recovery, certification, and circuit sensitivity (Sections~\ref{sec:numerical}--\ref{sec:recovery}):} Using multi-solver pilots, $0.1$~dB multipath sweeps, C++ latency benchmarks, and 36 measured indoor VNA profiles, we show why coarse grids miss shared MRT/equal-power shortfalls. We also evaluate direct and warm-start SMF, design a concentrated recovery cascade, construct a seven-path spacing counterexample, derive finite-waveform global upper bounds, and test sensitivity to phase errors, per-port power caps, and diode series resistance.
+\end{enumerate}
+
+% =====================================================================
+\section{System Model, Rectifier Objective, and Optimization Structure}
+\label{sec:model}
+% =====================================================================
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig1_system_model.pdf}
+\caption{Phase-aligned 16-tone multisine wireless power transfer signal chain feeding a matched single-diode rectenna ($R_s=50~\Omega$, $I_s=5~\mu\text{A}$, $n_{\mathrm{id}}=1.05$, $R_L=1.6~\text{k}\Omega$). Analytical phase cancellation aligns all carrier peaks at the receiver, leaving the unit-ball amplitude allocation $u$ to govern harvested DC power $P_{\mathrm{dc}}(u)$.}
+\label{fig:system_model}
+\end{figure}
+
+\subsection{Signal Model, Phase Alignment, and Physical Drive Scaling}
+
+We consider a single-user far-field RF WPT link radiating $N=16$ continuous-wave tones on the uniform grid
+\begin{equation}
+f_j = k_j \Delta f, \qquad k_j = 1457 + j, \qquad j \in \{0,\dots,15\},
+\label{eq:freq_grid}
+\end{equation}
+with $\Delta f = 625$~kHz, spanning $910.625$--$920$~MHz with baseband period $T = 1/\Delta f = 1.6~\mu\text{s}$. As Fig.~\ref{fig:system_model} shows, this model describes both a single multisine transmitter and a distributed microwave power transfer (DMPT) array where element $j$ radiates tone $f_j$; whenever effective gains, phases, and total power match, both obey identical amplitude equations, aside from per-port amplifier caps examined in Section~\ref{sec:sensitivity}.
+
+Each carrier experiences complex channel gain $\tilde{h}_j = h_j e^{\mathrm{j}\psi_j}$ ($h_j > 0$). Under total transmit power budget $P_T$ (in watts), we parameterize transmit amplitudes on the nonnegative unit ball as
+\begin{equation}
+s = \sqrt{P_T}\, u, \qquad u \in \mathbb{R}_{\ge 0}^{16}, \qquad \|u\|_2 \le 1,
+\label{eq:norm_amp}
+\end{equation}
+where $u_j^2$ is the power fraction placed on tone $j$. With exact channel phase knowledge, setting transmit phases to $-\psi_j$ aligns all 16 sinusoids constructively at a common instant~\cite{moghadam2017waveform,clerckx2016waveform}, reducing waveform design to amplitude optimization over~\eqref{eq:norm_amp}.
+
+To separate absolute link strength from frequency selectivity, we factor $(P_T, h)$ into the maximum attainable average RF input power at the receiver (the RF ceiling $p_{\max}$) and the normalized channel shape $r \in (0,1]^{16}$:
+\begin{equation}
+p_{\max} = P_T \max_{0 \le j \le 15} h_j^2, \qquad r_j = \frac{h_j}{\max_{0 \le k \le 15} h_k}.
+\label{eq:pmax_r}
+\end{equation}
+Into a matched $R_s = 50~\Omega$ load, tone orthogonality over $T$ sets average received RF power, while constructive alignment sets the instantaneous peak voltage:
+\begin{equation}
+P_{\mathrm{in}}(u) = p_{\max} \sum_{j=0}^{15} r_j^2 u_j^2, \qquad V_{\mathrm{pk}}(u) = \sqrt{2 R_s p_{\max}}\, r^\top u.
+\label{eq:pin_vpk}
+\end{equation}
+This trade-off is seen directly in~\eqref{eq:pin_vpk}. Placing the entire budget on a strongest tone achieves $P_{\mathrm{in}} = p_{\max}$, whereas shifting any power onto weaker tones strictly sacrifices average RF power. Conversely, Cauchy--Schwarz uniquely maximizes peak voltage $V_{\mathrm{pk}}(u)$ along the MRT direction $u_{\mathrm{M}} = r/\|r\|_2$. At low drive, the diode behaves nearly as a square-law detector that rewards $P_{\mathrm{in}}$; at high drive, its exponential characteristic rewards $V_{\mathrm{pk}}$, pulling the optimum from $e_i$ toward MRT. Retaining the physical scale of $p_{\max}$ is necessary: normalizing channel gains to unit maximum without rescaling $P_T$ artificially inflates the voltage inside the diode exponential and masks the intermediate-drive regime.
+
+\subsection{Single-Diode Rectifier Objective and the Peak-Energy Trade-Off}
+
+We adopt the standard single-diode rectenna~\cite{clerckx2019fundamentals,moghadam2017waveform} with $R_s = 50~\Omega$, an ideal Shockley diode, a large low-pass filter (LPF) capacitor, and load $R_L = 1.6~\text{k}\Omega$. Diode current obeys
+\begin{equation}
+i_d(\tau) = I_s \left[\exp\!\left(\frac{v_d(\tau)}{V_d}\right) - 1\right], \qquad V_d = n_{\mathrm{id}} V_T,
+\label{eq:diode}
+\end{equation}
+with $I_s = 5~\mu\text{A}$, $V_T = 25.86$~mV, and $n_{\mathrm{id}} = 1.05$ ($V_d = 27.153$~mV). Under matched impedance and phase alignment, the RF voltage over $\tau \in [0,T)$ is
+\begin{equation}
+v_{\mathrm{in}}(\tau) = \sqrt{2 R_s p_{\max}} \sum_{j=0}^{15} r_j u_j \cos(2\pi f_j \tau).
+\label{eq:vin}
+\end{equation}
+Normalizing voltages by $V_d$ defines the dimensionless peak-tone drive $x$, scaled channel vector $b$, Euclidean shape norm $R$, and maximum attainable normalized peak $S = \|b\|_2$:
+\begin{equation}
+x = \frac{\sqrt{2 R_s p_{\max}}}{V_d}, \qquad b = x r, \qquad R = \|r\|_2, \qquad S = x R,
+\label{eq:dimless}
+\end{equation}
+so $V_{\mathrm{pk}}(u) = V_d b^\top u \le V_d S$. With negligible output ripple, $v_d = v_{\mathrm{in}} - v_{\mathrm{out}}$, and zero mean capacitor current in periodic steady state gives $v_{\mathrm{out}}/R_L = I_s (e^{-y} F_x(u) - 1)$, or equivalently~\cite{moghadam2017waveform}
+\begin{equation}
+\left(1 + \frac{V_d}{R_L I_s} y\right) e^y = F_x(u), \qquad y = \frac{v_{\mathrm{out}}}{V_d} \ge 0,
+\label{eq:kirchhoff}
+\end{equation}
+where $V_d/(R_L I_s) = 3.394125$ and modeled harvested DC output power is
+\begin{equation}
+P_{\mathrm{dc}}(u) = \frac{(V_d y)^2}{1600}~\text{W}.
+\label{eq:pdc}
+\end{equation}
+Rescaling time to $t = 2\pi\tau/T \in [0,2\pi]$ yields the period-averaged exponential
+\begin{equation}
+F_x(u) = \mathbb{E}_t\!\left[\exp\!\left(\sum_{j=0}^{15} b_j u_j \cos(k_j t)\right)\right].
+\label{eq:Fx}
+\end{equation}
+Because the left-hand side of~\eqref{eq:kirchhoff} increases strictly for $y \ge 0$, $F_x$, $L = \log F_x$, and $P_{\mathrm{dc}}$ share identical local and global maximizers; because the mapping from $F_x$ to $P_{\mathrm{dc}}$ is nonlinear, all relative losses are reported in modeled DC power.
+
+Since the exponent in~\eqref{eq:Fx} has zero mean, $F_x(\gamma u)$ is strictly convex in $\gamma \ge 0$ with zero slope at $\gamma = 0$ along every nonzero ray, forcing every maximizer onto the boundary sphere $\|u\|_2 = 1$. Maximizing this convex objective over the nonnegative unit ball is still nonconvex and can admit multiple strict local maxima:
+\begin{equation}
+\max_{u \in \mathbb{R}_{\ge 0}^{16}} L(u) = \log F_x(u) \quad \text{s.t.} \quad \|u\|_2 \le 1.
+\label{eq:opt_prob}
+\end{equation}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_profileB_tradeoff.pdf}
+\caption{Peak-versus-energy trade-off on Profile~B at $x=2$ ($p_{\max}=-15.303$~dBm). (a)~Strongest tone maximizes average RF power ($25.64$~nW). (b)~MRT-started optimum builds a $139.5$~mV spike at a $10.9\%$ RF-energy penalty ($52.41$~nW). (c)~Pair-started optimum concentrates on $\{0,5,10,15\}$ with five $108.1$~mV peaks per period to reach $53.06$~nW.}
+\label{fig:profileB_tradeoff}
+\end{figure*}
+
+Fig.~\ref{fig:profileB_tradeoff} illustrates this competition on Profile~B ($r_j = 1$ at offsets $0,5,10,15$; $0.543$ elsewhere) at $x = 2$ ($p_{\max} = -15.303$~dBm). Tone~0 keeps the full RF ceiling with a flat $54.3$~mV envelope ($25.64$~nW). MRT-started SCP spreads power across weaker tones to build one $139.5$~mV spike, reaching $52.41$~nW despite losing $10.9\%$ RF power. Initializing near a tone pair instead concentrates on $\{0,5,10,15\}$, preserving nearly the full RF ceiling with five $108.1$~mV peaks per period to reach $53.06$~nW. Neither average RF power nor single-peak height alone picks the winner because~\eqref{eq:Fx} integrates the entire RF cycle.
+
+\subsection{Log-Domain Stationarity and Exact SCP}
+
+Working in the log domain $L(u) = \log F_x(u)$ preserves all optima while preventing exponential overflow~\cite{moghadam2017waveform}. Differentiating~\eqref{eq:Fx} gives
+\begin{equation}
+g(u) = \nabla L(u) = b \odot \phi(u), \qquad \nabla^2 L(u) = M(u) - g(u)g(u)^\top,
+\label{eq:grad_hess}
+\end{equation}
+where $\odot$ is elementwise multiplication, $M(u) = \nabla^2 F_x(u)/F_x(u)$, and $\phi_j(u) = \mathbb{E}_u[\cos(k_j t)]$ is the mean of $\cos(k_j t)$ under the exponentially tilted density:
+\begin{equation}
+\phi_j(u) = \frac{1}{F_x(u)} \mathbb{E}_t\!\left[\cos(k_j t)\exp\!\left(\sum_\ell b_\ell u_\ell \cos(k_\ell t)\right)\right].
+\label{eq:phi}
+\end{equation}
+Because $\exp(a\cos k t)$ ($a > 0$) has strictly positive Fourier coefficients at every multiple of $k$, products of these series stay nonnegative, giving $g_j \ge 0$ with strict inequality precisely when $k_j$ lies in the integer span of the active harmonics. At any local maximum, an inactive tone ($u_j = 0$) requires $g_j \le 0$, forcing $g_j = 0$ on omitted tones too. Combined with $\|u\|_2 = 1$, Karush--Kuhn--Tucker (KKT) stationarity reduces to
+\begin{equation}
+g(u) = \mu_u u, \qquad \mu_u > 0,
+\label{eq:kkt}
+\end{equation}
+so $u_j \propto h_j \phi_j(u)$ on the active set. At strong drive, the tilted density concentrates tightly around $t \approx 0$, pushing $\phi_j \to 1$ so stationary directions track MRT; at weaker drive, $\phi_j$ varies strongly across tones (Appendix~\ref{app:num}) and~\eqref{eq:kkt} can admit multiple distinct solutions.
+
+Linearizing $L(u)$ over $\|u\|_2 \le 1$ yields the exact continuous-time SCP (normalized-gradient) iteration~\cite{moghadam2017waveform}:
+\begin{equation}
+u^+ = T(u) = \frac{g(u)}{\|g(u)\|_2}.
+\label{eq:scp}
+\end{equation}
+Convexity of $L$ guarantees monotonic ascent, and fixed points coincide with~\eqref{eq:kkt}. Alongside SCP, we benchmark projected gradient ascent (PGA) and sequential quadratic programming (SQP) from MRT ($u_{\mathrm{M}}$), equal power ($u_{\mathrm{U}} = \mathbf{1}/4$), the strongest tone ($e_i$), and pair-concentrated starts to verify that multi-basin splits arise from~\eqref{eq:opt_prob} itself rather than from a particular solver (Appendix~\ref{app:num}).
+
+% =====================================================================
+\section{Certified Operating Regimes}
+\label{sec:regimes}
+% =====================================================================
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig3_regime_map.pdf}
+\caption{Certified operating regimes across $-20$ to $0$~dBm for seven analytical shapes. Blue: global single-tone optimality (degree-196 test); crimson: locally stable but inferior $e_i$; amber ticks: local exit $p_{\mathrm{loc}}$; green: certified exact-SCP convergence from MRT and equal power (Prop.~2); gray: unresolved. Flat stops at the $1$~V screen ($-2.04$~dBm).}
+\label{fig:regime_map}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Operating Regimes and Prescribed Transmitter Actions}
+\label{tab:regimes}
+\begin{tabular}{@{}p{0.40\columnwidth}p{0.56\columnwidth}@{}}
+\toprule
+Certified regime / test & Engineering consequence \\
+\midrule
+Weak drive (Prop.~1 / \mbox{deg.~196}) & Transmit strongest tone $e_i$ directly (zero iterations). \\
+High drive (Prop.~2 above floor $f$) & Start SCP from MRT; both MRT and equal power converge to the unique global maximizer. \\
+Open intermediate band & Run MRT-SCP plus concentrated recovery; certify finite iterates via global bound~\eqref{eq:bracket}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Before examining multi-basin failures, a transmitter needs exact criteria showing where initialization is provably safe: first, where single-tone transmission is already globally optimal; and second, where MRT and equal power both converge to a unique global maximizer (Table~\ref{tab:regimes}).
+
+Fig.~\ref{fig:regime_map} illustrates two structural properties. First, operating regimes are channel-dependent rather than fixed in dBm: on Dominant (one unit gain, fifteen gains of $0.05$), single-tone optimality spans $[-20,0]$~dBm and overlaps the high-drive band, whereas on Flat (16 equal gains) it never occurs. Second, Swapped and Symmetric share identical sorted gains, $p_{\max}$, and $S$, yet their single-tone stability exits differ markedly (Section~\ref{sec:local_stab}).
+
+\subsection{Weak-Drive Single-Tone Optimality and No-Return Monotonicity}
+\label{sec:weak}
+
+At weak drive $x$, carrier orthogonality and the absence of third-order harmonic combinations among $\{k_j\}$ make the diode act nearly like a square-law energy detector:
+\begin{equation}
+F_x(u) = 1 + \frac{x^2}{4} \sum_{j=0}^{15} r_j^2 u_j^2 + O(x^4).
+\label{eq:small_x}
+\end{equation}
+When tone $i$ is the unique strongest carrier ($r_i = 1$) with squared-gain deficits $\delta_j = 1 - r_j^2 > 0$, diverting power off tone $i$ sacrifices average RF energy in proportion to $D = \sum_j \delta_j u_j^2$, lowering the quadratic term by $x^2 D/4$. Because a rival can shift an arbitrarily small fraction of power off tone $i$, certifying global optimality of $e_i$ at finite drive requires bounding all higher-order nonlinear rewards by a multiple of $D$ itself. Grouping tone pairs with equal frequency spacing yields this $D$-proportional bound (Appendix~\ref{app:weak}).
+
+\begin{proposition}[Weak-drive single-tone global optimality]
+Assume the 16-tone grid~\eqref{eq:freq_grid} with a unique strongest tone $i$, and let $C > 0$ be the lag-eigenvalue constant defined in~\eqref{eq:C_K} of Appendix~\ref{app:weak}. Then $e_i$ is the unique global maximizer of $F_x(u)$ over the nonnegative unit ball whenever
+\begin{equation}
+0 < x \le \frac{4}{\sqrt{C + 4R^2/3}} \quad \Longleftrightarrow \quad 0 < S \le \frac{4R}{\sqrt{C + 4R^2/3}}.
+\label{eq:prop1}
+\end{equation}
+\end{proposition}
+
+Proposition~1 is asymptotically tight: as a single runner-up approaches the leader ($\delta \to 0$ with all other gaps bounded away from zero), \eqref{eq:prop1} yields $x^2 = 8\delta + O(\delta^2)$, matching the exact local-instability cutoff in Section~\ref{sec:local_stab}. Across the 498-case diagnostic set of Appendix~\ref{app:num}, \eqref{eq:prop1} certifies 11 cases, while retaining individual terms through degree 196 (Appendix~\ref{app:weak}) expands coverage to 38 cases.
+
+Once any fixed multitone rival $u \neq e_i$ outperforms the strongest tone, single-tone transmission never regains the lead through $0$~dBm. Appendix~\ref{app:weak} proves that the normalized advantage
+\begin{equation}
+\frac{F_x(u) - I_0(x)}{x I_1(x)/2}
+\label{eq:noreturn}
+\end{equation}
+increases strictly over $0 < x \le 12$ (covering $0$~dBm, where $x \approx 11.65$), with $I_n$ the modified Bessel function of the first kind. Stronger drive amplifies coherent peaking faster than a single carrier can grow, so once multitone mixing pays for its RF-energy penalty, it stays ahead.
+
+\subsection{High-Drive Uniqueness Above an Attainable Score}
+\label{sec:high}
+
+\begin{table}[t]
+\centering
+\caption{Continuous High-Drive RF-Ceiling Intervals Certified by Proposition~2 for Both MRT and Equal-Power Starts}
+\label{tab:prop2}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Channel population & Profiles & Certified band & Below $1$~V \\
+\midrule
+Simulated multipath & 48 & $[-6,0]$~dBm & 39 \\
+Pilot incl.\ measured profiles & 14 & $[-5,0]$~dBm & 13 \\
+Constructed analytical controls & 6 & $[-3,0]$~dBm & 6 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\raggedright\footnotesize
+The last column counts shapes with $V_d S < 1$~V throughout the certified band; ten shapes require a waveform-specific check at $0$~dBm.
+\end{table}
+
+At strong drive, the tilted density~\eqref{eq:phi} concentrates tightly around $t = 0$ so stationary points track MRT, yet proximity alone does not rule out secondary basins. A natural asymptotic attempt is to certify uniqueness above a fixed peak-fraction floor $L(u) \ge \vartheta S$ (such as $\vartheta = 0.95$). By convexity of the exponential with weights proportional to $b_j u_j$, however, every feasible waveform obeys
+\begin{equation}
+F_x(u) \le I_0\!\left(\sum_{j=0}^{15} b_j u_j\right) \le I_0(S).
+\label{eq:I0_bound}
+\end{equation}
+Even at $0$~dBm ($S = 46.585$), $\log I_0(S)/S$ reaches only $0.9391$, so any continuous-time floor $L(u) \ge \vartheta S$ with $\vartheta \ge 0.94$ (including $\vartheta = 0.95$, whose discrete $Q$-sample analogue also demands $S \ge 20\log Q$) is empty over $[-20,0]$~dBm.
+
+To obtain a nontrivial certificate at physical receiver powers, we replace the unreachable proxy $S$ with a score $f$ already attained by MRT and reached by equal power in a single exact SCP step. Geometrically, two distinct KKT points~\eqref{eq:kkt} on the unit sphere force their gradients to rotate at least proportionally to their separation times $\mu_u$; bounding the Hessian curvature strictly below that multiplier floor over an enclosing coordinate box rules out any second stationary point above $f$.
+
+\begin{proposition}[High-drive uniqueness and convergence above an attainable score]
+Fix a certified floor $1 < f \le F_x(u_{\mathrm{M}})$ and suppose that every solution of the sphere KKT equation~\eqref{eq:kkt} satisfying $F_x(u) \ge f$ lies inside a coordinate box $0 \le l \le u \le z$ and has multiplier $\mu_u \ge m > 0$. If there exists a strictly positive vector $v > 0$ satisfying the componentwise inequality
+\begin{equation}
+\big[M(z) - g(l)g(l)^\top\big] v < m v,
+\label{eq:prop2}
+\end{equation}
+then problem~\eqref{eq:opt_prob} has a unique global maximizer, and every exact continuous-time SCP sequence $u^{(k+1)} = T(u^{(k)})$ that reaches $F_x(u^{(k)}) \ge f$ converges to it.
+\end{proposition}
+
+Appendix~\ref{app:high} proves Proposition~2 via entrywise monotonicity of $g(u)$ and $M(u)$ without assuming convexity of $\{u : F_x(u) \ge f\}$; inferior local maxima below $f$ remain possible, and finite iterates are certified separately in Section~\ref{sec:cert}. Outward-rounded interval arithmetic verified 608 contiguous intervals across all 68 profiles in Table~\ref{tab:prop2} (maximum weighted curvature ratio $0.999360 < 1$). Inside these channel-specific bands, both MRT and equal power converge to the unique global maximizer under exact SCP, though their computation times can differ. Although we fix $N=16$ to match the 16-element measured profiles, Proposition~2 holds for any finite $N$, and Proposition~1 extends to any narrowband harmonic grid.
+
+% =====================================================================
+\section{Intermediate-Drive Basin Competition}
+\label{sec:intermediate}
+% =====================================================================
+
+Between weak-drive energy dominance and high-drive peak dominance, average RF energy and frequency-ordered nonlinear mixing compete directly. Here, neither first-order stationarity nor strict local optimality prevents a local solver from converging to an inferior waveform.
+
+\subsection{Single-Tone Stability, Reflected-Pair Mixing, and Subcritical Hysteresis}
+\label{sec:local_stab}
+
+A boundary trap arises directly from the carrier grid~\eqref{eq:freq_grid}: every single-tone axis $e_i$ is automatically first-order stationary on the unit sphere because harmonics of $k_i$ fall out of band, causing the first derivative along any absent tone to vanish while power conservation reduces $u_i$ only to second order. First-order solvers started on $e_i$ therefore stall even when an infinitesimal perturbation raises DC power; in the pilot study, all 228 strongest-tone runs passed the first-order screen despite 198 admitting an immediate ascent direction.
+
+Evaluating the second variation of $F_x$ tangent to the unit sphere tests local stability of a unique leader $i$ in closed form (Appendix~\ref{app:weak}). Under the single-tone tilted measure, only harmonics of $k_i$ survive, coupling each absent tone $j \neq i$ exclusively to its frequency reflection $k = 2i - j$ across tone $i$. Writing $q_j = r_j^2$, $\eta(x) = 2 I_1(x)/(x I_0(x))$, and
+\begin{equation}
+\tau_i = \max_{j \neq i}
+\begin{cases}
+q_j, & k = 2i - j \text{ out-of-band}, \\[3pt]
+\dfrac{q_j + q_k - 2 q_j q_k}{1 - q_j q_k}, & k = 2i - j \text{ in-band},
+\end{cases}
+\label{eq:bessel_test}
+\end{equation}
+$e_i$ is a strict local maximum when $\eta(x) > \tau_i$ and strictly locally unstable (admitting a feasible nonnegative ascent direction) when $\eta(x) < \tau_i$, with equality requiring a higher-order test.
+
+The fourth-order expansion of $F_x(u) - 1$ identifies the mixing origin of reflected pairs $(j, 2i-j)$. Setting $a_j = r_j u_j$ (zero outside $\{0,\dots,15\}$) and $E = \sum_j a_j^2$, collecting balanced degree-4 carrier sums yields
+\begin{equation}
+J_4(u) = \frac{x^2 E}{4} + \frac{x^4}{64}\left[E^2 + 2 \sum_{d > 0}\!\left(\sum_j a_j a_{j+d}\right)^2\right].
+\label{eq:J4}
+\end{equation}
+The quadratic RF-energy term depends solely on unordered gains, whereas the quartic term sums tone products sharing a frequency spacing $d$ before squaring, so equal-sum pairs ($j_1 + j_2 = j_3 + j_4$, including $2i = j + k$) generate beat components at the same difference frequency $d\Delta f$ that add in phase before rectification instead of averaging out over the RF period. Unordered gain statistics are therefore blind to rectenna mixing: two channels with identical sorted gains pay the exact same RF-energy penalty off tone $i$ while harvesting very different nonlinear rewards.
+
+A two-tone swap proves this directly. On Symmetric ($r_7 = 1$, $r_6 = r_8 = 0.8$, others $0.36$), reflection across tone 7 yields $\tau_7 = 32/41$ and destabilizes $e_7$ at $x = 1.5718$ ($-17.40$~dBm). Swapping only gains 6 and 10 breaks $6+8 = 2\cdot 7$ while preserving $p_{\max}$ and all sorted gains, yet shifts the stability exit by exactly $3.00$~dB to $x = 2.2203$ ($-14.40$~dBm). At $x = 1.65$, $e_7$ is already unstable on Symmetric while the degree-196 bound certifies it globally optimal on Swapped.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig4_triplet_bifurcation.pdf}
+\caption{Subcritical switching on Triplet. (a)~A competing multitone maximum and saddle emerge at $-17.307$~dBm and overtake $e_1$ globally at $-17.227$~dBm via a $13.02\%$ jump in off-leader power, while $e_1$ stays locally stable until $-16.583$~dBm ($0.644$~dB hysteresis). (b)~Exact 1D spherical DC barriers on either side of the global tie.}
+\label{fig:triplet}
+\end{figure*}
+
+Local stability does not ensure global optimality either. Once finite off-leader amplitudes are active, higher-order mixing allows a distant multitone waveform to overtake $e_i$ well before $\eta(x)$ reaches $\tau_i$. On Triplet ($r_1 = 1$, $r_7 = r_{13} = \sqrt{3/4}$, others $0.08$), Fig.~\ref{fig:triplet} traces this subcritical transition on the full exponential model (quartic truncation~\eqref{eq:J4} misplaces the tie by $1.195$~dB). A multitone maximum and saddle appear at $-17.307$~dBm and overtake $e_1$ globally at $-17.227$~dBm via a $13.02\%$ jump in off-leader power (while optimal DC varies continuously), leaving $e_1$ locally stable across a $0.644$~dB hysteresis window. Just below the tie ($x = 1.595$), MRT and equal power land on the inferior multitone branch ($-0.055\%$); just above it ($x = 1.700$), starting near $e_1$ traps the solver at $13.178$~nW, $1.143\%$ below the $13.330$~nW multitone optimum.
+
+\subsection{Competing Multitone Basins and Power-Driven Reversal}
+\label{sec:multitone}
+
+If single-tone hysteresis were the only trap, comparing $e_i$ against one MRT-started search would suffice. Profile~B rules out that shortcut: two multitone basins can coexist and trade leadership across a fraction of a decibel. Initializing SCP from MRT and from the normalized perturbed pair $(e_0 + e_5)/\sqrt{2} + 10^{-3}\mathbf{1}$ produces two strict local maxima certified in disjoint invariant balls of radius $10^{-14}$ with SCP Lipschitz constant below $0.949$ on each ball.
+
+At $x = 2.0$, the pair-started four-tone basin yields $53.056$~nW versus $52.409$~nW from MRT; raising transmit power by $0.424$~dB to $x = 2.1$ reverses leadership to $68.452$ versus $70.012$~nW (Fig.~\ref{fig:profileB_rev}). Although the pair-started limit places less than $2.1\times 10^{-27}$ of its power outside $\{0,5,10,15\}$, exact four-tone support is impossible because $\gcd(1457,1462)=1$ gives every in-band harmonic a strictly positive Fourier coefficient and derivative. Swapping gains 10 and 11 breaks the arithmetic progression and collapses both starts at $x=2.0$ to one shared limit ($47.78$~nW); hence spacing resonance drives the split. Table~\ref{tab:exact_failures} (Appendix~\ref{app:failures}) certifies six further exact-SCP failures from MRT on simulated links (A) and measured positions (W); on A12, the pair-started optimum reaches $66.55$~nW at a $90.7$~mV peak, beating MRT's $65.05$~nW at $146.0$~mV.
+
+% =====================================================================
+\section{Numerical Evaluation and Measured Indoor Channels}
+\label{sec:numerical}
+% =====================================================================
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig5_profileB_reversal.pdf}
+\caption{Power-driven ranking reversal on Profile~B. (a)~Relative DC difference $100(1 - P_{\mathrm{MRT}}/P_{\mathrm{pair}})$ over $0.424$~dB: the pair-started four-tone optimum leads at $x=2.0$ ($+1.22\%$), while MRT overtakes it at $x=2.1$ ($-2.28\%$). (b)~1D spherical DC barriers separating both certified optima on each side of the crossing.}
+\label{fig:profileB_rev}
+\end{figure*}
+
+\subsection{Power-Grid Resolution, Shared Start Bias, and Direct Baselines}
+
+In our 76-case multi-solver pilot (ten channel shapes at six ceilings from $-20$ to $0$~dBm, plus four measured profiles at $5$, $20$, $80$, and $200$~mW), SCP, PGA, and SQP agreed with the best validated score on all 912 runs started from MRT, equal power, or two random directions (Appendix~\ref{app:num}).
+
+\begin{table}[t]
+\centering
+\caption{Effect of RF-Ceiling Grid Spacing on the Same 96 Ten-Path Links Over $[-20,-10]$~dBm}
+\label{tab:grid}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Spacing & Levels & Points & $>1\%$ & Links & Worst \\
+\midrule
+$5$~dB   & 3   & 288     & 0  & 0  & $0.593\%$ \\
+$1$~dB   & 11  & 1,056   & 6  & 6  & $2.154\%$ \\
+$0.5$~dB & 21  & 2,016   & 12 & 12 & $5.642\%$ \\
+$0.2$~dB & 51  & 4,896   & 19 & 14 & $5.124\%$ \\
+$0.1$~dB & 101 & 9,696   & 39 & 22 & $5.642\%$ \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\raggedright\footnotesize
+Each row subsamples the same 9,696 solutions. Shortfall is $100(1 - P/B)\%$, and Links counts distinct links with a $>1\%$ miss.
+\end{table}
+
+To test whether coarse power grids miss narrow multi-basin windows, we swept 96 independent ten-path Rayleigh links across 101 RF ceilings from $-20$ to $-10$~dBm in $0.1$~dB steps, comparing each returned DC power $P$ against the best feasible reference $B$ across the recovery cascade of Section~\ref{sec:recovery} and 130 supplementary starts (equal power, four random starts, all 120 equal pairs, and five perturbed pairs among the top four gains), flagging any shortfall $P < 0.99 B$. Of the $1{,}260{,}480$ supplementary searches, $3{,}011$ reached the $5{,}000$-update limit at $352$ operating points; we retained their feasible waveforms since even a nonstationary point can tighten the lower bound $B$.
+
+Table~\ref{tab:grid} shows two distinct issues. Coarse grids miss narrow failure windows: resampling the 96 links at $5$~dB spacing produces no shortfalls above $1\%$, whereas the $0.1$~dB grid finds 39 shortfalls across 22 links. The worst case is $5.642\%$ on Link~50 at $-11.5$~dBm, where only three consecutive points exceed $1\%$, so a $0.2$~dB grid skips the peak. In addition, agreement between distributed starts does not verify optimality: MRT and equal power fail at the exact same 39 points because both place substantial initial weight on weaker subchannels and enter the same peak-biased basin.
+
+\emph{Direct transmission:} We also benchmarked zero-iteration scaled matched filtering (SMF)~\cite{clerckx2017low} ($u_j \propto h_j^\beta$, unit norm) at the standard literature exponent $\beta = 3$, which concentrates power more strongly than direct MRT ($\beta = 1$). At $-20$~dBm, SMF cut the median shortfall from $B$ across the 96 links from $54.21\%$ (direct MRT) to $20.85\%$, but at $-10$~dBm the ranking inverted to $31.04\%$ for SMF versus $1.78\%$ for direct MRT. Any fixed exponent ignores how absolute RF drive moves the diode from square-law toward peak-dominated operation; we evaluate SMF as an SCP warm start in Section~\ref{sec:recovery}.
+
+\subsection{Solver Computational Cost and Recovery Latency}
+\label{sec:latency}
+
+\begin{table}[t]
+\centering
+\caption{Cost Per Solve and Cumulative Recovery Time}
+\label{tab:latency}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\multicolumn{5}{c}{\emph{Panel A: MATLAB R2025b Multi-Solver Pilot Medians (76 Cases)}} \\
+\midrule
+& \multicolumn{2}{c}{Objective calls} & \multicolumn{2}{c}{Runtime (ms)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Solver & MRT & Uniform & MRT & Uniform \\
+\midrule
+SCP & 6  & 6.5 & 12.5 & 11.2 \\
+PGA & 15 & 17  & 21.6 & 24.6 \\
+SQP & 23 & 33  & 41.5 & 54.9 \\
+\midrule
+\multicolumn{5}{c}{\emph{Panel B: Single-Thread C++ Kernel Latency (384 Operating Points)}} \\
+\midrule
+Search stage & Med.\ evals & \multicolumn{2}{c}{Med.\ ($\mu$s)} & 95th pct.\ (ms) \\
+\midrule
+Initial MRT solve & 15 & \multicolumn{2}{c}{95}  & 1.54 \\
+$+$ Short recovery ($\le 8$ steps) & 26 & \multicolumn{2}{c}{170} & 1.60 \\
+$+$ Full leading-pair restart & 47 & \multicolumn{2}{c}{295} & 3.49 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\raggedright\footnotesize
+Panel~A includes all pilot returns (2,048 envelope points; solver-specific stopping rules prevent cross-solver ranking). Panel~B uses 256 envelope points and excludes channel estimation and global certification.
+\end{table}
+
+Table~\ref{tab:latency} reports per-solve cost on the 76-case MATLAB pilot and cumulative recovery latency in a single-thread C++ kernel on 384 simulated operating points. In MATLAB, MRT sped up PGA and second-order SQP, while SCP already converged in $6$--$6.5$ calls from either start (median runtime $12.5$ vs.\ $11.2$~ms; on matched pairs with $\mathrm{KKT} \le 10^{-6}$, median MRT-minus-uniform differences were $+0.79$~ms for SCP over 36 pairs, $-1.76$~ms for PGA over 32, and $-9.24$~ms for SQP over 54). In single-thread C++, an MRT-started solve completes in $95~\mu\text{s}$ median ($1.54$~ms at the 95th percentile), rising to $170~\mu\text{s}$ with short concentrated recovery and $295~\mu\text{s}$ with a full pair restart; probing a complementary basin therefore adds modest latency.
+
+\subsection{Virtual-Aperture Indoor VNA Measurements}
+\label{sec:vna}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig6_vna_testbed.pdf}
+\caption{Indoor $915$~MHz virtual-aperture VNA testbed. Left: ceiling grid, vector network analyzer, and $6\times 6$ receiver floor grid. Right: single transmit antenna (top, translated sequentially across 16 positions) and floor receive patch antenna (bottom).}
+\label{fig:vna_setup}
+\end{figure}
+
+To verify that multi-basin trapping persists under measured indoor selectivity, we evaluate 36 archived 16-element magnitude profiles (W1--W36) recorded at $915$~MHz on the virtual-aperture setup in Fig.~\ref{fig:vna_setup}. At each of 36 receiver positions on a $6\times 6$ floor grid, a single ceiling-mounted transmit antenna was translated sequentially across 16 positions while a VNA measured complex transmission magnitudes $|S_{21}|$, capturing indoor spatial variation without physical inter-element mutual coupling or a connected rectifier.
+We map each profile's 16 spatial samples in recorded order to~\eqref{eq:freq_grid} and pass the magnitudes through~\eqref{eq:kirchhoff}--\eqref{eq:Fx} to obtain modeled DC powers.
+
+Archived $20\log_{10}|S_{21}|$ values span $-77.86$ to $-23.36$~dB, with within-profile dynamic range $2.51$--$489.78$ (median $67.77$); we use $r$ at fixed $p_{\max}$ and retain stored magnitudes at fixed $P_T$. Raising $p_{\max}$ from $-15$ to $-10$~dBm lifts the median cosine between MRT and its SCP limit from $0.97356$ to $0.99733$ (profiles $\ge 0.99$ rising from 5 to 29), while Spearman correlations with dynamic range remain modest ($-0.352$ and $-0.371$), indicating that dynamic range alone does not govern departure from MRT.
+
+Two measured profiles show both intermediate-band failure modes directly: on W13 at $-15$~dBm, a locally stable strongest tone yields $29.58$~nW versus $38.21$~nW from MRT; and on W23 at $-17.25$~dBm, starting from pair $(7,11)$ recruits tones $3$ and $15$ via equal-spacing products to reach $10.524$~nW, beating both the MRT limit ($10.488$~nW) and the $10.256$~nW bound for any final two-tone allocation (Table~\ref{tab:exact_failures}).
+
+% =====================================================================
+\section{Concentrated Recovery, Global Certification, and Circuit Sensitivity}
+\label{sec:recovery}
+% =====================================================================
+
+\begin{table}[t]
+\centering
+\caption{DC Power (nW) of Individual Recovery Candidates on Three Representative Sweep Links}
+\label{tab:recovery_examples}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+Link & MRT & Tone & Split & $+8$ steps & Best found \\
+\midrule
+50 & 145.688 & \textbf{154.400} & 154.400 & 153.537 & 154.400 \\
+69 & 21.697  & 21.257  & \textbf{22.383} & 22.383  & 22.383 \\
+87 & 19.805  & 19.344  & 19.457  & \textbf{20.124} & 20.135 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\raggedright\footnotesize
+Note: RF ceilings are $-11.5$, $-15.7$, and $-15.9$~dBm for Links 50, 69, and 87, respectively. Bold marks the first additional candidate within $1\%$ of the best observed DC power.
+\end{table}
+
+\subsection{Concentrated Recovery Cascade and Its Spacing Limit}
+
+Most misses in our sweep come from spreading power too thinly across weak tones: the strongest tone alone repairs 31 of the 39 shared shortfalls. Instead of adding another distributed start, we probe concentrated allocations after the MRT solve and retain the highest feasible DC power at each stage:
+\begin{enumerate}
+\item \emph{Strongest-tone check:} Evaluate $e_i$ directly (zero iterations). This removes 31 of the 39 misses and lowers the worst gap to $3.067\%$.
+\item \emph{Optimal leading-pair split:} Maximize the balanced two-tone average on the top two gains by strictly concave 1D bisection (Appendix~\ref{app:failures}). This removes 6 more misses and lowers the worst gap to $1.635\%$.
+\item \emph{Short multitone growth:} Run up to eight updates of~\eqref{eq:scp} across all 16 tones from that split (falling back to equal power on the pair if the split collapses onto $e_i$). This removes the last 2 misses and lowers the worst gap to $0.352\%$ ($170~\mu\text{s}$ median in C++).
+\item \emph{Full perturbed leading-pair restart:} Add $10^{-3}$ to each amplitude of the equal-power leading pair, normalize, and run SCP for up to $12{,}000$ updates. Every sweep point then falls within $10^{-8}\%$ of $B$ ($295~\mu\text{s}$ median).
+\end{enumerate}
+
+Table~\ref{tab:recovery_examples} shows why each stage catches a distinct failure mode: Link~50 needs the pure strongest tone, Link~69 needs the two-tone energy-swing balance, and Link~87 needs extra tones recruited during the eight multitone updates.
+
+\emph{SMF as a warm start:} To isolate the choice of concentrated restart, we kept the MRT-started solution and the strongest tone in both procedures and replaced the leading-pair split with a steeper SMF warm start ($u_j \propto h_j^\beta$ with $\beta = 5$, chosen to concentrate power more sharply than the $\beta = 3$ direct baseline). Under the eight-update budget, six of the $9{,}696$ points still missed the $1\%$ target with SMF (worst shortfall $1.242\%$), whereas the leading-pair procedure cleared every point (worst $0.352\%$, at the cost of the scalar 1D split in step~2). Given up to $12{,}000$ updates, adding the SMF restart also cleared the $1\%$ target everywhere (worst shortfall $0.772\%$, median 67 updates, 25 runs hitting the cap). Without the MRT candidate, however, SMF and the strongest tone together corrected all 39 original misses but introduced 52 new misses elsewhere on the sweep. The leading-pair cascade's advantage over an SMF restart is therefore fast recovery under a tight iteration budget.
+
+Frequency spacing still imposes a hard limit on gain-sorted heuristics: they catch traps where energy dominance beats a weak-tone spread, but miss basins formed when slightly weaker, evenly spaced tones reinforce each other coherently. On the seven-path link in Fig.~\ref{fig:recovery}(b) ($-12.303$~dBm), $e_0$, MRT-started ascent, and a full restart near $(0,10)$ cluster at $105.797$--$105.884$~nW, and any final two-tone waveform yields $\le 105.897$~nW. Starting near $(0,6)$ instead converges to the resonant triple $(0,6,12)$ and yields $107.358$~nW. This is at least $1.3736\%$ higher than any output of the full-precision leading-pair cascade.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig7_recovery_limit.pdf}
+\caption{(a)~Worst observed shortfall by recovery stage on 96 links, paired with single-thread C++ latencies from Table~\ref{tab:latency}. (b)~Seven-path spacing limit at $-12.303$~dBm: gain sorting pairs $(0,10)$, whereas starting near $(0,6)$ excites the resonant triple $(0,6,12)$ ($2k_6 = k_0 + k_{12}$) to beat the entire leading-pair cascade by at least $1.3736\%$.}
+\label{fig:recovery}
+\end{figure*}
+
+\subsection{Finite-Waveform Global Bounds and Three Claims About MRT}
+\label{sec:cert}
+
+\begin{table}[t]
+\centering
+\caption{Direct MRT, Finite SCP, and Exact Convergence on 74 Cases}
+\label{tab:cert_three}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Engineering question & Estab. & Dispr. & Open \\
+\midrule
+Direct raw MRT within $1\%$ of global DC? & 32 & 38 & 4 \\
+Finite MRT-started SCP output within $1\%$? & 65 & 0 & 9 \\
+Exact infinite SCP from MRT converges globally? & 38 & 0 & 36 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\raggedright\footnotesize
+All three rows evaluate the same 74 nominal pilot cases (excluding two fixed-power cases below $-20$~dBm).
+\end{table}
+
+Testing additional starts raises only the feasible lower bound $B \le P^\star$; deciding when to stop searching requires an independent proven global upper bound $U \ge P^\star$ (Appendix~\ref{app:high}). These bounds bracket the relative DC loss of any candidate waveform $P$:
+\begin{equation}
+1 - \frac{P}{B} \le 1 - \frac{P}{P^\star} \le 1 - \frac{P}{U}.
+\label{eq:bracket}
+\end{equation}
+Finding a rival with $B > P/0.99$ proves a $>1\%$ miss, while tightening $U \le P/0.99$ certifies acceptance within $1\%$ of global DC without altering the transmitted waveform.
+
+Applying~\eqref{eq:bracket} to the 74 nominal pilot cases in Table~\ref{tab:cert_three} separates three distinct claims about MRT. First, direct raw MRT is often a poor transmit waveform at low drive (median loss $44.47\%$--$53.78\%$ across the ten controlled shapes at $-20$~dBm), even though the same vector works well as a warm start. Second, certifying the finite SCP iterate actually radiated by a transmitter covers far more cases than asymptotic tests: branch-and-bound certifies 65 of 74 finite SCP outputs (up from 44 with unbranched bounds, leaving 9 open cases, including W19, W29, and W33 at $P_T = 20$~mW). Third, certifying exact infinite-iteration convergence from MRT is strictly harder: pointwise Proposition~2 establishes global convergence on only 38 of the 74 cases. Across the 384 fresh simulated points in Fig.~\ref{fig:cert}, global bounds certify 237 outputs, including all 144 across $-5$, $-3$, and $0$~dBm, dipping to 4 of 48 at $-15$~dBm where tightening $U$ is hardest (not where solvers fail).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig8_certification.pdf}
+\caption{(a)~Finite MRT-started SCP outputs certified within $1\%$ of global DC across 384 simulated cases, dipping at $-15$~dBm where upper-bound tightening is hardest. (b)~Two-sided loss bracket~\eqref{eq:bracket}: search raises $P$ (or $B$), while global bounding lowers $U$.}
+\label{fig:cert}
+\end{figure*}
+
+\subsection{Sensitivity to Phase Errors, Per-Port Limits, and Diode Resistance}
+\label{sec:sensitivity}
+
+\begin{table}[t]
+\centering
+\caption{Median DC Power Retained Under Independent Phase Errors}
+\label{tab:phase_err}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Fixed waveform & $5^\circ$ & $10^\circ$ & $20^\circ$ \\
+\midrule
+Profile~B, $x=2$, pair start & $99.5\%$ & $98.1\%$ & $92.8\%$ \\
+Profile~B, $x=2$, MRT start  & $99.2\%$ & $96.8\%$ & $88.1\%$ \\
+Profile~B, $x=2.1$, pair start & $99.5\%$ & $98.0\%$ & $92.4\%$ \\
+Profile~B, $x=2.1$, MRT start  & $98.8\%$ & $95.6\%$ & $84.1\%$ \\
+\midrule
+Triplet, $x=1.70$, multitone & $100.0\%$ & $99.8\%$ & $99.4\%$ \\
+20 Rayleigh links, $-15$~dBm, MRT start & $99.4\%$ & $97.8\%$ & $91.9\%$ \\
+20 Rayleigh links, $-3$~dBm, MRT start  & $99.0\%$ & $96.2\%$ & $85.5\%$ \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\raggedright\footnotesize
+Entries report median DC retention relative to $\sigma_\psi = 0^\circ$ (2,048 draws in top block; 1,000 draws for Triplet and 200 per Rayleigh link at 512 samples below).
+\end{table}
+
+Because our analytical certificates assume ideal phase alignment, an uncapped power ball, and the ideal Shockley diode~\eqref{eq:diode}, we relax one assumption at a time across Profile~B ($x = 2, 2.1$) and the six competing-basin channels in Table~\ref{tab:exact_failures}, alongside phase checks on Triplet and 20 Rayleigh links.
+
+\emph{Phase errors:} On Profile~B, the pair-started waveforms lost less power to phase error than the MRT-started ones (Table~\ref{tab:phase_err}, evaluated with independent zero-mean Gaussian phase errors per tone held constant over one period, 2,048 shared draws per level). At $x = 2.1$, MRT lost its lead in 1, 972, and 2,028 trials at $5^\circ$, $10^\circ$, and $20^\circ$, with $4.43\%$ median DC loss at $10^\circ$ versus $2.00\%$ for the pair start. A separate 1,000-draw check gave a $55.5\%$ MRT win rate at $10^\circ$, comparable to $52.5\%$ here. In the seven other competing-basin cases, the pair-started waveform kept its lead in every trial. Because a single tone is phase-invariant, $e_i$ overtook the degraded multitone optimum at $20^\circ$ in $33.0\%$ of trials on Triplet and $11.9\%$ on Rayleigh links at $-15$~dBm ($0\%$ at $-3$~dBm), showing that aligned margin matters alongside phase loss. Re-optimizing amplitudes by PGA knowing realized phase errors on Profile~B at $x = 2$ (200 trials per level) collapsed both starts to the same numerical basin in $95$--$100\%$ of trials at $\ge 5^\circ$, though Propositions~1 and~2 strictly assume $\sigma_\psi = 0^\circ$.
+
+\emph{Per-port power caps:} Under per-tone caps $u_j^2 \le c$, KKT stationarity becomes $g_j = (\mu + \lambda_j) u_j$ ($\lambda_j \ge 0$ on capped tones) and the linearized step becomes $C_c(g)_j = \min\{\sqrt{c}, \alpha g_j\}$ ($\alpha$ chosen for unit norm), lying outside the uncapped convergence proof. Direct MRT violated $c = 1/8$ on all eight cases; capped SCP from clipped MRT $C_c(r)$ improved modeled DC over transmitting $C_c(r)$ directly by $2.67\%$ median. At $c = 1/4$, MRT was feasible in every case and capped SCP yielded a $13.97\%$ median gain, with equal-power starts agreeing to step tolerance $10^{-10}$. For a single multisine amplifier, input peak-to-average power ratio rather than the received envelope in Fig.~\ref{fig:profileB_tradeoff} governs back-off.
+
+\begin{table}[t]
+\centering
+\caption{Predicted DC Power (nW) on Profile~B at $x=2.1$ With Fixed Amplitudes}
+\label{tab:series_res}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+$R_d$ ($\Omega$) & 0 & 5 & 10 & 20 \\
+\midrule
+MRT start  & 70.012 & 64.633 & 60.398 & 53.972 \\
+Pair start & 68.452 & 66.446 & 64.574 & 61.173 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Diode series resistance:} Replacing $v_d$ in~\eqref{eq:diode} with $v_{\mathrm{in}} - v_{\mathrm{out}} - R_d i_d$ (solved via nested Newton iterations on 65,536 RF samples, verified by doubling) indicates that $R_d = 5~\Omega$ suffices to reverse the fixed-waveform ranking on Profile~B at $x = 2.1$ in favor of the lower-peak pair-started allocation (Table~\ref{tab:series_res}), while the other seven rankings persist.
+
+\emph{Sensitivity of the 39 shared misses:} To test whether the 39 sweep misses vanish under nonidealities, we held each MRT-started solution and the better of $e_i$ and the full leading-pair restart fixed while varying $R_d$ and phase error separately, computing $100(1 - P_{\mathrm{MRT}}/P_{\mathrm{alt}})$ under matched conditions. Under static diode resistance, the median shortfall across the 39 points widened from $2.01\%$ at $0~\Omega$ to $4.46\%$, $6.23\%$, and $9.17\%$ at $5$, $10$, and $20~\Omega$, with all 39 gaps remaining above $1\%$. At $R_d = 0$ under the 2,048 phase-error draws, the median of the 39 pointwise median shortfalls grew to $2.52\%$, $4.00\%$, and $9.40\%$ at $5^\circ$, $10^\circ$, and $20^\circ$, exceeding $1\%$ in all $79{,}872$ paired comparisons at each level. Both nonidealities penalize distributed waveforms more heavily: their taller, narrower voltage spikes drop more voltage across $R_d$ and degrade faster when independent phase errors disrupt constructive alignment across many active tones.
+
+\emph{Voltage screen and modeling scope:} All feasible peaks stay below $0.90$~V at $-3$~dBm, while Flat reaches $1.265$~V at $0$~dBm; excluding the nine $0$~dBm points above $1$~V in Fig.~\ref{fig:cert} leaves 228 certified outputs among 375. These results remain model predictions: the VNA measurements record channel magnitudes without mutual coupling or a connected rectifier, and do not include diode junction dynamics, impedance mismatch, or reverse breakdown.
+
+% =====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% =====================================================================
+
+For a phase-aligned 16-tone single-diode rectenna, initialization strategy should follow the channel-dependent RF drive regime rather than a fixed transmit power rule. When Proposition~1 (or the degree-196 series test) holds at weak drive, transmitting the strongest carrier alone is globally optimal with zero iterations. At high drive, Proposition~2 guarantees that exact SCP from either MRT or equal power converges to the unique global maximizer on channel-specific intervals, replacing asymptotic peak-fraction floors that are empty below $0$~dBm. In the intermediate band where intermodulation between equally spaced tones creates competing local maxima, pairing an MRT solve with a short concentrated restart adds $75$--$200~\mu\text{s}$ of median C++ latency and removes all observed $>1\%$ shortfalls across 96 fine-swept multipath links. When formal optimality guarantees are required, finite-waveform global upper bounds~\eqref{eq:bracket} remain necessary because gain-sorted heuristics can still miss spacing-resonant triples.
+
+Two practical directions remain open. First, because concentrated allocations are less sensitive than distributed MRT waveforms to phase jitter and static diode series resistance, suboptimal initialization causes larger DC losses once circuit impairments are included; end-to-end RF-to-DC hardware measurements with coupled antennas and real diode parasitics are needed to verify these rankings in practice. Second, extending finite-waveform certification to imperfect channel state information and non-uniform tone grids would cover adaptive transmitters operating outside the ideal phase-aligned model.
+
+% =====================================================================
+\appendices
+% =====================================================================
+
+\section{Single-Tone Optimality and Stability}
+\label{app:weak}
+
+\subsection{Balanced-Term Harmonic Property Through Degree 196}
+In the cosine expansion of~\eqref{eq:Fx}, a term survives averaging only if the signed carrier indices sum to zero. A balanced term has equal counts of both signs. An excess positive carrier requires offset differences totaling at least $1457$. Since $97 \cdot 15 < 1457$, at least $98$ negative and $99$ positive factors are needed. The same count applies with signs reversed. Hence all surviving terms through degree $196$ are balanced.
+
+\subsection{Proof of Proposition~1 and the Degree-196 Series Bound}
+Let $i$ be the unique strongest tone ($r_i = 1$), $\delta_j = 1 - r_j^2$, and $D = \sum_{j=0}^{15} \delta_j u_j^2$ on the unit sphere $\|u\|_2 = 1$. Define the random baseband power envelope $Y = \left|\sum_{j=0}^{15} r_j u_j e^{\mathrm{j} j \theta}\right|^2$ for $\theta \sim \mathrm{Unif}[0,2\pi]$. By orthogonality, $\mathbb{E}[Y] = 1 - D$ and $Y \le R^2$. For every integer lag $d > 0$, define vectors indexed over all in-band pairs $(j,k)$ with $k = j + d$:
+\begin{equation}
+z_{jk} = \sqrt{\delta_j + \delta_k}\, u_j u_k, \quad a_{jk} = \frac{2\delta_j \delta_k}{\delta_j + \delta_k}, \quad w_{jk} = \frac{r_j r_k}{\sqrt{\delta_j + \delta_k}},
+\label{eq:lag_vecs}
+\end{equation}
+and set $G_d = \mathrm{diag}(a_d) + 2 w_d w_d^\top$. Expanding $D = D \sum_j u_j^2$ and applying Parseval's identity to $Y - 1$ gives
+\begin{align}
+D &= \sum_j \delta_j u_j^4 + \sum_{d > 0} \|z_d\|_2^2, \label{eq:D_expand} \\
+\mathbb{E}[(Y-1)^2] &= \sum_j \delta_j^2 u_j^4 + \sum_{d > 0} z_d^\top G_d z_d. \label{eq:Y_var}
+\end{align}
+Hence $\mathbb{E}[(Y-1)^2] \le C D$ and $\mathrm{Var}(Y) \le K D$, where
+\begin{equation}
+C = \max\!\left\{\max_j \delta_j,\; \max_{d > 0} \lambda_{\max}(G_d)\right\}, \qquad K = 2 \max_{d > 0} \|w_d\|_2^2.
+\label{eq:C_K}
+\end{equation}
+
+Let $f_{\mathrm{bal}}(y) = \sum_{n=0}^{98} (x^2/4)^n y^n / (n!)^2$ and $\mathcal{E}(u) = F_x(u) - \mathbb{E}[f_{\mathrm{bal}}(Y)]$. The preceding harmonic count leaves only degrees $m \ge 197$ in $\mathcal{E}$. Split the RF exponent into the leader and an off-leader sum $B$, with $|B|^2 \le x^2 D H_r$ by Cauchy--Schwarz, where $H_r = \sum_{j \neq i} r_j^2 / \delta_j$. Relative to $e_i$, the mean pure-leader contribution cannot increase, and terms linear in $B$ average to zero. The exponent remains bounded in magnitude by $S$ as $B$ is added. Taylor's formula thus bounds the remaining degree-$m$ contribution by $x^2 D H_r S^{m-2}/[2(m-2)!]$. Summing for $S < 196$ gives $\mathcal{E}(u) - [I_0(x) - f_{\mathrm{bal}}(1)] \le D U_r$, where
+\begin{equation}
+U_r = \frac{x^2 H_r S^{195}}{2 \cdot 195!\,(1 - S/196)}.
+\label{eq:Ur}
+\end{equation}
+Setting $c_{\mathrm{bal}} = [f_{\mathrm{bal}}(R^2) - f_{\mathrm{bal}}(1) - f'_{\mathrm{bal}}(1)(R^2 - 1)]/(R^2 - 1)^2$, for $y_0 \in \{1, 1 - D\}$ the second divided difference about $y_0$ is at most $c_{\mathrm{bal}}$ by monotonicity of $f''_{\mathrm{bal}}$. Convexity gives $f_{\mathrm{bal}}(1 - D) \le (1 - D) f_{\mathrm{bal}}(1) + D$. Expanding about the two centers and using the moment bounds above gives, for $D > 0$,
+\begin{equation}
+\frac{F_x(u) - I_0(x)}{D} \le U_r - \max\!\big\{f'_{\mathrm{bal}}(1) - C c_{\mathrm{bal}},\; f_{\mathrm{bal}}(1) - 1 - K c_{\mathrm{bal}}\big\}.
+\label{eq:deg196_cert}
+\end{equation}
+A strictly negative right-hand side in~\eqref{eq:deg196_cert} is the tighter degree-196 series certificate.
+
+\emph{Proof of Proposition~1:} Assume $S^2 < 12$. Because $c_{\mathrm{bal}} \le f''_{\mathrm{bal}}(R^2)/2$, in units of $x^4/64$ the constant $c_{\mathrm{bal}}$ is bounded by $\sum_{k \ge 0} 2(S^2/4)^k / [k!(k+2)!]$, whose successive term ratios never exceed $S^2/12$. Summing geometrically from $k = 2$ leaves a slack of $S^4(1/144 - 1/384)$. Pairing each off-leader term with tone $i$ in~\eqref{eq:C_K} yields $H_r \le 15 C / 2$ and $R^2 \le 16$, whence
+\begin{equation}
+\frac{64 U_r}{C x^4} \le \frac{3840 S^{193}}{195!\,(1 - S/196)} < \frac{S^4}{384},
+\label{eq:slack}
+\end{equation}
+so the geometric slack strictly absorbs the degree $\ge 197$ RF remainder. Substituting $f'_{\mathrm{bal}}(1) \ge x^2/4$ into~\eqref{eq:deg196_cert} gives
+\begin{equation}
+\frac{F_x(u) - I_0(x)}{D} < -\frac{x^2}{4} + \frac{C x^4}{64(1 - S^2/12)}.
+\label{eq:prop1_final}
+\end{equation}
+Under~\eqref{eq:prop1} (including equality), $S^2 < 12$ and the right-hand side is nonpositive. Strict radial increase reduces the search to the unit sphere, where every $u \neq e_i$ has $D > 0$. Thus $e_i$ is the unique maximizer on the ball. Moreover, when a single runner-up satisfies $\delta \to 0$ with all other squared-gain gaps bounded away from zero, the lag block containing the runner yields $C = 2/\delta + O(1)$, so~\eqref{eq:prop1} gives the sharp leading cutoff $x^2 = 8\delta + O(\delta^2)$.
+
+\subsection{Constrained Tangent Curvature (Bessel Local Test)}
+Eliminating $u_i = \sqrt{1 - \sum_{j \neq i} u_j^2}$ and introducing scaled off-leader coordinates $a_j = r_j u_j$ ($j \neq i$), at $e_i$ the tilted measure weights only harmonics of $k_i$: $\mathbb{E}_{e_i}[\cos(m k_i t)] = I_m(x)/I_0(x)$. Differentiating~\eqref{eq:Fx} twice using $I_0(x) - I_2(x) = 2 I_1(x)/x$ shows that the scaled tangent Hessian $2 \nabla_a^2 F_x(e_i)/(x^2 I_0(x))$ has diagonal entries $1 - \eta(x)/q_j$ and nonzero off-diagonal entries $1 - \eta(x)$ exclusively between reflected pairs satisfying $j + k = 2i$. The matrix therefore decouples into $1\times 1$ blocks (out-of-band reflections) and $2\times 2$ blocks (in-band reflected pairs). Each $2\times 2$ block has determinant changing sign precisely at the in-band threshold of~\eqref{eq:bessel_test} with a nonnegative leading eigenvector (hence feasible in $u \ge 0$), establishing~\eqref{eq:bessel_test}. Since $\eta(x) = 1 - x^2/8 + O(x^4)$, an isolated runner-up with squared-gain gap $\delta$ destabilizes $e_i$ at $x^2 = 8\delta + O(\delta^2)$, matching Proposition~1.
+
+\subsection{No-Return Monotonicity and Verification of the Triplet Transition}
+For any fixed rival $u \neq e_i$ on the unit sphere, normalize $F_x(u) - I_0(x)$ by $x I_1(x)/2 = \sum_{n \ge 1} n (x^2/4)^n / (n!)^2$. The balanced contribution to this ratio is a weighted average of $(\mathbb{E}[Y^n] - 1)/n$ with weights proportional to $n(x^2/4)^n / (n!)^2$. Because $n \mapsto (\mathbb{E}[Y^n] - 1)/n$ increases strictly in $n$ by convexity of $Y^n$ for any rival of a unique leader, and increasing $x$ shifts weight toward larger $n$, the balanced part increases strictly in $x$. The unbalanced RF remainder begins at degree $197$. Using the integral representation $x I_1(x)/2 \propto x^2 \int_{-1}^{1} e^{x t}\sqrt{1-t^2}\,dt$, the logarithmic derivative of the denominator with respect to $\log x$ is bounded above by $2 + x \le 14 < 197$ for $0 < x \le 12$, ensuring that every positive remainder term also increases after normalization. Hence once $F_x(u) > I_0(x)$, the advantage never reverses over $x \in (0, 12]$.
+
+For Triplet, the only in-band harmonics divisible by six occur at offsets $1, 7, 13$. Write the exponent as $G = x(\sqrt{1-\zeta} A + \sqrt{\zeta} B)$ for fixed unit directions on the strong and weak groups and weak power fraction $\zeta$. Orthogonality gives $\mathbb{E}[B e^{x\sqrt{1-\zeta}A}] = 0$. Integrating in the weak amplitude yields $\mathbb{E}[B e^G] \le x\sqrt{\zeta} e^{x R} 0.08^2/2$. Nonnegative cosine-product means give $\mathbb{E}[A e^G] \ge 0.75 x\sqrt{1-\zeta}/2$. Thus $\partial_\zeta F_x \le x^2(-0.75 + 0.08^2 e^{x R})/4 < 0$ for $0 < x \le 2$. On the resulting three-tone face, 93 interval cells connect the fold to the tie. Bernstein bounds exclude 84 boxes at the tie and 53 at $x = 1.700$. Strict concavity on the remaining small patches establishes the competing optimum in each case.
+
+% =====================================================================
+\section{Uniqueness Above a Feasible Score and Global Bounds}
+\label{app:high}
+
+\begin{table*}[t]
+\centering
+\caption{Six Certified Failures of Exact Continuous-Time Normalized-Gradient Ascent~\eqref{eq:scp} From MRT}
+\label{tab:exact_failures}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Profile & Ceiling (dBm) & Starting pair & MRT limit (nW) & Pair limit (nW) & MRT loss floor & Best of MRT \& $e_i$ \\
+\midrule
+A12 & $-13.75$ & $(1,15)$  & 65.04587 & 66.54925 & $2.25904\%$ & $2.25904\%$ \\
+W23 & $-17.25$ & $(7,11)$  & 10.48840 & 10.52382 & $0.33659\%$ & $0.33659\%$ \\
+W22 & $-19.25$ & $(5,10)$  & 4.28617  & 4.30852  & $0.51870\%$ & $0.51870\%$ \\
+A03 & $-16.75$ & $(5,14)$  & 13.42259 & 13.43731 & $0.10957\%$ & $0.10957\%$ \\
+W16 & $-18.50$ & $(2,9)$   & 5.67085  & 5.70290  & $0.56200\%$ & $0.07671\%$ \\
+W17 & $-15.25$ & $(2,3)$   & 25.70818 & 26.30276 & $2.26052\%$ & $0.05465\%$ \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\raggedright\footnotesize
+Note: Starting pairs allocate equal power to the two listed 0-based tones and zero elsewhere. Both returned limits are certified strict local maxima via integer-enclosed contracting neighborhoods under~\eqref{eq:scp}. The final column lower-bounds the DC loss of retaining the better of the MRT limit and the strongest tone. Global optimality of the higher pair limit remains open.
+\end{table*}
+
+\subsection{Entrywise Monotonicity of Tilted Moments}
+Write $A_j(t) = b_j \cos(k_j t)$ so that $g(u) = \mathbb{E}_u[A]$, $M(u) = \mathbb{E}_u[A A^\top]$, and $\nabla^2 L(u) = M(u) - g(u)g(u)^\top$. Differentiating any tilted cosine expectation $\mathbb{E}_u[\cos(m t)]$ with respect to an exponent amplitude $b_\ell u_\ell$ yields the covariance $\mathrm{Cov}_u(\cos(m t), \cos(k_\ell t))$. Introducing two independent uniform phases on $[0,2\pi]$ and rewriting them via the Haar-preserving torus map $(\theta_1 + \theta_2, \theta_1 - \theta_2) \bmod 2\pi$ (where $\theta_1, \theta_2 \sim \mathrm{Unif}[0,2\pi]$ are independent), the covariance numerator for any pair of positive integer harmonics $(m,p)$ is a positive multiple of
+\begin{equation}
+\begin{aligned}
+\mathbb{E}\Big[&\sin(m\theta_1)\sin(p\theta_1)\sin(m\theta_2)\sin(p\theta_2) \\
+&\times \exp\!\Big(2 \sum_i b_i u_i \cos(k_i \theta_1)\cos(k_i \theta_2)\Big)\Big].
+\end{aligned}
+\label{eq:torus}
+\end{equation}
+Expanding the exponential produces a nonnegative weighted sum of squares because the $\theta_1$ and $\theta_2$ integrals factor identically. Hence every tilted cosine covariance is nonnegative. Applying product-to-sum identities to $\cos(k_j t)\cos(k_l t)$ proves that both $g(u)$ and $M(u)$ are entrywise nondecreasing on $u \ge 0$.
+
+\subsection{Proof of Proposition~2}
+\emph{Proof of Proposition~2:} Throughout the enclosing box $l \le u \le z$, entrywise monotonicity of $g$ and $M$ gives $0 \le \nabla^2 L(u) \le H \triangleq M(z) - g(l)g(l)^\top$ entrywise. By~\eqref{eq:prop2}, the entrywise nonnegative matrix $W^{-1} H W$ (with $W = \mathrm{diag}(v)$) has maximum row sum strictly below $m$. Because $0 \le \nabla^2 L(u) \le H$ entrywise and $\nabla^2 L(u)$ is symmetric positive semidefinite, similarity invariance and the $\ell_\infty$-norm spectral-radius bound yield $\|\nabla^2 L(u)\|_2 = \rho(\nabla^2 L(u)) \le \rho(H) \le \|W^{-1} H W\|_\infty < m$ for every $u \in [l, z]$.
+
+Suppose $u$ and $w$ were two distinct solutions of~\eqref{eq:kkt} with $F_x \ge f$. Both lie in the convex box $[l, z]$, as does their connecting chord, and satisfy
+\begin{equation}
+(u - w)^\top [g(u) - g(w)] = \frac{\mu_u + \mu_w}{2} \|u - w\|_2^2 \ge m \|u - w\|_2^2,
+\label{eq:chord}
+\end{equation}
+using $\|u\|_2 = \|w\|_2 = 1$. Integrating $\nabla^2 L$ along the chord yields $(u - w)^\top [g(u) - g(w)] < m \|u - w\|_2^2$, a contradiction. By compactness and feasibility of $u_{\mathrm{M}}$, a global maximizer exists and satisfies $F_x \ge f$, so it is the unique KKT solution above $f$.
+
+For a unit vector $u$ (automatic after the first update), convexity of $L$ gives
+\begin{equation}
+L(T(u)) - L(u) \ge g(u)^\top (T(u) - u) = \frac{1}{2}\|g(u)\|_2 \|T(u) - u\|_2^2.
+\label{eq:ascent}
+\end{equation}
+Because $F_x$ increases strictly along every positive ray, $\|g(u)\|_2$ attains a strictly positive minimum on the compact nonnegative unit sphere. Summing~\eqref{eq:ascent} implies $\|T(u^{(k)}) - u^{(k)}\|_2 \to 0$. Every accumulation point of a sequence that enters $\{F_x \ge f\}$ remains above $f$ and satisfies~\eqref{eq:kkt}, hence equals the unique global maximizer.
+
+\subsection{Interval Certification and Global Upper Bounds}
+To certify both MRT and equal power over a continuous drive interval, write $g_{\mathrm{M}} = g(u_{\mathrm{M}})$ and $g_{\mathrm{U}} = g(u_{\mathrm{U}})$. Convexity of $L$ at $u_{\mathrm{M}}$ together with $g_{\mathrm{M}}^\top u_{\mathrm{M}} \le \|g_{\mathrm{M}}\|_2$ gives
+\begin{equation}
+L(T(u_{\mathrm{U}})) - L(u_{\mathrm{M}}) \ge g_{\mathrm{M}}^\top (T(u_{\mathrm{U}}) - u_{\mathrm{M}}) \ge -\frac{\|g_{\mathrm{M}} - g_{\mathrm{U}}\|_2^2}{2\|g_{\mathrm{U}}\|_2}.
+\label{eq:common_floor}
+\end{equation}
+Enclosing the rightmost magnitude by $\Delta$ yields a common floor $f = F_x(u_{\mathrm{M}}) e^{-\Delta} > 1$ such that MRT starts above $f$ and equal power reaches it in one exact SCP update.
+
+Using the degree-196 balanced property of Appendix~\ref{app:weak}, each balanced degree-$2n$ term in $F_x(u)$ satisfies
+\begin{equation}
+\frac{\|(b \odot u)^{*n}\|_2^2}{4^n (n!)^2} \le \frac{\max_k [(b^2)^{*n}]_k}{4^n (n!)^2},
+\label{eq:conv_bound}
+\end{equation}
+where $*$ denotes linear convolution and $b^2$ is entrywise, obtained by Cauchy--Schwarz and $\|u\|_2 = 1$. Higher-degree unbalanced terms are bounded separately. Removing tone $i$ from~\eqref{eq:conv_bound} supplies an upper bound $D_i$ on the remaining tones, and since $F_x(u) \le e^{b_i u_i} D_i$, any qualifying solution obeys $u_i \ge [\log(f/D_i)]_+/b_i$. Begin with $m = \log f$ by convexity. For $m \le \mu_u \le M_0$, intersect each interval with $[g_i(l)/M_0, g_i(z)/m]$ and tighten on the unit sphere. Bound $\mu_u$ by the norms of the two gradient corners and componentwise KKT ratios when denominators are positive. Repeat until the weighted row test succeeds or subdivide the drive interval. For $s = x/12$ we form the bounds at fixed coefficients $12 r$ and arguments $s u$, so the gradient scales by $s$ and curvature by $s^2$. Binary64 operations are rounded outward. We choose the series order to bound the tail through the second derivative by $10^{-12}$. On Flat, $6 \le x \le 8$, four passes give $\Delta < 0.002375$, $\mu_u/s > 45.8802$, and a maximum weighted row ratio below $0.915241$.
+
+To compute global DC upper bounds $U$ in~\eqref{eq:bracket}, wrapping the nonnegative convolution series onto a finite circular grid adds only nonnegative cross terms while bounding the unbalanced RF remainder separately. Prune boxes whose upper bounds cannot beat the incumbent and subdivide the remaining boxes to tighten $U$. For completeness, direct subdivision of the nonnegative unit sphere using midpoint evaluation $F_x(u) \le e^{S d} F_x(w)$ (for $\|u - w\|_2 \le d$) closes any prescribed positive DC tolerance in principle, though worst-case cost can grow exponentially. Bounds on $F_x$ convert to DC bounds by bisecting~\eqref{eq:kirchhoff} with opposite outward rounding.
+
+% =====================================================================
+\section{Pair Initialization and Harmonic Support}
+\label{app:failures}
+
+In the balanced carrier average, assigning power fraction $\xi \in [0,1]$ to tone $j$ and $1 - \xi$ to tone $i$ yields the log objective $\log I_0(b_i\sqrt{1-\xi}) + \log I_0(b_j\sqrt{\xi})$, which increases in $(b_i, b_j)$ and is strictly concave in $\xi$. Optimizing over the two strongest gains therefore reduces to 1D bisection unless a boundary tone is optimal (omitted unbalanced RF terms enter only at degree $197$). Under exact SCP~\eqref{eq:scp}, if $d$ is the greatest common divisor of the active absolute harmonics $\{k_j\}$, positive Fourier coefficients appear at every integer combination of those harmonics, so the next support consists precisely of the in-band multiples of $d$. Exactly 82 of the 120 sparse tone pairs generate the full 16-tone band. Adding a small positive amplitude floor ($0.001$ before normalization) removes this algebraic restriction while preserving proximity to the pair.
+
+In the seven-path example, $x = 113/40$ and $r_j = |H_j|/\max_k |H_k|$, where $H_j = \sum_\ell (c_\ell + \mathrm{j} d_\ell)\big((m_\ell - \mathrm{j} n_\ell)/(m_\ell + \mathrm{j} n_\ell)\big)^j$. Table~\ref{tab:exact_failures} uses exact equal pairs without the perturbation.
+
+
+% =====================================================================
+\section{Numerical Protocol and Checks}
+\label{app:num}
+
+\subsection{Solver Protocol}
+For the MATLAB R2025b pilot, all solvers maximize $L/\log I_0(x)$ with scaled gradient $\tilde{g}$. For the normalized objective, SCP and PGA stop at $\|\Pi(u + \tilde{g}) - u\|_2 \le 10^{-6}$, where $\Pi$ projects onto the nonnegative unit ball. PGA starts with a step of $1$ and tests up to 50 trial steps per update, halving after each rejection and requiring a strict increase satisfying the Armijo condition with coefficient $10^{-4}$; accepted steps grow by a factor of $1.5$ up to $16$. SQP uses \texttt{fmincon} with constraint, step, and optimality tolerances $10^{-11}$, $10^{-12}$, $10^{-9}$ and at most $10{,}000$ evaluations. All methods allow $1{,}500$ iterations.
+
+We check the projected residual and feasibility independently of exit flags. A match also requires $|L - L_{\mathrm{best}}| \le 10^{-6}\max(1, |L_{\mathrm{best}}|)$ relative to the best validated log score. For the separate KKT check, set $\lambda = \max\{0, u^\top \tilde{g}/\max(u^\top u, \epsilon)\}$ and $\nu = [\lambda u - \tilde{g}]_+$ with machine precision $\epsilon$; the residual is the largest of the feasibility error, $\|\tilde{g} - \lambda u + \nu\|_2$, $\|u \odot \nu\|_2$, and $|\lambda(1 - \|u\|_2)|$.
+
+At $-20$, $-15$, $-10$, and $0$~dBm, the median coefficients of variation of $\phi_j$ across the ten controlled shapes were $0.301$, $0.479$, $0.099$, and $0.024$ (population standard deviation divided by mean on amplitudes $\ge 10^{-6}\max_j u_j$). The median cosines with MRT were $0.666$, $0.920$, $0.997$, and $0.9998$. Thus, the single approximation $\phi_j \approx 1$ is inaccurate at low drive.
+
+\begin{table}[t]
+\centering
+\caption{MATLAB R2025b Replay Summary of 1,824 Primary Runs Across Three Solvers and Eight Starts}
+\label{tab:replay}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Starting waveform & Pass & Match & $\mathrm{KKT} \le 10^{-6}$ \\
+\midrule
+MRT & 228 & 228 & 149 \\
+Equal power & 228 & 228 & 142 \\
+Random 1 & 228 & 228 & 138 \\
+Random 2 & 228 & 228 & 141 \\
+Inverse gain & 227 & 227 & 133 \\
+Strongest tone & 228 & 30 & 228 \\
+Perturbed tone & 226 & 225 & 127 \\
+Two tones & 225 & 137 & 134 \\
+\midrule
+Total & 1,818 & 1,531 & 1,192 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}
+\raggedright\footnotesize
+Each row comprises $76 \times 3$ runs. Pass requires feasibility error $\le 10^{-8}$ and projected residual $\le 10^{-6}$. Match also tests the log score. The last column uses a separate residual.
+\end{table}
+
+Four of the six failures in Table~\ref{tab:replay} reached the iteration cap on W07 (SCP and PGA from perturbed-tone and two-tone starts). Of the 608 primary PGA runs, 606 met the projected-gradient criterion and two reached the iteration limit, with zero line-search failures. Two SQP returns were infeasible. Separately, SQP passed the first-order screen with zero DC from the two-tone start in case~116 (exact zero) and the perturbed-tone start in case~175 (max amplitude $< 3\times 10^{-31}$). Repeating the $1{,}824$ primary and $522$ transfer runs reproduced their classifications.
+
+\subsection{Channel Sampling and Quadrature}
+The 498 diagnostic cases combine 59 shapes at six controlled ceilings and the 36 measured rows at four transmit powers. The 384-point benchmark uses 48 simulated profiles with five or twelve exponentially decaying paths, delay spans of $80$, $240$, or $720$~ns, and eight ceilings. Each fine-sweep link has ten equal-variance complex Gaussian paths (one at zero delay and nine uniform on $[0,900]$~ns). The primary sweep and SMF comparison use 128 envelope nodes during ascent, a step-norm tolerance of $2\times 10^{-11}$, and a limit of $12{,}000$ updates for full searches, scoring returns on 256 nodes; the 130 supplementary starts per point use a $10^{-8}$ step tolerance and a $5{,}000$-update limit, refining the best candidate on 256 nodes. The numerical certificates apply to the stated nominal channel gains and circuit parameters and do not account for measurement uncertainty in those inputs.
+
+For the 72 measured-profile comparisons in Section~\ref{sec:vna}, iterating from MRT with 256 and 2,048 envelope samples to step norm $10^{-10}$ gave a maximum Euclidean endpoint difference below $2\times 10^{-15}$, and direct RF integration at $300{,}011$ samples changed $L$ by $< 10^{-15}$ and $g$ by $< 3\times 10^{-15}$. For the 2,048-draw phase comparison, standard normal variates were generated via PCG64 (seed 3198) on 256 envelope samples, agreeing with direct RF integration within $10^{-12}$~nW at alignment and on the first draw at each level. A separate RF check at $400{,}000$ and $800{,}000$ half-shifted samples on 64 allocations agreed within $1.2\times 10^{-12}$~nW.
+
+% =====================================================================
+\begin{thebibliography}{19}
+
+\bibitem{clerckx2019fundamentals}
+B.~Clerckx, R.~Zhang, R.~Schober, D.~W.~K.~Ng, D.~I.~Kim, and H.~V.~Poor, ``Fundamentals of wireless information and power transfer: From RF energy harvester models to signal and system designs,'' \emph{IEEE J. Sel. Areas Commun.}, vol.~37, no.~1, pp.~4--33, Jan. 2019.
+
+\bibitem{clerckx2017low}
+B.~Clerckx and E.~Bayguzina, ``A low-complexity adaptive multisine waveform design for wireless power transfer,'' \emph{IEEE Antennas Wireless Propag. Lett.}, vol.~16, pp.~2207--2210, 2017.
+
+\bibitem{collado2014optimal}
+A.~Collado and A.~Georgiadis, ``Optimal waveforms for efficient wireless power transmission,'' \emph{IEEE Microw. Wireless Compon. Lett.}, vol.~24, no.~5, pp.~354--356, May 2014.
+
+\bibitem{moghadam2017waveform}
+M.~R.~V.~Moghadam, Y.~Zeng, and R.~Zhang, ``Waveform optimization for radio-frequency wireless power transfer,'' in \emph{Proc. IEEE 18th Int. Workshop Signal Process. Adv. Wireless Commun. (SPAWC)}, Jul. 2017, pp.~1--6.
+
+\bibitem{kim2023curved}
+S.~Kim, H.-W.~Jo, J.-W.~Kim, J.-I.~Oh, J.-W.~Yu, and B.~Ahn, ``Curved-retrodirective beamforming system to improve microwave power transmission efficiency in the Fresnel region,'' \emph{IEEE Internet Things J.}, vol.~10, no.~17, pp.~15012--15024, Sep. 2023.
+
+\bibitem{zeng2017communications}
+Y.~Zeng, B.~Clerckx, and R.~Zhang, ``Communications and signals design for wireless power transmission,'' \emph{IEEE Trans. Commun.}, vol.~65, no.~5, pp.~2264--2290, May 2017.
+
+\bibitem{huang2017large}
+Y.~Huang and B.~Clerckx, ``Large-scale multiantenna multisine wireless power transfer,'' \emph{IEEE Trans. Signal Process.}, vol.~65, no.~21, pp.~5812--5827, Nov. 2017.
+
+\bibitem{clerckx2018wi}
+B.~Clerckx, ``Wireless information and power transfer: Nonlinearity, waveform design, and rate-energy tradeoff,'' \emph{IEEE Trans. Signal Process.}, vol.~66, no.~4, pp.~847--862, Feb. 2018.
+
+\bibitem{clerckx2016waveform}
+B.~Clerckx and E.~Bayguzina, ``Waveform design for wireless power transfer,'' \emph{IEEE Trans. Signal Process.}, vol.~64, no.~23, pp.~6313--6328, Dec. 2016.
+
+\bibitem{clerckx2016wsa}
+B.~Clerckx, ``Waveform optimization for SWIPT with nonlinear energy harvester modeling,'' in \emph{Proc. 20th Int. ITG Workshop Smart Antennas (WSA)}, 2016, pp.~1--5.
+
+\bibitem{kim2020signal}
+J.~Kim, B.~Clerckx, and P.~D.~Mitcheson, ``Signal and system design for wireless power transfer: Prototype, experiment and validation,'' \emph{IEEE Trans. Wireless Commun.}, vol.~19, no.~11, pp.~7453--7469, Nov. 2020.
+
+\bibitem{huang2016spawc}
+Y.~Huang and B.~Clerckx, ``Waveform optimization for large-scale multi-antenna multi-sine wireless power transfer,'' in \emph{Proc. IEEE 17th Int. Workshop Signal Process. Adv. Wireless Commun. (SPAWC)}, 2016, pp.~1--5.
+
+\bibitem{ayir2023practical}
+N.~Ayir, T.~Riihonen, and M.~Heino, ``Practical waveform-to-energy harvesting model and transmit waveform optimization for RF wireless power transfer systems,'' \emph{IEEE Trans. Microw. Theory Techn.}, vol.~71, no.~12, pp.~5498--5514, Dec. 2023.
+
+\bibitem{zhang2023waveform}
+Y.~Zhang and B.~Clerckx, ``Waveform design for wireless power transfer with power amplifier and energy harvester non-linearities,'' \emph{IEEE Trans. Signal Process.}, vol.~71, pp.~2638--2653, 2023.
+
+\bibitem{dhull2024qam}
+P.~Dhull, N.~Shariati, S.~Pollin, M.~Abolhasan, and D.~Schreurs, ``Multitone QAM modulation design for simultaneous wireless information and power transfer,'' \emph{IEEE Access}, vol.~12, pp.~193782--193795, 2024.
+
+\bibitem{dhull2024ask}
+P.~Dhull, D.~Schreurs, S.~Pollin, M.~Abolhasan, and N.~Shariati, ``Multitone ASK waveform design for simultaneous wireless information and power transfer,'' \emph{IEEE Access}, vol.~12, pp.~192813--192826, 2024.
+
+\bibitem{ayir2021waveforms}
+N.~Ayir, T.~Riihonen, M.~All\'en, and M.~F.~Trujillo~Fierro, ``Waveforms and end-to-end efficiency in RF wireless power transfer using digital radio transmitter,'' \emph{IEEE Trans. Microw. Theory Techn.}, vol.~69, no.~3, pp.~1917--1931, Mar. 2021.
+
+\bibitem{abeywickrama2021refined}
+S.~Abeywickrama, R.~Zhang, and C.~Yuen, ``Refined nonlinear rectenna modeling and optimal waveform design for multi-user multi-antenna wireless power transfer,'' \emph{IEEE J. Sel. Topics Signal Process.}, vol.~15, no.~5, pp.~1198--1210, Aug. 2021.
+
+\bibitem{sambharya2024learning}
+R.~Sambharya, G.~Hall, B.~Amos, and B.~Stellato, ``Learning to warm-start fixed-point optimization algorithms,'' \emph{J. Mach. Learn. Res.}, vol.~25, no.~166, pp.~1--46, 2024.
+
+\end{thebibliography}
+
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{Bio1.png}}]{Hyunjune Yoo} graduated from the Korea Science Academy of KAIST (KSA), Busan, South Korea, in 2025. He is currently pursuing the M.Eng. degree in Engineering Science at the University of Oxford, Oxford, U.K. \\
+His current research interests include optimization, model predictive control (MPC), learning-based control, wireless power transfer, and machine learning for engineering systems.
+\end{IEEEbiography}
+
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{Bio2.jpg}}]{Hyunmin Cho} graduated from the Korea Science Academy of KAIST (KSA), Busan, South Korea, in 2025, and is now pursuing a B.S. degree in electrical engineering at Korea University, Seoul, South Korea. \\
+His current research interests include optimization methods, wireless power transfer, world-action models, and neuromorphic computing.
+\end{IEEEbiography}
+
+\begin{IEEEbiography}[{\includegraphics[width=1in,height=1.25in,clip,keepaspectratio]{Bio3.jpg}}]{Sol Kim} received a B.S. degree in radio engineering from Chungnam National University (CNU), in 2018 and M.S. and Ph.D. degrees in electrical engineering from the Korea Advanced Institute of Science and Technology (KAIST), Daejeon, South Korea, in 2020 and 2024. From 2024 to 2025, he was with the Satellite Payload Research Section, Satellite Communication Research Division, Terrestrial $\&$ Non-Terrestrial Integrated Telecommunications Research Laboratory at Electronics and Telecommunications Research Institute (ETRI), Daejeon, South Korea. He is currently an Assistant Professor at the School of Electronic Engineering, Soongsil University (SSU), Seoul, South Korea. \\
+His current research interests include phased arrays, antennas, microwave power transmission (MPT), RF energy harvesting, radio-wave propagation, RADAR, RF system applications, and satellite payload systems.
+\end{IEEEbiography}
+
+\end{document}
