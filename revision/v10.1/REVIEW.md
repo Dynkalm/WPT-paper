@@ -1,5 +1,7 @@
 # Reviewer evidence · 27 December 2026
 
+**Historical snapshot before response v11.** See [current evidence](../response-v11/README.md) for the updated coverage and remaining limitations.
+
 [Current paper](paper/1227ver10_1.pdf) · [Reproduction guide](REPRODUCTION.md) · [Solver dictionary](supplement/solver/README.md) · [Live checklist](https://github.com/Dynkalm/WPT-paper/issues/2)
 
 This is a snapshot of the 36 reviewer items and six editor requests. “Covered” means the requested analysis, correction or restriction of scope is present in the draft or supporting records. It carries no implication of reviewer acceptance. “Open” includes partial coverage and reply checks. Keep issue #2 authoritative for later updates. Paths in the table are relative to [the supplement](supplement/) unless indicated.

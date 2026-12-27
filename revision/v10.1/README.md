@@ -1,6 +1,6 @@
 # WPT manuscript v10.1 · coauthor handoff
 
-**27 December 2026 · TCOM-TPS-26-3198 · private working material**
+**27 December 2026 · TCOM-TPS-26-3198 · [Latest response and supplement guide](../response-v11/README.md)**
 
 [Read the clean paper](paper/1227ver10_1.pdf) · [See the marked paper](paper/1227ver10_1_marked.pdf) · [Edit the source](paper/source/main.tex) · [Reproduce the evidence](REPRODUCTION.md) · [Check reviewer coverage](REVIEW.md)
 
